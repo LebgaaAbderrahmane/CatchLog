@@ -1,0 +1,10 @@
+# Copy this file to local.properties. local.properties is ignored by Git.
+# Android Studio normally writes sdk.dir automatically; adjust the path for your machine.
+sdk.dir=/absolute/path/to/Android/Sdk
+
+# Development Supabase project only. Empty values are valid for the placeholder build.
+# Example URL: https://YOUR_PROJECT_REF.supabase.co
+supabase.url=
+supabase.publishableKey=
+
+# Never put SUPABASE_SERVICE_ROLE_KEY or user passwords in this file or Android code.

@@ -1,0 +1,60 @@
+name: "User story"
+description: "Describe observable user behavior for the CatchLog MVP."
+title: "[Story] "
+labels: ["story", "mvp"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Story and context
+      description: Who needs what, and why? Include the backlog ID and parent epic in the first line.
+      placeholder: "CL-016 / Epic CL-003\nAs an Owner or Captain, I want…"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and exclusions
+      description: List the smallest useful behavior and explicitly exclude nearby non-MVP ideas.
+    validations:
+      required: true
+  - type: textarea
+    id: implementation
+    attributes:
+      label: Implementation notes
+      description: Repository/API/navigation contracts, role rules, offline behavior, and useful constraints. Keep this brief.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: "- [ ] Happy path works with validated input.\n- [ ] Loading, empty, error, and offline behavior are handled as applicable.\n- [ ] Role and business permissions are enforced.\n- [ ] Required tests pass."
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: Testing and deliverables
+      description: Name the unit/UI/RLS/manual checks and the concrete code, migration, test, or documentation outputs.
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Accountable role
+      options: [Shared, Role A, Role B]
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options: [M1 Foundation, M2 Offline Core, M3 Connected MVP, M4 Validation]
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependencies and size
+      placeholder: "Depends on CL-015; size M"
+    validations:
+      required: true

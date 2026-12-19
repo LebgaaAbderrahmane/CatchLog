@@ -1,0 +1,61 @@
+name: "Epic"
+description: "Group a measurable MVP outcome and its child stories/tasks."
+title: "[Epic] "
+labels: ["epic", "mvp"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use an existing `CL-###` backlog ID where possible. Keep the epic focused on one milestone outcome; implementation detail belongs in child issues.
+  - type: input
+    id: backlog-id
+    attributes:
+      label: Backlog ID
+      placeholder: "CL-001"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Business and technical outcome
+      description: Why does this epic matter, and what must work when it is complete?
+    validations:
+      required: true
+  - type: textarea
+    id: children
+    attributes:
+      label: Child issues
+      description: List CatchLog IDs or issue links. Add scope boundaries if they are not obvious.
+      placeholder: "- CL-007\n- CL-008"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Epic acceptance criteria
+      value: "- [ ] All required children are Done.\n- [ ] The integrated milestone outcome is demonstrated.\n- [ ] Security, offline, and regression checks pass."
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Accountable role
+      options:
+        - Shared
+        - Role A — Offline Data, Domain and Sync
+        - Role B — Identity, Android Workflows and Reporting
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options: [M1 Foundation, M2 Offline Core, M3 Connected MVP, M4 Validation]
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Blocking IDs/links, or “None”.
+      placeholder: "CL-001"

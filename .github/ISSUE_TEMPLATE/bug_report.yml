@@ -1,0 +1,54 @@
+name: "Bug report"
+description: "Report a reproducible CatchLog regression or security/data problem."
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include passwords, access tokens, invite codes, service keys, or real customer data. For a suspected secret leak, rotate the secret before adding sanitized evidence.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Actual and expected behavior
+      description: Link the affected CL issue/acceptance criterion when known.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      value: "1. Signed in as Owner/Captain in business fixture…\n2. Set network online/offline…\n3. Opened…\n4. Observed…"
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Blocker — security, data loss, crash, or demo impossible
+        - High — required workflow incorrect
+        - Medium — workaround exists
+        - Low — polish or minor inconsistency
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Commit/build, Android/API, device, Supabase development project, online/offline"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence and suspected area
+      description: Logs, screenshots, test failure, or likely module. Remove personal data and secrets.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Triage checks
+      options:
+        - label: Reproduced on the current integrated build
+        - label: Checked whether another business/role can trigger it
+        - label: No secrets or personal data included

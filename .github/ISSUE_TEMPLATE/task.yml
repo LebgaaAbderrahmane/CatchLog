@@ -1,0 +1,55 @@
+name: "Technical task"
+description: "Plan enabling, integration, security, or verification work."
+title: "[Task] "
+labels: ["task", "mvp"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and objective
+      description: Include the backlog ID and parent epic. State the technical result, not a broad project phase.
+      placeholder: "CL-027 / Epic CL-005\nImplement one idempotent offline-first sync engine…"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope, exclusions, and implementation notes
+      description: Include affected modules/contracts and what must not be added.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and tests
+      value: "- [ ] The technical outcome is integrated, not only a standalone utility.\n- [ ] Failure and retry behavior is covered.\n- [ ] Relevant automated tests pass.\n- [ ] Security and offline invariants remain intact."
+    validations:
+      required: true
+  - type: input
+    id: deliverables
+    attributes:
+      label: Deliverables
+      placeholder: "Repository implementation, migrations, unit tests, setup note"
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Accountable role
+      options: [Shared, Role A, Role B]
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options: [M1 Foundation, M2 Offline Core, M3 Connected MVP, M4 Validation]
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependencies and size
+      placeholder: "Depends on CL-026; size L"
+    validations:
+      required: true

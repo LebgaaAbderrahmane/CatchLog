@@ -1,0 +1,46 @@
+# Android Studio / IDE
+.idea/
+*.iml
+.navigator/
+.DS_Store
+
+# Gradle / Kotlin / Android build output
+.gradle/
+.kgradle/
+.kotlin/
+build/
+**/build/
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Local SDK and backend configuration
+local.properties
+.env
+.env.*
+!.env.example
+**/google-services.json
+
+# Signing and secrets
+*.jks
+*.keystore
+key.properties
+**/secrets.properties
+
+# Supabase local runtime
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# Logs and crash reports
+*.log
+hs_err_pid*
+
+# OS/editor backups
+*~
+*.swp
+*.swo
