@@ -20,6 +20,7 @@ This documentation is organized so the team can understand the product before im
 14. [Individual Contribution Records](13_CONTRIBUTIONS.md) — role selection, issue/PR evidence, and shared work.
 15. [Validation Log](14_VALIDATION_LOG.md) — build, security, and manual acceptance evidence.
 16. [Foundation Verification](15_FOUNDATION_VERIFICATION.md) — exact local Android Studio/Gradle verification results.
+17. [CL-008 Room Foundation](17_CL-008_IMPLEMENTATION.md) — contract implementation, schema summary, fakes, and verified tests.
 
 ## Working documents
 
