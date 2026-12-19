@@ -11,7 +11,7 @@ This repository starts as a documented Gradle foundation. Do not claim planned M
 - Role B: `ui`, `res`, identity/profile flows, CSV reporting, UI tests, account-deletion function.
 - Shared: domain/repository contracts, DTOs, app wiring, Supabase migrations, integration and security review.
 
-See `docs/project-management/ROLES.md` before changing ownership boundaries.
+Read `docs/16_MVP_CONTRACT.md` before changing fields, permissions, repository signatures, or error types. See `docs/project-management/ROLES.md` before changing ownership boundaries.
 
 ## Build and test
 
