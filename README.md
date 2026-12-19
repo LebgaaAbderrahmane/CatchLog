@@ -75,10 +75,10 @@ See [Documentation Index](docs/README.md) for the complete reading order.
 
 - [Four-week plan](docs/project-management/FOUR_WEEK_PLAN.md)
 - [Epics and backlog](docs/project-management/BACKLOG.md)
-- [Role A and Role B](docs/project-management/ROLES.md)
+- [Roles and issue ownership](docs/project-management/ROLES.md)
 - [GitHub Issues](https://github.com/LebgaaAbderrahmane/CatchLog/issues)
 
-Team members are intentionally not assigned yet. Choose Role A or Role B together, then assign the corresponding GitHub issues.
+Ownership is fixed: **Role A — LebgaaAbderrahmane** owns offline data, domain, sync, security/RLS, release verification, and 12 child issues; **Role B — Moumennjr** owns Android workflows, identity, entries, reporting, and 14 child issues. Every child issue has one owner; epics are unowned summaries.
 
 ## Security and secrets
 

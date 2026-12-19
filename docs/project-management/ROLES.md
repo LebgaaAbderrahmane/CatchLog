@@ -1,91 +1,141 @@
 # Roles and Collaboration Contracts
 
-The team has two students and no personal pre-assignment. **Role A** and **Role B** are substantial, interchangeable responsibility areas. Workload is balanced by effort and complexity, not by counting files or screens: Role A has fewer but deeper database/domain/synchronization issues, while Role B has more vertical Android workflows. Both contribute to shared cloud security and integration issues.
+The team has two students. **Every story/task has exactly one accountable owner; there are no shared issues.** Epics are unowned umbrella summaries that group related child issues.
 
-## Responsibility matrix
-
-| Area | Role A — Offline Data, Domain and Sync | Role B — Identity, Android Workflows and Reporting |
+| Member | Role | Owned child issues |
 |---|---|---|
-| Primary lead issues | `CL-008`, `CL-015`, `CL-017`, `CL-020`, `CL-024`, `CL-027`, `CL-028` | `CL-010`, `CL-011`, `CL-012`, `CL-013`, `CL-016`, `CL-018`, `CL-019`, `CL-025`, `CL-030` |
-| Shared/co-led issues | `CL-007`, `CL-009`, `CL-014`, `CL-021`–`CL-023`, `CL-026`, `CL-029`, `CL-031`, `CL-032` | Same shared set; each weekly plan names the lead per deliverable. |
-| Core accountability | Room schema, DAOs, atomic business-write/dirty-flag transactions, repositories, platform-independent domain rules, local queries, money/gram calculations, full-pull sync engine and workers, conflict safety | Auth and membership UX, XML/ViewBinding screens, navigation, validated forms, lifecycle actions, sync controls/status, CSV export, account-deletion function, accessibility |
-| Cloud accountability | Postgrest data access, schema alignment, RLS policy design/tests, remote timestamps, full authorized dataset reads | Supabase Auth/session, invite/join RPC UX, profile/password flows, Edge Function invocation and deletion UX |
-| Quality accountability | Repository/domain/sync unit tests, migration tests, isolation and conflict integration tests | UI/instrumentation tests, form/state restoration tests, report golden files, role-based workflow tests |
+| **LebgaaAbderrahmane** | **Role A — Offline Data, Domain, Sync and Release Verification** | **12** |
+| **Moumennjr** | **Role B — Android Workflows, Identity, Entries and Reporting** | **14** |
 
-Role A must not become “only database setup,” and Role B must not become “only easy screens.” Role A owns the most technically risky offline/sync rules; Role B owns complete identity, membership, reporting, and all Android interaction quality. Both implement and debug vertical slices in shared entry/finance issues.
+Workload is balanced by estimated effort rather than issue count: Role A has fewer, deeper tasks; Role B has more vertical Android workflows. The `shared` ownership label is retired. The other member reviews pull requests and reports bugs, but does not own the issue.
 
-## Modules and directories
+## Issue ownership
 
-Paths below are logical targets under the Android package and repository; adapt the package name without creating parallel architectures.
+### Role A — `LebgaaAbderrahmane`
 
-| Path/module | Primary steward | Collaboration rule |
+- `CL-008` Room database and repository foundation
+- `CL-014` Account deletion through a secured Edge Function
+- `CL-015` Offline vessel data and domain operations
+- `CL-017` Offline trip repository and lifecycle model
+- `CL-020` Trip activation, submission, and single-writer guards
+- `CL-024` Trip financial estimate
+- `CL-026` Business isolation and trip permissions with RLS
+- `CL-027` Dirty-flag sync with full authorized pull
+- `CL-028` Connectivity sync, manual controls, and visible sync status
+- `CL-029` Connected trip lifecycle and conflict recovery
+- `CL-031` End-to-end MVP, offline, and security regression
+- `CL-032` Demo rehearsal and release-hardening handover
+
+### Role B — `Moumennjr`
+
+- `CL-007` Android bootstrap and quality checks
+- `CL-009` Supabase development environment and cloud schema
+- `CL-010` XML app shell and reusable form patterns
+- `CL-011` Signup, login, logout, and session restoration
+- `CL-012` Owner business and Captain invitation
+- `CL-013` Profile details and password change
+- `CL-016` Vessel XML CRUD screens
+- `CL-018` Fishing trip XML CRUD screens
+- `CL-019` Trip search, filtering, and deterministic sorting
+- `CL-021` Offline catch-entry workflow
+- `CL-022` Offline expense-entry workflow
+- `CL-023` Offline sale-entry workflow
+- `CL-025` Complete trip CSV export
+- `CL-030` Validated forms, accessibility, and UI state polish
+
+All 26 child issues (`CL-007`–`CL-032`) have exactly one owner. Six epics (`CL-001`–`CL-006`) are unowned summaries.
+
+## Areas of responsibility
+
+| Area | Role A | Role B |
 |---|---|---|
-| `app/.../data/local/`, `data/repository/` | Role A | Entities/DAOs stay behind repository interfaces consumed by ViewModels. |
-| `app/.../domain/model/`, `domain/usecase/` | Role A | Pure lifecycle, validation, writer, and financial rules have JVM tests. |
-| `app/.../data/remote/`, `data/sync/` | Role A | Role B agrees auth/session and error contracts; no network calls in Activities/Fragments. |
-| `app/.../ui/auth/`, `ui/business/`, `ui/profile/` | Role B | Role A supplies cached business/membership state and deletion cleanup. |
-| `app/.../ui/vessels/`, `ui/trips/`, `ui/entries/` | Role B | ViewModels use repositories/use cases, never DAOs or Supabase directly. |
-| `app/.../ui/reports/` | Role B | Role A supplies stable report rows and financial totals. |
-| `app/.../workers/` | Role A with Role B | Role A owns scheduling, account handoff, and idempotent sync work; Role B owns manual controls/status UX. |
-| `app/src/main/res/layout/`, `navigation/`, `values/` | Role B | Shared screens use the same strings, validation, loading/error, and accessibility patterns. |
-| `supabase/migrations/` and RLS test SQL | Shared, Role A data lead | Apply forward migrations in the development project; never weaken RLS to make a test pass. |
-| `supabase/functions/delete-account/` | Role B, with shared security review | Role B implements the function and invocation; Role A verifies relational/local cleanup. Service key exists only in function secrets; app uses the caller JWT. |
-| `app/src/test/`, `app/src/androidTest/` | Both | Each role tests its lead area and reviews the other role’s integration contract. |
+| Core ownership | Room entities/DAOs/migrations, repository contracts, atomic persistence, pure domain rules, financial calculations, sync engine/WorkManager, RLS policies, conflict recovery, regression coordination | Android XML/ViewBinding shell, navigation, validated forms, authentication/session, business invite/join UX, vessel/trip/entry screens, CSV export, accessibility, Supabase project/Auth setup and initial cloud schema |
+| Cloud ownership | RLS policies and server-side lifecycle/conflict behavior; `delete-account` Edge Function and data cleanup; `SyncRepository` full-pull/merge integration | Development Supabase project setup, Auth configuration, initial migrations matching the contract, client Auth/Postgrest wiring for UI flows, CSV document export |
+| Quality ownership | Pure JVM domain/finance/state tests, Room migration/DAO/transaction tests, sync conflict/idempotence tests, RLS cross-business evidence, final regression owner | Auth/membership workflow tests, form validation/rotation tests, role-aware UI tests, CSV golden/escaping tests, accessibility checks, bug reports with reproduction evidence |
+
+Role A must not become “only database setup”: Role A owns security, account-deletion backend, sync behavior, and release verification. Role B is not “only screens”: Role B owns the Supabase environment/schema baseline, authentication/membership, entry vertical slices, and reporting.
+
+## Modules and directory stewardship
+
+| Path/module | Primary steward | Rule |
+|---|---|---|
+| `app/.../data/local/`, `data/repository/` | Role A | Room entities/DAOs stay behind repository interfaces consumed by ViewModels. |
+| `app/.../domain/` | Role A | Pure trip rules, validation, money/gram calculations, and error/result contracts; no Android/Room/Supabase imports. |
+| `app/.../data/remote/`, `data/sync/` | Role A | No network calls in Activities/Fragments; Role B agrees Auth/session/error boundaries. |
+| `app/.../data/auth/` (Supabase Auth adapter) | Role B | Uses shared domain error/result types; no tokens/passwords in logs. |
+| `app/.../ui/auth/`, `ui/business/`, `ui/profile/` | Role B | Role A provides cached membership/account cleanup support through repositories. |
+| `app/.../ui/vessels/`, `ui/trips/` | Role B | Consume `VesselRepository`/`TripRepository`; never DAOs or Supabase directly. |
+| `app/.../ui/entries/`, catch/expense/sale workflows | Role B | Role B owns entry vertical slices and ViewModels over `TripEntryRepository`; Role A reviews persistence/atomicity. |
+| `app/.../ui/reports/` | Role B | Uses `ReportRepository` snapshot/summary from the canonical contract. |
+| `app/.../workers/` | Role A | Scheduling, account handoff, and idempotent sync. `CL-028` is owned by Role A and includes the minimal manual/status UI integration; Role B reviews the UX. |
+| `app/src/main/res/layout/`, `navigation/`, `values/` | Role B | Shared screens use consistent strings, validation, loading/error, and accessibility patterns. |
+| `supabase/migrations/` | Role B for `CL-009` baseline; Role A for `CL-026` RLS/lifecycle migrations | Apply forward migrations; never edit an already-shared migration silently; coordinate timestamp/order before pushing. |
+| `supabase/functions/delete-account/` | Role A | Role A implements the function, invocation hook, and local cleanup; Role B reviews Auth/UI behavior. Service key exists only in function secrets. |
+| `app/src/test/`, `app/src/androidTest/` | Both | Each owner tests their issues; reviewer checks high-risk evidence and reproduces key flows. |
+
+## Collaboration rules
+
+1. **One owner per issue.** Do not co-assign child issues. The non-owner reviews PRs, reviews contracts, reproduces high-risk flows, and reports defects.
+2. **Contract first.** Field names, permissions, repository signatures, and error/result types come only from `docs/16_MVP_CONTRACT.md`. Changes require a contract PR/comment agreed by both before implementation.
+3. **No waiting on complete implementations.** Work against the frozen contract and deterministic fakes. If a blocking dependency is not complete, record an interface-first exception with the contract/stub and proceed on the independent layer.
+4. **PR review is not shared ownership.** The owner remains accountable for fixing review findings and closing the issue. Aim for review within one working day.
+5. **Bugs in another module:** create/comment a focused bug with reproduction evidence and assign/tag that module’s owner; do not silently take over their issue.
+6. **No cross-account/data shortcuts.** Never weaken RLS, hide authorization failures, or ship service-role keys to make a demo pass.
+7. **Integration cadence:** integrate small PRs at least twice a week; do not accumulate week-long unmerged work.
+8. **Shared files:** coordinate before editing the same layout/migration/shared string resource. An owner can make necessary cross-module changes for their issue after notifying the steward; request review from the steward.
 
 ## Technologies to learn
 
 ### Role A
 
-- Kotlin coroutines and `Flow`; Room entities, relations, indices, transactions, migrations, and instrumentation tests.
+- Kotlin coroutines/Flow; Room entities, relations, indices, transactions, migrations, and instrumented tests.
 - SQLite query design for search/filter/sort and aggregate financial reads.
 - Repository/use-case boundaries and deterministic trip state machines.
-- Supabase Postgrest Kotlin access patterns, stable UUID upserts, remote timestamp checks, dirty flags, full business/own-Captain-scope pulls, idempotent merges, and tombstones.
-- PostgreSQL row-level security, membership helper functions, `SECURITY DEFINER` RPC risks, and multi-business test fixtures.
-- WorkManager constraints, unique work, account handoff, backoff, execution semantics, offline retry, conflict detection, and safe local/remote reconciliation.
-- Money as integer minor units, weight as integer grams, and CSV-ready deterministic financial rows.
+- Supabase PostgREST Kotlin access, stable UUID upserts, remote timestamp checks, `syncState`/`lastSyncError`, full authorized pulls, idempotent merges, and tombstones.
+- PostgreSQL RLS, membership helper functions, `SECURITY DEFINER` RPC risks, and multi-business fixtures.
+- WorkManager scheduling/backoff/unique work, conflict recovery, and release regression.
+- Edge Function JWT verification, server-only secrets, and account-deletion cleanup; integer minor units/grams.
 
 ### Role B
 
-- Native Android Kotlin, XML Views, ViewBinding, Fragments, Navigation, RecyclerView, ViewModel/SavedState, and Material form controls.
-- Supabase Auth session persistence/refresh, signup/login/logout, profile and password change behavior.
-- Secure invite/join and delete-account flows, including Edge Function invocation with a user access token.
-- XML validation, inline errors, keyboard behavior, accessibility/TalkBack, loading/empty/error/offline states, and UI tests.
-- Manual sync interactions, observable WorkManager/repository status, offline/conflict explanations, and Worker/UI integration tests with Role A.
-- Storage Access Framework `ACTION_CREATE_DOCUMENT`, content URIs, CSV escaping, and instrumentation/golden-file tests.
+- Native Kotlin, XML Views, ViewBinding, Fragments, Navigation, RecyclerView, ViewModel/SavedState, and Material forms.
+- Supabase project setup, Auth configuration, session persistence/refresh, signup/login/logout, profile/password, secure invite/join flows, and Edge Function invocation from the client.
+- Supabase SQL schema baseline and Auth/PostgREST client boundaries; coordination with Role A’s RLS/contract.
+- Room/repository integration for own Draft/Active entry workflows, validation/error mapping, loading/empty/offline states, accessibility/TalkBack, and UI tests.
+- Manual sync controls/status presentation consuming `SyncRepository`, whole-trip conflict UI, CSV escaping, and Storage Access Framework `ACTION_CREATE_DOCUMENT`.
 
 ### Both
 
-- Supabase SQL/RLS tests with at least two businesses and both app roles.
-- Coroutine test dispatchers, fakes, Android instrumented tests, and end-to-end offline/online test data.
-- Threat awareness: no secrets in source/APK, least privilege, safe logs, server-side authorization, and production email confirmation.
-
-## Deliverables by role
-
-**Role A delivers:** versioned local schema and migrations; repository/domain contracts; vessel and trip behavior; financial calculations; sync engine; conflict-safe persistence; RLS/data integration tests; fixtures for offline and conflicting records.
-
-**Role B delivers:** app/navigation/form foundation; authentication and session screens; business create/invite/join; profile/password and deletion interaction; vessel/trip/entry screens; search/filter/sort UX; sync controls/status; CSV export; accessible UI tests; demo flow.
-
-**Jointly deliver:** cloud schema and RLS, account deletion function, catch/expense/sale vertical slices, connected lifecycle enforcement, full regression suite, seeded demo, and release/hardening checklist.
+- Supabase SQL/RLS verification with two businesses and both roles.
+- Coroutine test dispatchers, deterministic fakes, Android instrumented tests, and end-to-end offline/online evidence.
+- Threat awareness: no secrets in source/APK, least privilege, safe logs, server-side authorization, and production email-confirmation hardening.
+- Final demo participation: each member presents their owned issues and answers cross-cutting questions.
 
 ## Testing duties
 
-- The implementing role writes tests with the issue, not in a later cleanup pass.
-- The other role reviews at least one high-risk test per shared L issue: sync conflicts, RLS cross-business denial, trip locking, deletion, or CSV correctness.
-- Role A maintains pure JVM tests for money/lifecycle/sync decisions and Room migration/DAO tests.
-- Role B maintains critical XML navigation/form tests and verifies role-aware action visibility plus state restoration.
-- Both run the M4 end-to-end matrix on a real device or emulator with network toggling and two isolated business fixtures.
-- A UI-only denial is never accepted as proof of authorization; direct Postgrest/SQL denial is required.
+- The issue owner writes the tests required by the issue, not in a later cleanup pass.
+- The non-owner reviews at least one high-risk test or manual scenario for security/sync/CSV/deletion changes and records evidence.
+- Role A maintains pure JVM tests for state/finance/validation/error contracts, sync decision tests, Room transaction/DAO tests, and RLS matrix evidence.
+- Role B maintains XML navigation/form tests, session/membership flows, entry CRUD UI, role-aware actions, rotation/state restoration, accessibility checks, CSV golden tests, and reproduces UI bugs.
+- Role A owns the `CL-031` regression matrix and coordinates `CL-032`; Role B provides evidence/fixes for its modules. Both must sign off on the final demo.
+- A UI-only denial is never accepted as proof of authorization; direct PostgREST/SQL denial evidence is required.
 
-## Shared contracts
+## Shared contracts (no co-owned issues)
 
-1. **Identity:** every syncable record has a client-generated UUID and `businessId`; server/local mapping never relies on auto-increment IDs.
-2. **Metadata:** every synchronized Room record follows [`docs/16_MVP_CONTRACT.md`](../16_MVP_CONTRACT.md): UUID ID, UTC `createdAt`/`localUpdatedAt`/`remoteUpdatedAt`, `syncState`, optional safe `lastSyncError`, and operational nullable `deletedAt` tombstones. Each business write and `syncState` update is one Room transaction. Tombstoned rows do not appear in normal queries or totals. No separate outbox table is used.
-3. **Money and weight:** store amounts as integer minor units plus one business currency and weights as integer grams. Financial calculations stay in platform-independent domain code and never use `Double`.
-4. **Trip state:** `DRAFT -> ACTIVE -> SUBMITTED`. Only the assigned Captain creates/edits draft or active trips and their children; Owners have read-only operational access; submitted trips are immutable. Deletes are assigned-Captain, draft-only.
-5. **Data flow:** UI observes domain models through ViewModels/repositories. Suspend operations return a common result/error contract; UI does not know SQL or Postgrest details.
-6. **Membership:** business IDs come from authenticated membership state, never from an arbitrary screen argument alone. Join and delete-account operations are server functions with least-privilege grants.
-7. **Sync:** push all dirty vessels/trips/children/tombstones in dependency order with stable UUID upserts, then full-pull the current Owner business or own-Captain visible scope. Merge clean remote rows idempotently and preserve/flag dirty rows. Last successful sync is UI-only, not a cursor. Unique WorkManager and manual entry points call the same engine; retries create no duplicates. No incremental cursors, pagination, cursor-overlap protocol, or separate outbox belongs in the MVP; those are post-MVP optimizations. Conflicts remain visible and recoverable.
-8. **Changes:** the role changing a schema, repository signature, navigation argument, or error contract posts the proposed change before implementation and updates affected tests/stubs in the same issue.
-9. **Review/integration:** cross-role interfaces are reviewed by the non-lead role. Integrate at least midweek and before each milestone gate; do not accumulate week-long unmerged vertical slices.
-10. **Architecture boundaries:** UI contains no SQL, Postgrest calls, sync loops, or financial calculations. Domain code has no Android, Room, or Supabase imports. Repositories mediate all local/remote writes and their transactional dirty metadata. Field names, repository signatures, permissions, and result/error types come only from `docs/16_MVP_CONTRACT.md`.
-11. **Scope:** questions default to the simplest behavior that satisfies acceptance criteria. New ideas go to a parking lot, not into the four-week backlog.
+1. **Identity:** UUID strings generated locally; `businessId` scoping; no auto-increment identity.
+2. **Metadata:** follow [`docs/16_MVP_CONTRACT.md`](../16_MVP_CONTRACT.md) — `createdAt`, `localUpdatedAt`, `remoteUpdatedAt`, `syncState`, optional safe `lastSyncError`, operational `deletedAt`. Each business write and `syncState` update is one Room transaction. No separate outbox.
+3. **Money and weight:** `Long` minor units in one fixed two-decimal business currency; `Long` grams; calculations in pure Kotlin; no `Double` money.
+4. **Trip state:** `DRAFT -> ACTIVE -> SUBMITTED`. Only the assigned Captain edits Draft/Active trips and entries; Owners are read-only operational; Submitted is immutable; Draft deletion tombstones children.
+5. **Data flow:** UI observes domain state through ViewModels/repositories. Expected failures use `AppResult`/`AppError`; no SQL/PostgREST in UI; cancellation is rethrown.
+6. **Membership:** business ID/role come from authenticated session/membership, never screen arguments; registration/invite/delete-account use least-privilege server functions.
+7. **Sync:** push eligible dirty Profile/vessel/trip/child/tombstone records by stable UUID in dependency order, then full-pull the authorized small dataset; clean merge idempotent, dirty rows preserved, conflicts whole-trip only; `lastSuccessfulSyncAt` UI-only. No cursors, pagination, realtime, or multi-writer merge.
+8. **Changes:** the owner proposes any schema/repository/navigation/error contract change in an issue/PR comment before implementation and updates affected tests/stubs/fakes in the same change.
+9. **Review timing:** reviewer responds with approval or specific requested changes within one working day; owner merges after approval and passing checks.
+10. **Scope:** simplest behavior satisfying contract/acceptance criteria; new ideas go to parking lot, not MVP.
+
+## Collaboration boundaries
+
+- Role A should not silently edit Role B-owned screens to fix UI; report the issue or coordinate a minimal cross-module change.
+- Role B should not silently alter Room schema, repository signatures, or RLS policies; propose a contract change to Role A and agree before coding.
+- Shared resource names/layout files and migration timestamps must be coordinated in the issue/PR before editing.
+- If a required interface is not ready, both agree on the fake/stub signature from the contract and continue independently.

@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Status | **Proposed — review before `CL-008` implementation** |
+| Status | **Approved and merged on 2026-12-19 (PR #33) — implementation baseline** |
 | Established | 2026-12-19 |
 | Canonical for | Field names and types, role permissions, repository interfaces, result and error types |
 | Linked issues | `CL-008`, `CL-009`, `CL-015`–`CL-018`, `CL-020`–`CL-029` |
@@ -506,13 +506,13 @@ sealed interface AppError {
 
 ## 8. Canonical decisions and review checklist
 
-- [ ] Owners manage vessels; Captains read active vessels only.
-- [ ] Trip fields are `tripReference`, `vesselId`, `captainId`, `captainNameSnapshot`, `status`, `departureAt`, optional `returnAt`, `generalArea`, `notes`, `submittedAt`, plus common metadata and tombstone.
-- [ ] Money is integer minor units; weight is integer grams; currency is fixed per business.
-- [ ] Local sync metadata is `createdAt`, `localUpdatedAt`, `remoteUpdatedAt`, `syncState`, `lastSyncError`, and operational `deletedAt`.
-- [ ] `captainId` may be null only for submitted history after Captain deletion; `captainNameSnapshot` preserves display.
-- [ ] No outbox table, pull cursor, pagination, multiple writers, or field-level merge exists in the MVP.
-- [ ] `CL-008` implements these exact names and signatures; `CL-009` mirrors the remote columns and RLS; Role B consumes the repository contracts/fakes.
+- [x] Owners manage vessels; Captains read active vessels only.
+- [x] Trip fields are `tripReference`, `vesselId`, `captainId`, `captainNameSnapshot`, `status`, `departureAt`, optional `returnAt`, `generalArea`, `notes`, `submittedAt`, plus common metadata and tombstone.
+- [x] Money is integer minor units; weight is integer grams; currency is fixed per business.
+- [x] Local sync metadata is `createdAt`, `localUpdatedAt`, `remoteUpdatedAt`, `syncState`, `lastSyncError`, and operational `deletedAt`.
+- [x] `captainId` may be null only for submitted history after Captain deletion; `captainNameSnapshot` preserves display.
+- [x] No outbox table, pull cursor, pagination, multiple writers, or field-level merge exists in the MVP.
+- [x] `CL-008` implements these exact names and signatures; `CL-009` mirrors the remote columns and RLS; Role B consumes the repository contracts/fakes.
 
 ## 9. Intentionally deferred
 

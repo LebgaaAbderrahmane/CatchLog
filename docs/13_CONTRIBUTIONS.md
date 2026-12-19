@@ -1,21 +1,21 @@
 # Individual Contribution Records
 
-This file provides evidence of balanced work without assigning either student in advance. Replace the placeholders after the team chooses roles; update evidence through linked issues and pull requests rather than estimating percentages.
+This file provides evidence of balanced work. Role ownership is fixed; update evidence through linked issues and pull requests rather than estimating percentages.
 
 ## 1. Role selection
 
-| Student | Selected role | GitHub username | Selection date |
+| Member | Selected role | GitHub username | Selection date |
 |---|---|---|---|
-| Student 1 — pending | Role A or Role B — pending | Pending | Pending |
-| Student 2 — pending | The other role — pending | Pending | Pending |
+| LebgaaAbderrahmane | Role A — Offline Data, Domain, Sync and Release Verification | `LebgaaAbderrahmane` | 2026-12-19 |
+| Moumennjr | Role B — Android Workflows, Identity, Entries and Reporting | `Moumennjr` | 2026-12-19 |
 
-Role definitions are fixed in [Team Roles](project-management/ROLES.md). Choosing Role B does not mean “only frontend,” and choosing Role A does not exclude UI integration or presentation responsibility.
+Role definitions and exact single-owner issue assignments are in [Team Roles](project-management/ROLES.md). Each child issue has one owner (12 Role A, 14 Role B); epics are unowned summaries. Collaboration through review, contract discussion, and presentation does not create co-owned issues.
 
-## 2. Student 1 evidence log
+## 2. Role A evidence log — LebgaaAbderrahmane
 
 ### Responsibilities accepted
 
-- Pending role selection.
+- Owns the 12 Role A child issues (`CL-008`, `CL-014`, `CL-015`, `CL-017`, `CL-020`, `CL-024`, `CL-026`–`CL-029`, `CL-031`, `CL-032`).
 
 ### Issues and pull requests
 
@@ -33,11 +33,11 @@ Role definitions are fixed in [Team Roles](project-management/ROLES.md). Choosin
 
 - Pending: contracts reviewed, PRs reviewed, integration fixes, and shared testing.
 
-## 3. Student 2 evidence log
+## 3. Role B evidence log — Moumennjr
 
 ### Responsibilities accepted
 
-- Pending role selection.
+- Owns the 14 Role B child issues (`CL-007`, `CL-009`–`CL-013`, `CL-016`, `CL-018`, `CL-019`, `CL-021`–`CL-023`, `CL-025`, `CL-030`).
 
 ### Issues and pull requests
 
@@ -55,14 +55,15 @@ Role definitions are fixed in [Team Roles](project-management/ROLES.md). Choosin
 
 - Pending: contracts reviewed, PRs reviewed, integration fixes, and shared testing.
 
-## 4. Shared work
+## 4. Joint collaboration (not co-owned issues)
 
-| Date | Shared decision/task | Both members' involvement | Reference |
+| Date | Joint collaboration | Members' involvement | Reference |
 |---|---|---|---|
-| Pending | Repository/role kickoff | Pending | Pending |
-| Pending | Data and repository contracts | Pending | Pending |
-| Pending | RLS/cross-business validation | Pending | Pending |
-| Pending | Final integration and rehearsal | Pending | Pending |
+| 2026-12-19 | Role selection | LebgaaAbderrahmane = Role A; Moumennjr = Role B | `docs/project-management/ROLES.md` |
+| 2026-12-19 | MVP contract review/approval | Contract drafted by Role A and merged for team use | PR #33, `docs/16_MVP_CONTRACT.md` |
+| Pending | Cross-module review and integration | Pending | Pending |
+| Pending | RLS/cross-business validation evidence | Pending | Pending |
+| Pending | Final regression and rehearsal | Pending | Pending |
 
 ## 5. Weekly check-in record
 
