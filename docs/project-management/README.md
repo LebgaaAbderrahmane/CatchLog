@@ -71,7 +71,7 @@ An issue is Done only when:
 - [ ] Required automated tests pass; manual test steps, device/API level, and relevant results are recorded on the issue.
 - [ ] Forms handle invalid input, loading, empty, error, rotation/process restoration where relevant, and offline state without losing entered data silently.
 - [ ] Business isolation, role permissions, submitted-trip immutability, and single-Captain writer rules remain enforced server-side where applicable.
-- [ ] Every synchronized Room record has a stable UUID, dirty/pending metadata, optional last safe sync error, version/timestamp metadata, and tombstones; each business write and dirty flag commit atomically; no service-role key or other secret is shipped in the app.
+- [ ] Every synchronized Room record follows `docs/16_MVP_CONTRACT.md`: stable UUID, UTC timestamps, `syncState`, optional safe `lastSyncError`, and operational tombstones; each business write and `syncState` update commit atomically; no service-role key or other secret is shipped in the app.
 - [ ] Sync pushes all dirty rows/tombstones in dependency order with stable UUID upserts, then full-pulls the authorized business/own-Captain scope; clean rows merge idempotently and dirty rows are never silently overwritten. Last successful sync is UI-only, not a cursor.
 - [ ] No new crash, data-loss, security, or high-severity regression remains. Deviations are explicitly accepted and linked rather than hidden.
 - [ ] User-facing/setup notes and the backlog index are updated if behavior or dependencies changed.

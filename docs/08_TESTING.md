@@ -52,7 +52,7 @@ A feature is not complete when only its happy-path UI works.
 8. Repeating the same complete pull remains idempotent, including identical timestamps and tombstones.
 9. Network failure retains pending work; exponential retry does not create duplicate workers.
 10. Permanent authorization failure stops retry loops and produces an actionable state.
-11. Whole-trip **Keep local** retries only with current permission/status and the latest base version; **Use server** affects only the confirmed trip, while remote submission/revoked membership disables Keep local.
+11. Whole-trip **Keep local** retries only with current permission/status and the latest base remote timestamp; **Use server** affects only the confirmed trip, while remote submission/revoked membership disables Keep local.
 
 ## 4. Supabase security validation
 

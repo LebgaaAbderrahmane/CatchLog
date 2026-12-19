@@ -7,18 +7,19 @@ This documentation is organized so the team can understand the product before im
 1. [Project Definition](01_PROJECT_DEFINITION.md) — problem, users, objectives, scope, and deliverables.
 2. [Requirements and Acceptance Criteria](02_REQUIREMENTS.md) — mandatory behavior and assignment traceability.
 3. [System Architecture](03_ARCHITECTURE.md) — components, responsibilities, data flow, and design decisions.
-4. [Data Model and Synchronization](04_DATA_AND_SYNC.md) — local/remote records, state transitions, calculations, and sync rules.
-5. [Security and Privacy](05_SECURITY.md) — authentication, RLS, account deletion, secrets, and threat controls.
-6. [Technology Stack](06_TECHNOLOGY_STACK.md) — selected versions, alternatives, trade-offs, and learning requirements.
-7. [Project Setup](07_SETUP.md) — Android Studio, Gradle, environment variables, and Supabase initialization.
-8. [Testing and Validation](08_TESTING.md) — automated tests, manual scenarios, and release gates.
-9. [Git and Collaboration Workflow](09_GIT_WORKFLOW.md) — branches, commits, reviews, and integration.
-10. [User Guide](10_USER_GUIDE.md) — expected Owner and Captain workflows.
-11. [Final Demonstration](11_DEMONSTRATION.md) — presentation sequence, contributions, and likely questions.
-12. [Research and Technical References](12_RESEARCH.md) — official references and topics requiring independent learning.
-13. [Individual Contribution Records](13_CONTRIBUTIONS.md) — role selection, issue/PR evidence, and shared work.
-14. [Validation Log](14_VALIDATION_LOG.md) — build, security, and manual acceptance evidence.
-15. [Foundation Verification](15_FOUNDATION_VERIFICATION.md) — exact local Android Studio/Gradle verification results.
+4. [MVP Contract](16_MVP_CONTRACT.md) — canonical field names, permissions, repository interfaces, and result/error types.
+5. [Data Model and Synchronization](04_DATA_AND_SYNC.md) — persistence relationships, state transitions, calculations, and sync rules.
+6. [Security and Privacy](05_SECURITY.md) — authentication, RLS, account deletion, secrets, and threat controls.
+7. [Technology Stack](06_TECHNOLOGY_STACK.md) — selected versions, alternatives, trade-offs, and learning requirements.
+8. [Project Setup](07_SETUP.md) — Android Studio, Gradle, environment variables, and Supabase initialization.
+9. [Testing and Validation](08_TESTING.md) — automated tests, manual scenarios, and release gates.
+10. [Git and Collaboration Workflow](09_GIT_WORKFLOW.md) — branches, commits, reviews, and integration.
+11. [User Guide](10_USER_GUIDE.md) — expected Owner and Captain workflows.
+12. [Final Demonstration](11_DEMONSTRATION.md) — presentation sequence, contributions, and likely questions.
+13. [Research and Technical References](12_RESEARCH.md) — official references and topics requiring independent learning.
+14. [Individual Contribution Records](13_CONTRIBUTIONS.md) — role selection, issue/PR evidence, and shared work.
+15. [Validation Log](14_VALIDATION_LOG.md) — build, security, and manual acceptance evidence.
+16. [Foundation Verification](15_FOUNDATION_VERIFICATION.md) — exact local Android Studio/Gradle verification results.
 
 ## Working documents
 

@@ -1,45 +1,43 @@
 # Data Model and Synchronization
 
+Exact field names, nullability, validation limits, repository interfaces, and error/result types are defined in the canonical **[MVP Contract](16_MVP_CONTRACT.md)**. This document explains the persistence relationships, trip rules, and synchronization behavior built from that contract.
+
 ## 1. Modeling rules
 
-- UUIDs are generated before the first local save, so offline records never depend on a server-generated ID.
-- Remote-synchronized deletions are soft deletes using `deleted_at`. They appear as deletions in the UI but remain as tombstones until a future retention policy removes them.
-- `created_at` records creation; `updated_at` is the remote change timestamp used for pull synchronization. Server timestamps are authoritative after synchronization.
-- Money is stored as signed 64-bit minor units—for example, cents—plus one business ISO currency code. The MVP never converts currencies.
-- Catch and sale weights are stored as integer grams. UI input/output may display kilograms with up to three decimal places.
-- Every remote row carries `business_id` for direct RLS checks, even when it could be inferred through a parent.
+- IDs are client-generated UUID v4 strings, so offline records never depend on a server-generated ID. IDs never change.
+- Domain/Room timestamps are UTC epoch milliseconds (`Long`); remote Postgres stores `timestamptz`. `createdAt` is the local creation time, `localUpdatedAt` is the last local write, and `remoteUpdatedAt` stores the server's authoritative `updated_at` timestamp from the last acknowledged pull/push.
+- Every synchronized record carries `syncState` (`CLEAN`, `PENDING`, `SYNCING`, `ERROR`, or `CONFLICT`) and nullable `lastSyncError`. A record is dirty when `syncState != CLEAN`.
+- Operational tables (`Vessel`, `Trip`, `CatchEntry`, `Expense`, `Sale`) use the `deletedAt` tombstone columns. Normal queries exclude tombstones; deletions are never inferred from missing rows during a pull. Profile and Business have no tombstones because account/business lifecycle uses dedicated server-side flows.
+- Money is stored as signed 64-bit minor units with one business ISO currency code. The MVP supports one fixed, two-decimal currency per business and never converts currencies.
+- Catch and sale weights are stored as integer grams. UI/CSV formatting may display kilograms with up to three decimal places.
+- Every operational remote row carries `businessId`/`business_id` for direct RLS checks, even when it could be inferred through a parent.
 
 ## 2. Logical entities
 
-| Entity | Important fields | Ownership and purpose |
-|---|---|---|
-| Business | `id`, `owner_id`, `name`, `currency_code`, timestamps | Top-level data-isolation boundary. One Owner business in the MVP. |
-| Profile | `id` matching Auth user, `business_id`, `role`, `full_name`, `phone`, timestamps | Owner/Captain application identity. Role/business changes use trusted functions only. |
-| CaptainInvite | `id`, `business_id`, `code`, `expires_at`, `used_at`, `used_by`, timestamps | Single-use Owner-generated invitation. Only the registration function validates it for a new Captain. |
-| Vessel | `id`, `business_id`, `name`, `registration_number`, `notes`, `deleted_at`, timestamps | Owner-managed boat selectable for trips. |
-| Trip | `id`, `trip_reference`, `business_id`, `vessel_id`, `captain_id`, `captain_name_snapshot`, `status`, `departure_at`, `return_at`, `general_area`, `notes`, `deleted_at`, timestamps | Principal CRUD entity and single-writer boundary. The display reference is immutable and derived from departure date plus UUID characters, not a security identity. |
-| CatchEntry | `id`, `business_id`, `trip_id`, `species`, `weight_grams`, `quality_grade`, `notes`, `deleted_at`, timestamps | Recorded catch by species. |
-| Expense | `id`, `business_id`, `trip_id`, `category`, `amount_minor`, `note`, `incurred_at`, `deleted_at`, timestamps | FUEL, BAIT, ICE, or OTHER trip cost. |
-| Sale | `id`, `business_id`, `trip_id`, `species`, `weight_grams`, `buyer_name`, `total_amount_minor`, `sold_at`, `deleted_at`, timestamps | Revenue record; total amount avoids unit-price rounding ambiguity. |
+The canonical field tables are in [MVP Contract §4](16_MVP_CONTRACT.md#4-entity-fields).
 
-### Local-only metadata
+| Entity | Purpose |
+|---|---|
+| Profile | Cached current account profile and Owner/Captain membership (`businessId`, `role`) |
+| Business | Business name and fixed currency; top-level data-isolation boundary |
+| CaptainInvite | Remote-only single-use, expiring invitation validated during Captain registration |
+| Vessel | Owner-managed boat selectable for trips; Captains read active vessels |
+| Trip | Principal CRUD entity and single-writer boundary |
+| CatchEntry | Recorded catch by species and integer-gram weight |
+| Expense | FUEL, BAIT, ICE, or OTHER operating cost in integer minor units |
+| Sale | Revenue record using species, grams, buyer text, total minor units, and sale time |
 
-Room additionally stores:
-
-- Dirty/pending state on each synchronized record, updated in the same transaction as the business write.
-- Last safe sync error category, without sensitive server payloads.
-- Last successful sync time for UI display only.
-
-There is no separate outbox table or incremental sync cursor in the MVP. A dirty record is the pending operation. Full-pull pagination, incremental cursors, and a durable generalized outbox are post-MVP scaling work.
+Room caches Profile, Business, Vessel, Trip, CatchEntry, Expense, and Sale. CaptainInvite is not cached locally in the MVP; creating an invitation and Captain registration require connectivity. There is no separate outbox table, incremental pull cursor, or pagination; a dirty record is the pending operation. Those are post-MVP scaling work.
 
 ## 3. Relationships and deletion behavior
 
 - A Business has Profiles, Vessels, Trips, Invites, and all trip entries.
-- A Trip belongs to one Vessel and one assigned Captain; entries belong to one Trip.
-- `captain_name_snapshot` preserves readable historical reports if a Captain account is later deleted.
-- Deleting an Owner's business deletes its operational data. Other Captain profiles become unassigned rather than having their Auth accounts deleted.
-- Deleting a Captain account removes personal profile access but retains authorized business trip history with the Captain foreign key cleared and the snapshot retained.
-- Draft deletion uses tombstones. Submitted records cannot be deleted through normal CRUD.
+- A Trip belongs to one Vessel and one assigned Captain; entries belong to one Trip. Entry `businessId` must always equal the parent trip's `businessId`.
+- `captainId` is required for Draft/Active trips. For Submitted history it may become null only after the Captain account is deleted; `captainNameSnapshot` preserves the readable Captain name.
+- A Vessel cannot be deleted while any non-deleted Trip references it. Deletion is a tombstone and changes neither vessel nor trip data when blocked.
+- Deleting an Owner's account deletes that business's operational data. Other Captain profiles become unassigned rather than having their Auth accounts deleted; they can still edit their profile, delete their own account, log out, or sign in but cannot access business data.
+- Deleting a Captain account is blocked while that Captain has Draft/Active assigned trips. Once eligible, submitted business history remains readable with the Captain snapshot preserved and deleted user references cleared server-side.
+- Draft trip deletion tombstones the trip and all non-deleted catch/expense/sale children in one Room transaction and marks them dirty. No physical hard-delete cascade is used for synchronized history. Submitted trips and their entries are never deletable through normal CRUD.
 
 ## 4. Trip state machine
 
@@ -48,73 +46,75 @@ stateDiagram-v2
     [*] --> DRAFT
     DRAFT --> ACTIVE: Start trip
     ACTIVE --> SUBMITTED: Submit complete trip
-    DRAFT --> [*]: Soft delete
+    DRAFT --> [*]: Tombstone
 ```
 
 Rules:
 
-1. Only the assigned Captain can transition their own trip.
-2. Draft and Active trips are editable; Submitted trips are read-only.
-3. Starting requires a valid active vessel and departure time.
-4. Submission requires at least one catch and one sale, plus valid required fields.
-5. There are no backward transitions or post-submission corrections in the MVP.
-6. The backend repeats critical state/ownership checks; client validation is only a usability aid.
+1. Only the assigned Captain can edit a trip or mutate its entries. Owners are read-only for all operational trips and entries; another Captain cannot read or mutate the trip.
+2. A Captain creates a Draft assigned to themselves. `tripReference`, `captainId`, `captainNameSnapshot`, `businessId`, and status are not editable through normal update input.
+3. Draft and Active trip metadata (`vesselId`, `departureAt`, `returnAt`, `generalArea`, `notes`) is editable by the assigned Captain; entries can be added, edited, or deleted on Draft/Active trips.
+4. Starting requires a valid active same-business vessel, a departure time, exactly one assigned Captain, and `returnAt >= departureAt` when `returnAt` is present.
+5. Submission requires an Active trip with at least one non-deleted catch and at least one non-deleted sale, plus valid required fields. It sets `submittedAt`.
+6. There are no backward transitions or post-submission corrections in the MVP. Submitted trips and all children are read-only for every role.
+7. The backend repeats critical state/ownership checks through RLS/RPCs; client checks are only a usability aid.
 
 ## 5. Financial calculations
 
 For one trip, excluding tombstoned entries:
 
 ```text
-revenue_minor      = sum(Sale.total_amount_minor)
-operating_cost     = sum(Expense.amount_minor)
-estimated_result   = revenue_minor - operating_cost
-total_catch_grams  = sum(CatchEntry.weight_grams)
+totalRevenueMinor          = sum(Sale.totalAmountMinor)
+totalOperatingCostMinor    = sum(Expense.amountMinor)
+estimatedResultMinor       = totalRevenueMinor - totalOperatingCostMinor
+totalCatchWeightGrams      = sum(CatchEntry.weightGrams)
 ```
 
-Optional display metrics must use the same integer inputs. A result is zero when values balance, not “missing.” A trip with no sales has zero recorded revenue and is not submittable. No labor, taxes, depreciation, or unpaid buyer balance is inferred.
+Entry counts (`catchCount`, `expenseCount`, `saleCount`) and `currencyCode` are included in `TripFinancialSummary`. Calculations use checked integer arithmetic. A zero result is valid, and a trip with no sales has zero recorded revenue and is not submittable. No labor, taxes, depreciation, or unpaid buyer balance is inferred.
 
 Validation:
 
-- Amounts must be positive at entry and are range-checked before integer conversion.
-- Weight must be greater than zero.
+- Amounts must be positive at entry and range-checked before conversion; weight must be greater than zero.
 - The app may warn if sold weight exceeds recorded catch weight for a species, but the MVP does not treat this as accounting-grade inventory validation.
-- Formatting is performed only at the UI/export boundary.
+- Formatting is performed only at the UI/CSV boundary. Catch inputs have no separate count field.
 
 ## 6. Query model
 
-Trip list queries are parameterized by:
+Trip list queries use `TripQuery` from the contract:
 
-- Current business and, for Captains, current Captain ID.
-- Trimmed case-insensitive search text across trip reference/general area/notes and related vessel name. Species-level search is post-MVP.
-- Required status and start/end departure-date filters; a vessel filter is optional convenience only.
-- Newest/oldest departure or most-recently-updated sorting, with trip UUID as a deterministic tie-breaker. Financial-result sorting/filtering is post-MVP.
-- `deleted_at IS NULL` in every visible query.
+- Current business and, for Captains, current Captain ID come from the cached session/membership, not from caller input.
+- `search` is trimmed case-insensitive text across `tripReference`, `generalArea`, `notes`, and related vessel name. Species-level search is post-MVP.
+- Filters: optional `status`, inclusive departure-date range (`departureFrom`/`departureTo`), and optional vessel. Filters compose with AND.
+- Sorting: `DEPARTURE_NEWEST`, `DEPARTURE_OLDEST`, or `RECENTLY_UPDATED`, with trip UUID as a deterministic tie-breaker.
+- Every visible query excludes tombstones (`deletedAt IS NULL`); Captains see only trips assigned to themselves, Owners see all non-deleted business trips.
 
-The initial MVP may compute financial projections for a moderate synthetic dataset in a local query. Pagination is added only if measured list performance requires it.
+Pagination is added only if measured list performance requires it.
 
 ## 7. Synchronization protocol
 
 ### 7.1 Preconditions
 
-Sync requires a valid authenticated session, an assigned business, network connectivity, and no account-deletion state. A Captain must not sync into a business different from the record's `business_id`.
+Sync requires a valid authenticated session, an assigned business, network connectivity, and no account-deletion state. A Captain must never sync into a business different from the record's `businessId`.
 
 ### 7.2 Push order
 
-1. Vessel inserts/updates/tombstones.
-2. Trip inserts/updates.
-3. Catch, Expense, and Sale inserts/updates.
-4. Child tombstones, then eligible Draft-trip tombstones.
-5. Record per-entity result and retain failures for retry.
+1. Dirty Profile edits (Owner/Captain display name/phone).
+2. Vessel inserts/updates and tombstones (`PENDING` or retryable `ERROR`).
+3. Trip inserts/updates.
+4. Catch, Expense, and Sale inserts/updates.
+5. Child tombstones, then eligible Draft-trip tombstones.
 
-The app uses idempotent upserts by UUID. It does not create a new UUID during retry. PostgREST responses are mapped back to Room and remote timestamps are saved.
+`CLEAN` rows are skipped. A stale `SYNCING` row is reset to `PENDING` before a retry; `CONFLICT` rows are never pushed automatically.
+
+The engine uses idempotent upserts by stable client UUID and expected remote timestamp. It never creates a new UUID during retry. PostgREST responses are mapped back to Room, updating `remoteUpdatedAt` and sync state. The only locally mutable Profile fields are `fullName` and `phone`; Business is a remote read-only cache in the MVP. Eligible pushes are `PENDING` plus retryable `ERROR` records; `CONFLICT` records are excluded until resolved.
 
 ### 7.3 Full-pull merge
 
-1. Pull vessels, then trips, then child records visible to the authenticated Owner business or own-Captain scope.
+1. Pull the current Profile and Business snapshot, then vessels, trips, and child records visible to the authenticated Owner business or own-Captain scope.
 2. Apply rows idempotently in dependency order. Receiving the same row again is normal and must not create a duplicate.
-3. Never overwrite a dirty local row silently. Preserve the local edit and mark a sync conflict for diagnosis.
-4. Apply clean remote changes and tombstones using remote timestamps/version metadata for comparison.
-5. Save the last-success time for UI display only after the complete pull/merge succeeds. It never filters the next pull.
+3. Never overwrite a dirty local row silently. Preserve the local edit and mark a whole-trip conflict for diagnosis.
+4. Apply clean remote changes and tombstones using remote `updated_at`/`remoteUpdatedAt` metadata for comparison.
+5. Save `lastSuccessfulSyncAt` and `SyncStatus` for UI display only after the complete push/pull/merge succeeds. It never filters the next pull.
 
 This deliberately uses a full authorized pull to reduce MVP complexity. It is suitable only for the small synthetic/pilot dataset. Full-pull pagination, incremental sync, and cursors are post-MVP optimizations.
 
@@ -122,27 +122,29 @@ This deliberately uses a full authorized pull to reduce MVP complexity. It is su
 
 The single-writer rule prevents normal Owner/Captain edit conflicts. It does not make every anomaly impossible:
 
-- Dirty local row + newer remote row: retain local, surface a whole-trip conflict for explicit resolution, and never silently discard either version.
-- Clean local row + newer remote row: apply remote.
+- Dirty local row + newer remote row (`remote.updated_at != local.remoteUpdatedAt`): retain local, mark `CONFLICT`, surface a whole-trip conflict for explicit resolution, and never silently discard either version.
+- Clean local row + newer remote row: apply remote and set `CLEAN`.
 - Local Submitted + remote editable: retain Submitted and investigate; never reopen implicitly.
-- Remote authorization failure: stop affected entity sync, keep local data, and require session/membership review.
+- Remote authorization failure: stop affected entity sync, keep local data, set a safe error code, and require session/membership review.
 
-When a conflict is detected, the user can resolve only at **whole-trip granularity**: **Keep local** retries the local trip version explicitly, while **Use server** discards local changes for that trip after a clear confirmation. Both choices preserve a conflict/audit status until completed. Field-level merge, a rich diff editor, and automatic last-write-wins are out of scope.
+When a conflict is detected, the assigned Captain can resolve only at **whole-trip granularity**: **Keep local** retries the local trip version only while still authorized and in a status permitting the local action; **Use server** discards local pending changes for that trip after clear confirmation. Both choices preserve a conflict/audit status until completed. Field-level merge, a rich diff editor, and automatic last-write-wins are out of scope.
 
 ### 7.5 Retry behavior
 
-Manual sync and WorkManager share one engine and a mutex/single-run guard. WorkManager uses a network constraint, exponential backoff, and unique work so repeated button taps cannot launch parallel workers. Permanent authorization/validation failures are not retried endlessly.
+Manual sync and WorkManager share one engine and a single-run guard. WorkManager uses a network constraint, exponential backoff, and unique work so repeated taps cannot launch parallel workers. Permanent authorization/validation failures are not retried endlessly. Conflict/error metadata uses only safe `SyncErrorCode` values, never raw server payloads or tokens.
 
 ## 8. RLS access matrix
+
+The authoritative operation-level matrix is in [MVP Contract §5](16_MVP_CONTRACT.md#5-permissions-and-domain-rules). Summary:
 
 | Data | Owner | Captain |
 |---|---|---|
 | Own profile | Read/update allowed personal fields | Same |
-| Business | Read own business; limited allowed settings | Read assigned business |
-| Captain invite | Create/read own business invites | No management; trusted registration validation only |
-| Vessel | CRUD own business | Read active assigned-business vessels |
-| Trip | Read own business | CRUD own editable trips; submit own complete trips |
-| Catch/Expense/Sale | Read own business | CRUD only through own editable parent trip |
+| Business | Read own business; currency fixed | Read assigned business |
+| Captain invite | Create own business invites (online) | No management; trusted registration validation only |
+| Vessel | CRUD own business; delete only if unreferenced | Read active assigned-business vessels only |
+| Trip | Read all own-business trips; no operational writes | Read assigned trips; create own Draft; edit own Draft/Active; delete own Draft; start/submit own |
+| Catch/Expense/Sale | Read all entries of own-business trips; no writes | CRUD only on own assigned Draft/Active trips; submitted is read-only |
 | Other business data | No access | No access |
 
 RLS is tested with at least two Owners and two Captains in different businesses. UI hiding is never treated as a security control.

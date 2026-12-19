@@ -70,16 +70,17 @@ This layer has no Android, Room, Ktor, or Supabase imports.
 
 ### Repositories
 
-Repositories coordinate local and remote data according to clear contracts:
+Repositories coordinate local and remote data according to the canonical interfaces in [MVP Contract §6](16_MVP_CONTRACT.md#6-repository-contracts):
 
-- `AuthRepository` — Supabase session and account actions.
-- `BusinessRepository` — current business, membership, and invites.
-- `VesselRepository` — local vessel reads and Owner writes.
-- `TripRepository` — local trips/entries, queries, and submissions.
-- `ReportRepository` — financial summaries and CSV-ready projections.
-- `SyncRepository` — dirty records, push/full-pull ordering, and sync status.
+- `AuthRepository` — Supabase session, registration/login/logout, profile, password, and account deletion.
+- `BusinessRepository` — current business cache and Owner-only Captain invite creation.
+- `VesselRepository` — business-scoped active vessel reads and Owner writes.
+- `TripRepository` — trip queries, metadata edits, start/submit commands, and Draft deletion.
+- `TripEntryRepository` — catch, expense, and sale CRUD through the parent trip.
+- `ReportRepository` — financial summary and read-only report snapshot for CSV.
+- `SyncRepository` — dirty-record status, push/full-pull, and whole-trip conflict resolution.
 
-The UI observes local data. Repositories do not bypass RLS or trust role information supplied by an input field.
+The UI observes local data. Repositories derive the current user/business/role from the session and cached membership; they do not bypass RLS or trust role, business, captain, status, ID, or sync metadata supplied by an input field.
 
 ### Local data layer
 
@@ -143,7 +144,7 @@ The initial Gradle skeleton contains only a placeholder `MainActivity`; this nav
 
 ## 6. Error model
 
-Expected failures are categorized as validation, authentication, authorization, offline, not-found, conflict/state, sync, and unexpected errors. UI messages are actionable but do not expose SQL, access tokens, stack traces, or backend payloads. Unexpected errors are logged with non-sensitive context.
+Expected failures use the canonical `AppResult<T>` and `AppError` definitions in [MVP Contract §7](16_MVP_CONTRACT.md#7-result-and-error-contract): validation, invalid credentials, authentication required, permission denied, not found, vessel in use, network required, invalid trip state, conflict, sync, and unexpected errors. UI messages are mapped from safe codes to resources and do not expose SQL, access tokens, stack traces, or backend payloads. Unexpected errors are logged with non-sensitive context; cancellation is rethrown.
 
 ## 7. Configuration and secrets
 
