@@ -36,6 +36,8 @@ This documentation is organized so the team can understand the product before im
 30–36. Role B workflow implementation records: profile/password, vessels, trips, search/filter, catches, expenses, sales.
 37. [CL-028 Sync Controls](37_CL-028_SYNC_CONTROLS.md) — WorkManager scheduling, manual sync action, visible status, and connectivity handling.
 38. [CL-029 Conflict Recovery](38_CL-029_CONFLICT_RECOVERY.md) — whole-trip Keep local / Use server recovery, or deleted local/remote state handling.
+39. [CL-014 Account Deletion](39_CL-014_ACCOUNT_DELETION.md) — secured Edge Function, local cleanup, and online confirmation flow.
+40. [CL-020 / CL-024 Verification](40_CL-020_CL_024_VERIFICATION.md) — lifecycle guards, sync-state honesty, and financial estimate closure.
 
 ## Working documents
 

@@ -59,6 +59,15 @@
                     android:textSize="@dimen/text_caption"
                     android:textStyle="bold" />
 
+                <TextView
+                    android:id="@+id/tripSyncState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/catchlog_text_secondary"
+                    android:textSize="@dimen/text_caption" />
+
                 <LinearLayout
                     android:id="@+id/conflictSection"
                     android:layout_width="match_parent"

@@ -172,6 +172,7 @@ class TripDetailFragment : Fragment() {
     private fun renderTrip(trip: Trip, state: TripDetailUiState) {
         binding.tripReference.text = getString(R.string.trip_reference_value, trip.tripReference)
         binding.tripStatus.text = getString(tripStatusLabelRes(trip.status))
+        binding.tripSyncState.setText(TripSyncStatusText.labelRes(trip.syncState))
         binding.tripCaptain.text = getString(R.string.trip_captain_value, trip.captainNameSnapshot)
         binding.tripVessel.text = getString(R.string.trip_vessel_value, state.vesselName ?: trip.vesselId)
         binding.tripDeparture.text = getString(

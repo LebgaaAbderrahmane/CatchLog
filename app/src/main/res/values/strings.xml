@@ -354,4 +354,30 @@
     <string name="trip_conflict_error_permission">This account can no longer resolve the conflict for this trip.</string>
     <string name="trip_conflict_error_not_found">This trip conflict is no longer available.</string>
     <string name="trip_conflict_error_generic">Could not resolve the conflict. The conflict was kept safely; try again.</string>
+
+    <!-- Account deletion (CL-014) -->
+    <string name="profile_delete_account_button">Delete account</string>
+    <string name="delete_account_title">Delete account</string>
+    <string name="delete_account_owner_warning">Deleting this Owner account permanently deletes %1$s (%2$s) and all vessels, trips, catches, expenses, sales, and invites. Captains keep their sign-in accounts but lose business access. This cannot be undone.</string>
+    <string name="delete_account_owner_warning_generic">Deleting this Owner account permanently deletes the business and all vessels, trips, catches, expenses, sales, and invites. Captains keep their sign-in accounts but lose business access. This cannot be undone.</string>
+    <string name="delete_account_captain_warning">Deleting this Captain account is blocked while you have Draft or Active assigned trips. Submit or delete them first. Submitted business history remains with your Captain name snapshot. This cannot be undone.</string>
+    <string name="delete_account_unassigned_warning">Deleting this account removes your sign-in and cached profile from this device. This cannot be undone.</string>
+    <string name="delete_account_signed_in_as">Signed in as: %1$s</string>
+    <string name="delete_account_email_label">Type your account email to confirm</string>
+    <string name="delete_account_pending_warning">%1$d local change(s) have not synced. Deleting your account permanently deletes them from this device.</string>
+    <string name="delete_account_offline_notice">Deleting your account requires an internet connection. Nothing will be changed while offline.</string>
+    <string name="delete_account_offline_error">Connect to the internet to delete your account. Nothing was changed.</string>
+    <string name="delete_account_confirmation_required">Enter your account email to confirm deletion.</string>
+    <string name="delete_account_email_mismatch">The email does not match your signed-in account.</string>
+    <string name="delete_account_blocked_open_trips">You still have Draft or Active trips assigned. Submit or delete them before deleting your account.</string>
+    <string name="delete_account_failed">Account deletion could not be completed. Nothing was changed; try again.</string>
+    <string name="delete_account_button">Delete account permanently</string>
+    <string name="delete_account_deleting">Deleting account…</string>
+
+    <!-- Trip sync state (CL-020) -->
+    <string name="trip_sync_clean">Synced with server</string>
+    <string name="trip_sync_pending">Saved on this device — waiting to sync</string>
+    <string name="trip_sync_syncing">Syncing…</string>
+    <string name="trip_sync_error">Saved on this device — last sync failed</string>
+    <string name="trip_sync_conflict">Sync conflict — choose a version below</string>
 </resources>
