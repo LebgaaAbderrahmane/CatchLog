@@ -16,6 +16,8 @@ import androidx.navigation.fragment.findNavController
 import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentTripEditorBinding
+import com.lebgaa.catchlog.ui.common.FormErrorFocus
+import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
 import kotlinx.coroutines.launch
 
@@ -24,6 +26,7 @@ class TripEditorFragment : Fragment() {
     private var _binding: FragmentTripEditorBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val tripId: String? get() = arguments?.getString(ARG_TRIP_ID)?.takeIf { it.isNotBlank() }
+    private val errorFocus = FormErrorFocus()
 
     private val viewModel: TripEditorViewModel by viewModels {
         val container = (requireContext().applicationContext as CatchLogApplication).container
@@ -66,6 +69,9 @@ class TripEditorFragment : Fragment() {
         binding.returnEdit.doAfterTextChanged { viewModel.onReturnChanged(it?.toString().orEmpty()) }
         binding.areaEdit.doAfterTextChanged { viewModel.onGeneralAreaChanged(it?.toString().orEmpty()) }
         binding.notesEdit.doAfterTextChanged { viewModel.onNotesChanged(it?.toString().orEmpty()) }
+        binding.departureEdit.onImeNext()
+        binding.returnEdit.onImeNext()
+        binding.areaEdit.onImeNext()
         binding.saveButton.setOnClickListener { viewModel.save() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -108,6 +114,16 @@ class TripEditorFragment : Fragment() {
         binding.returnLayout.showFieldError(state.errors["returnAt"])
         binding.areaLayout.showFieldError(state.errors["generalArea"])
         binding.notesLayout.showFieldError(state.errors["notes"])
+        errorFocus.focusFirstNewError(
+            state.errors,
+            listOf(
+                "vesselId" to binding.vesselLayout,
+                "departureAt" to binding.departureLayout,
+                "returnAt" to binding.returnLayout,
+                "generalArea" to binding.areaLayout,
+                "notes" to binding.notesLayout,
+            ),
+        )
 
         binding.editorMeta.isVisible = state.isEditing && state.reference.isNotBlank()
         if (state.isEditing && state.reference.isNotBlank()) {

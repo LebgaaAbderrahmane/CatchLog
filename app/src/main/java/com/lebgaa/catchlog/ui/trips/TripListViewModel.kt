@@ -1,7 +1,10 @@
 package com.lebgaa.catchlog.ui.trips
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.Trip
@@ -75,9 +78,23 @@ class TripListViewModel(
     vesselRepository: VesselRepository,
     membershipProvider: MembershipProvider,
     private val workScope: CoroutineScope? = null,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
-    private val _controls = MutableStateFlow(TripFilterControls())
+    private val _controls = MutableStateFlow(
+        TripFilterControls(
+            search = savedStateHandle[KEY_SEARCH] ?: "",
+            status = savedStateHandle.get<String>(KEY_STATUS)?.let { name ->
+                TripStatus.entries.firstOrNull { it.name == name }
+            },
+            departureFromText = savedStateHandle[KEY_DEPARTURE_FROM] ?: "",
+            departureToText = savedStateHandle[KEY_DEPARTURE_TO] ?: "",
+            vesselId = savedStateHandle[KEY_VESSEL_ID],
+            sort = savedStateHandle.get<String>(KEY_SORT)?.let { name ->
+                TripSort.entries.firstOrNull { it.name == name }
+            } ?: TripSort.DEPARTURE_NEWEST,
+        ),
+    )
     val controls: StateFlow<TripFilterControls> = _controls
 
     private val _state = MutableStateFlow(TripListUiState())
@@ -122,31 +139,50 @@ class TripListViewModel(
     }
 
     fun onSearchChanged(value: String) {
-        _controls.value = _controls.value.copy(search = value)
+        updateControls { it.copy(search = value) }
     }
 
     fun onStatusSelected(status: TripStatus?) {
-        _controls.value = _controls.value.copy(status = status)
+        updateControls { it.copy(status = status) }
     }
 
     fun onSortSelected(sort: TripSort) {
-        _controls.value = _controls.value.copy(sort = sort)
+        updateControls { it.copy(sort = sort) }
     }
 
     fun onDepartureFromChanged(value: String) {
-        _controls.value = _controls.value.copy(departureFromText = value)
+        updateControls { it.copy(departureFromText = value) }
     }
 
     fun onDepartureToChanged(value: String) {
-        _controls.value = _controls.value.copy(departureToText = value)
+        updateControls { it.copy(departureToText = value) }
     }
 
     fun onVesselSelected(vesselId: String?) {
-        _controls.value = _controls.value.copy(vesselId = vesselId)
+        updateControls { it.copy(vesselId = vesselId) }
     }
 
     fun clearFilters() {
-        _controls.value = TripFilterControls()
+        updateControls { TripFilterControls() }
+    }
+
+    private fun updateControls(transform: (TripFilterControls) -> TripFilterControls) {
+        val updated = transform(_controls.value)
+        _controls.value = updated
+        savedStateHandle[KEY_SEARCH] = updated.search
+        savedStateHandle[KEY_DEPARTURE_FROM] = updated.departureFromText
+        savedStateHandle[KEY_DEPARTURE_TO] = updated.departureToText
+        if (updated.status == null) {
+            savedStateHandle.remove<String>(KEY_STATUS)
+        } else {
+            savedStateHandle[KEY_STATUS] = updated.status.name
+        }
+        if (updated.vesselId == null) {
+            savedStateHandle.remove<String>(KEY_VESSEL_ID)
+        } else {
+            savedStateHandle[KEY_VESSEL_ID] = updated.vesselId
+        }
+        savedStateHandle[KEY_SORT] = updated.sort.name
     }
 
     private fun toQuery(controls: TripFilterControls): TripQuery {
@@ -184,6 +220,12 @@ class TripListViewModel(
 
     companion object {
         private const val DAY_MILLIS = 86_400_000L
+        private const val KEY_SEARCH = "tripList.search"
+        private const val KEY_STATUS = "tripList.status"
+        private const val KEY_DEPARTURE_FROM = "tripList.departureFrom"
+        private const val KEY_DEPARTURE_TO = "tripList.departureTo"
+        private const val KEY_VESSEL_ID = "tripList.vesselId"
+        private const val KEY_SORT = "tripList.sort"
 
         fun factory(
             tripRepository: TripRepository,
@@ -194,6 +236,20 @@ class TripListViewModel(
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 require(modelClass.isAssignableFrom(TripListViewModel::class.java))
                 return TripListViewModel(tripRepository, vesselRepository, membershipProvider) as T
+            }
+
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(
+                modelClass: Class<T>,
+                extras: CreationExtras,
+            ): T {
+                require(modelClass.isAssignableFrom(TripListViewModel::class.java))
+                return TripListViewModel(
+                    tripRepository,
+                    vesselRepository,
+                    membershipProvider,
+                    savedStateHandle = extras.createSavedStateHandle(),
+                ) as T
             }
         }
     }

@@ -1,7 +1,10 @@
 package com.lebgaa.catchlog.ui.auth
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.domain.result.AppError
@@ -24,9 +27,13 @@ data class LoginUiState(
 class LoginViewModel(
     private val authRepository: AuthRepository,
     private val workScope: CoroutineScope? = null,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(LoginUiState())
+    // Only non-secret account email is persisted across process recreation.
+    private val _state = MutableStateFlow(
+        LoginUiState(email = savedStateHandle[KEY_EMAIL] ?: ""),
+    )
     val state: StateFlow<LoginUiState> = _state
 
     fun onEmailChanged(value: String) {
@@ -37,6 +44,7 @@ class LoginViewModel(
             errors = current.errors - "email",
             screenErrorRes = null,
         )
+        savedStateHandle[KEY_EMAIL] = value
     }
 
     fun onPasswordChanged(value: String) {
@@ -86,6 +94,8 @@ class LoginViewModel(
     }
 
     companion object {
+        private const val KEY_EMAIL = "login.email"
+
         fun factory(authRepository: AuthRepository): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -94,6 +104,20 @@ class LoginViewModel(
                         "Unknown ViewModel class: ${modelClass.name}"
                     }
                     return LoginViewModel(authRepository) as T
+                }
+
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(
+                    modelClass: Class<T>,
+                    extras: CreationExtras,
+                ): T {
+                    require(modelClass.isAssignableFrom(LoginViewModel::class.java)) {
+                        "Unknown ViewModel class: ${modelClass.name}"
+                    }
+                    return LoginViewModel(
+                        authRepository,
+                        savedStateHandle = extras.createSavedStateHandle(),
+                    ) as T
                 }
             }
     }

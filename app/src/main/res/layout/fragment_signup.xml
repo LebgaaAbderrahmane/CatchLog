@@ -12,8 +12,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min"
-        app:navigationIcon="@drawable/ic_arrow_back" />
-
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationContentDescription="@string/navigate_up" />
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -78,6 +78,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/passwordEdit"
+                        android:saveEnabled="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:autofillHints="newPassword"

@@ -1,8 +1,11 @@
 package com.lebgaa.catchlog.ui.vessels
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.domain.model.VesselInput
@@ -41,10 +44,20 @@ class VesselEditorViewModel(
     private val vesselRepository: VesselRepository,
     private val vesselId: String?,
     private val workScope: CoroutineScope? = null,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
+    private val hasSavedDraft = listOf(KEY_NAME, KEY_REGISTRATION, KEY_NOTES)
+        .any { savedStateHandle.contains(it) }
+
     private val _state = MutableStateFlow(
-        VesselEditorUiState(isLoading = !vesselId.isNullOrBlank(), isEditing = !vesselId.isNullOrBlank()),
+        VesselEditorUiState(
+            name = savedStateHandle[KEY_NAME] ?: "",
+            registrationNumber = savedStateHandle[KEY_REGISTRATION] ?: "",
+            notes = savedStateHandle[KEY_NOTES] ?: "",
+            isLoading = !vesselId.isNullOrBlank(),
+            isEditing = !vesselId.isNullOrBlank(),
+        ),
     )
     val state: StateFlow<VesselEditorUiState> = _state
 
@@ -56,10 +69,15 @@ class VesselEditorViewModel(
             val scope = workScope ?: viewModelScope
             scope.launch {
                 val vessel = vesselRepository.observeVessel(vesselId).first()
-                _state.value = if (vessel == null) {
-                    _state.value.copy(isLoading = false, errorRes = R.string.vessel_error_not_found)
-                } else {
-                    _state.value.copy(
+                _state.value = when {
+                    vessel == null -> _state.value.copy(
+                        isLoading = false,
+                        errorRes = R.string.vessel_error_not_found,
+                    )
+
+                    hasSavedDraft -> _state.value.copy(isLoading = false)
+
+                    else -> _state.value.copy(
                         name = vessel.name,
                         registrationNumber = vessel.registrationNumber.orEmpty(),
                         notes = vessel.notes.orEmpty(),
@@ -126,16 +144,41 @@ class VesselEditorViewModel(
         if (current.isSaving || current.isLoading) return
         val updated = transform(current)
         if (updated == current) return
-        _state.value = updated.copy(errors = current.errors - field, errorRes = null)
+        val applied = updated.copy(errors = current.errors - field, errorRes = null)
+        _state.value = applied
+        persistDraft(applied)
+    }
+
+    private fun persistDraft(state: VesselEditorUiState) {
+        savedStateHandle[KEY_NAME] = state.name
+        savedStateHandle[KEY_REGISTRATION] = state.registrationNumber
+        savedStateHandle[KEY_NOTES] = state.notes
     }
 
     companion object {
+        private const val KEY_NAME = "vesselEditor.name"
+        private const val KEY_REGISTRATION = "vesselEditor.registrationNumber"
+        private const val KEY_NOTES = "vesselEditor.notes"
+
         fun factory(vesselRepository: VesselRepository, vesselId: String?): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     require(modelClass.isAssignableFrom(VesselEditorViewModel::class.java))
                     return VesselEditorViewModel(vesselRepository, vesselId) as T
+                }
+
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(
+                    modelClass: Class<T>,
+                    extras: CreationExtras,
+                ): T {
+                    require(modelClass.isAssignableFrom(VesselEditorViewModel::class.java))
+                    return VesselEditorViewModel(
+                        vesselRepository,
+                        vesselId,
+                        savedStateHandle = extras.createSavedStateHandle(),
+                    ) as T
                 }
             }
     }

@@ -15,6 +15,8 @@ import androidx.navigation.fragment.findNavController
 import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentVesselEditorBinding
+import com.lebgaa.catchlog.ui.common.FormErrorFocus
+import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
 import kotlinx.coroutines.launch
 
@@ -22,6 +24,7 @@ class VesselEditorFragment : Fragment() {
 
     private var _binding: FragmentVesselEditorBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private val errorFocus = FormErrorFocus()
     private val vesselId: String? get() = arguments?.getString(ARG_VESSEL_ID)?.takeIf { it.isNotBlank() }
 
     private val viewModel: VesselEditorViewModel by viewModels {
@@ -54,6 +57,8 @@ class VesselEditorFragment : Fragment() {
         binding.nameEdit.doAfterTextChanged { viewModel.onNameChanged(it?.toString().orEmpty()) }
         binding.registrationEdit.doAfterTextChanged { viewModel.onRegistrationChanged(it?.toString().orEmpty()) }
         binding.notesEdit.doAfterTextChanged { viewModel.onNotesChanged(it?.toString().orEmpty()) }
+        binding.nameEdit.onImeNext()
+        binding.registrationEdit.onImeNext()
         binding.saveButton.setOnClickListener { viewModel.save() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -78,6 +83,14 @@ class VesselEditorFragment : Fragment() {
         binding.nameLayout.showFieldError(state.errors["name"])
         binding.registrationLayout.showFieldError(state.errors["registrationNumber"])
         binding.notesLayout.showFieldError(state.errors["notes"])
+        errorFocus.focusFirstNewError(
+            state.errors,
+            listOf(
+                "name" to binding.nameLayout,
+                "registrationNumber" to binding.registrationLayout,
+                "notes" to binding.notesLayout,
+            ),
+        )
 
         binding.editorError.isVisible = state.errorRes != null
         state.errorRes?.let { binding.editorError.setText(it) }

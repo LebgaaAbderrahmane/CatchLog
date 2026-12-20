@@ -65,7 +65,11 @@ class VesselListFragment : Fragment() {
             else -> ScreenState.Content(Unit)
         }
         binding.vesselList.isVisible = screenState is ScreenState.Content
-        binding.vesselStateView.render(screenState)
+        binding.vesselStateView.render(
+            screenState,
+            emptyTitleRes = R.string.vessels_empty_title,
+            emptyMessageRes = R.string.vessels_empty_message,
+        )
     }
 
     private fun openDetail(vesselId: String) {

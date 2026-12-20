@@ -15,6 +15,9 @@ import androidx.navigation.fragment.findNavController
 import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentLoginBinding
+import com.lebgaa.catchlog.ui.common.FormErrorFocus
+import com.lebgaa.catchlog.ui.common.onImeDone
+import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
 import com.lebgaa.catchlog.ui.navigation.navigateSingleTop
 import kotlinx.coroutines.launch
@@ -23,6 +26,7 @@ class LoginFragment : Fragment() {
 
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private val errorFocus = FormErrorFocus()
 
     private val viewModel: LoginViewModel by viewModels {
         LoginViewModel.factory(
@@ -50,6 +54,8 @@ class LoginFragment : Fragment() {
 
         binding.emailEdit.doAfterTextChanged { viewModel.onEmailChanged(it?.toString().orEmpty()) }
         binding.passwordEdit.doAfterTextChanged { viewModel.onPasswordChanged(it?.toString().orEmpty()) }
+        binding.emailEdit.onImeNext()
+        binding.passwordEdit.onImeDone { viewModel.submit() }
         binding.loginButton.setOnClickListener { viewModel.submit() }
         binding.createOwnerButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.signupOwnerFragment)
@@ -74,6 +80,10 @@ class LoginFragment : Fragment() {
         }
         binding.emailLayout.showFieldError(state.errors["email"])
         binding.passwordLayout.showFieldError(state.errors["password"])
+        errorFocus.focusFirstNewError(
+            state.errors,
+            listOf("email" to binding.emailLayout, "password" to binding.passwordLayout),
+        )
 
         binding.screenError.isVisible = state.screenErrorRes != null
         state.screenErrorRes?.let { binding.screenError.setText(it) }

@@ -18,6 +18,9 @@ import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentEntryEditorBinding
 import com.lebgaa.catchlog.domain.model.ExpenseCategory
 import com.lebgaa.catchlog.ui.common.ConfirmationDialog
+import com.lebgaa.catchlog.ui.common.FormErrorFocus
+import com.lebgaa.catchlog.ui.common.onImeDone
+import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
 import kotlinx.coroutines.launch
 
@@ -28,6 +31,7 @@ class EntryEditorFragment : Fragment() {
     private val tripId: String get() = requireArguments().getString(ARG_TRIP_ID).orEmpty()
     private val type: EntryType get() = parseEntryType(requireArguments().getString(ARG_ENTRY_TYPE))
     private val entryId: String? get() = requireArguments().getString(ARG_ENTRY_ID)?.takeIf { it.isNotBlank() }
+    private val errorFocus = FormErrorFocus()
 
     private val viewModel: EntryEditorViewModel by viewModels {
         val container = (requireContext().applicationContext as CatchLogApplication).container
@@ -86,6 +90,16 @@ class EntryEditorFragment : Fragment() {
         binding.saleAmountEdit.doAfterTextChanged { viewModel.onAmountChanged(it?.toString().orEmpty()) }
         binding.saleDateEdit.doAfterTextChanged { viewModel.onDateTimeChanged(it?.toString().orEmpty()) }
         binding.saleBuyerEdit.doAfterTextChanged { viewModel.onBuyerChanged(it?.toString().orEmpty()) }
+        binding.speciesEdit.onImeNext()
+        binding.weightEdit.onImeNext()
+        binding.qualityEdit.onImeNext()
+        binding.amountEdit.onImeNext()
+        binding.expenseDateEdit.onImeNext()
+        binding.saleSpeciesEdit.onImeNext()
+        binding.saleWeightEdit.onImeNext()
+        binding.saleAmountEdit.onImeNext()
+        binding.saleDateEdit.onImeNext()
+        binding.saleBuyerEdit.onImeDone { viewModel.save() }
         binding.categoryDropdown.setOnItemClickListener { _, _, position, _ ->
             ExpenseCategory.entries.getOrNull(position)?.let { viewModel.onCategorySelected(it) }
         }
@@ -146,6 +160,29 @@ class EntryEditorFragment : Fragment() {
         binding.saleAmountLayout.showFieldError(state.errors["totalAmountMinor"])
         binding.saleDateLayout.showFieldError(state.errors["soldAt"])
         binding.saleBuyerLayout.showFieldError(state.errors["buyerName"])
+        val orderedErrorFields = when (type) {
+            EntryType.CATCH -> listOf(
+                "species" to binding.speciesLayout,
+                "weightGrams" to binding.weightLayout,
+                "qualityGrade" to binding.qualityLayout,
+                "notes" to binding.notesLayout,
+            )
+
+            EntryType.EXPENSE -> listOf(
+                "amountMinor" to binding.amountLayout,
+                "incurredAt" to binding.expenseDateLayout,
+                "note" to binding.expenseNoteLayout,
+            )
+
+            EntryType.SALE -> listOf(
+                "species" to binding.saleSpeciesLayout,
+                "weightGrams" to binding.saleWeightLayout,
+                "totalAmountMinor" to binding.saleAmountLayout,
+                "soldAt" to binding.saleDateLayout,
+                "buyerName" to binding.saleBuyerLayout,
+            )
+        }
+        errorFocus.focusFirstNewError(state.errors, orderedErrorFields)
 
         val categoryLabels = ExpenseCategory.entries.map { getString(expenseCategoryLabelRes(it)) }
         binding.categoryDropdown.setAdapter(

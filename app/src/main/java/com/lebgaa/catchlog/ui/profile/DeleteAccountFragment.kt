@@ -1,5 +1,6 @@
 package com.lebgaa.catchlog.ui.profile
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -22,6 +23,7 @@ class DeleteAccountFragment : Fragment() {
 
     private var _binding: FragmentDeleteAccountBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private var lastEmailErrorRes: Int? = null
 
     private val viewModel: DeleteAccountViewModel by viewModels {
         val container = (requireContext().applicationContext as CatchLogApplication).container
@@ -85,6 +87,16 @@ class DeleteAccountFragment : Fragment() {
         binding.deleteOfflineNotice.isVisible = !state.isOnline
         binding.confirmationEmailLayout.isErrorEnabled = state.emailErrorRes != null
         binding.confirmationEmailLayout.error = state.emailErrorRes?.let { getString(it) }
+        if (state.emailErrorRes != null && lastEmailErrorRes == null) {
+            val target = binding.confirmationEmailEdit
+            target.post {
+                if (target.isAttachedToWindow) {
+                    target.requestFocus()
+                    target.requestRectangleOnScreen(Rect(0, 0, target.width, target.height), true)
+                }
+            }
+        }
+        lastEmailErrorRes = state.emailErrorRes
         binding.confirmationEmailEdit.isEnabled = !state.isDeleting
         binding.deleteAccountConfirmButton.isEnabled = !state.isDeleting && state.isOnline
         binding.deleteAccountConfirmButton.setText(

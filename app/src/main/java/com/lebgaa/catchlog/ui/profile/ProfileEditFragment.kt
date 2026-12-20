@@ -15,6 +15,9 @@ import androidx.navigation.fragment.findNavController
 import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentProfileEditBinding
+import com.lebgaa.catchlog.ui.common.FormErrorFocus
+import com.lebgaa.catchlog.ui.common.onImeDone
+import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
 import kotlinx.coroutines.launch
 
@@ -22,6 +25,7 @@ class ProfileEditFragment : Fragment() {
 
     private var _binding: FragmentProfileEditBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private val errorFocus = FormErrorFocus()
 
     private val viewModel: ProfileEditViewModel by viewModels {
         ProfileEditViewModel.factory(
@@ -47,6 +51,8 @@ class ProfileEditFragment : Fragment() {
         binding.phoneEdit.setText(initialState.phone)
         binding.fullNameEdit.doAfterTextChanged { viewModel.onFullNameChanged(it?.toString().orEmpty()) }
         binding.phoneEdit.doAfterTextChanged { viewModel.onPhoneChanged(it?.toString().orEmpty()) }
+        binding.fullNameEdit.onImeNext()
+        binding.phoneEdit.onImeDone { viewModel.save() }
         binding.saveButton.setOnClickListener { viewModel.save() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -65,6 +71,10 @@ class ProfileEditFragment : Fragment() {
         }
         binding.fullNameLayout.showFieldError(state.errors["fullName"])
         binding.phoneLayout.showFieldError(state.errors["phone"])
+        errorFocus.focusFirstNewError(
+            state.errors,
+            listOf("fullName" to binding.fullNameLayout, "phone" to binding.phoneLayout),
+        )
 
         val messageRes = state.errorRes ?: state.messageRes
         binding.profileMessage.isVisible = messageRes != null

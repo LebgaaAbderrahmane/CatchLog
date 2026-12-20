@@ -15,6 +15,9 @@ import androidx.navigation.fragment.findNavController
 import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentSignupBinding
+import com.lebgaa.catchlog.ui.common.FormErrorFocus
+import com.lebgaa.catchlog.ui.common.onImeDone
+import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
 import kotlinx.coroutines.launch
 
@@ -22,6 +25,7 @@ class SignupFragment : Fragment() {
 
     private var _binding: FragmentSignupBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private val errorFocus = FormErrorFocus()
 
     private val mode: SignupMode
         get() = when (arguments?.getString(ARG_MODE)) {
@@ -73,6 +77,12 @@ class SignupFragment : Fragment() {
         }
         binding.currencyEdit.doAfterTextChanged { viewModel.onCurrencyChanged(it?.toString().orEmpty()) }
         binding.inviteCodeEdit.doAfterTextChanged { viewModel.onInviteCodeChanged(it?.toString().orEmpty()) }
+        binding.fullNameEdit.onImeNext()
+        binding.emailEdit.onImeNext()
+        binding.passwordEdit.onImeNext()
+        binding.businessNameEdit.onImeNext()
+        binding.currencyEdit.onImeDone { viewModel.submit() }
+        binding.inviteCodeEdit.onImeDone { viewModel.submit() }
         binding.submitButton.setOnClickListener { viewModel.submit() }
         binding.checkEmailBackButton.setOnClickListener {
             viewModel.clearConfirmation()
@@ -113,6 +123,17 @@ class SignupFragment : Fragment() {
         binding.businessNameLayout.showFieldError(state.errors["businessName"])
         binding.currencyLayout.showFieldError(state.errors["currencyCode"])
         binding.inviteCodeLayout.showFieldError(state.errors["inviteCode"])
+        errorFocus.focusFirstNewError(
+            state.errors,
+            listOf(
+                "fullName" to binding.fullNameLayout,
+                "email" to binding.emailLayout,
+                "password" to binding.passwordLayout,
+                "businessName" to binding.businessNameLayout,
+                "currencyCode" to binding.currencyLayout,
+                "inviteCode" to binding.inviteCodeLayout,
+            ),
+        )
 
         binding.screenError.isVisible = state.screenErrorRes != null
         state.screenErrorRes?.let { binding.screenError.setText(it) }

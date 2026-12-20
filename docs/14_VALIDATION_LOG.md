@@ -7,7 +7,7 @@ Use this log for release-relevant evidence. Each entry links to an issue/PR and 
 | Field | Value |
 |---|---|
 | Validation date | 2026-12-20 |
-| Commit/PR | Batched `CL-031` + `CL-032` PR on top of `d101756` (PR #59) |
+| Commit/PR | `CL-030` polish branch on top of `b1e1c81` (PR #60) |
 | Android Studio / CLI | Gradle wrapper 8.13; AGP 8.13.2; Kotlin 2.2.21 |
 | JDK | 17 (`/usr/lib/jvm/java-17-openjdk`) |
 | compileSdk / minSdk | 36 / 26 |
@@ -21,9 +21,9 @@ Use this log for release-relevant evidence. Each entry links to an issue/PR and 
 | Check | Result | Evidence / report path | Tester |
 |---|---|---|---|
 | `:app:assembleDebug` / `:app:assembleDebugAndroidTest` | Pass | Gradle build output | Role A |
-| `:app:testDebugUnitTest` | **115 tests, 0 failures** | `app/build/test-results/testDebugUnitTest/` | Role A |
+| `:app:testDebugUnitTest` | **123 tests, 0 failures** (includes CL-030 form restoration tests) | `app/build/test-results/testDebugUnitTest/` | Role A |
 | `:app:lintDebug` | Pass | `app/build/reports/lint-results-debug.html` | Role A |
-| `:app:connectedDebugAndroidTest` (API 37 AVD) | **88 tests, 0 failures, 0 skipped** (2m34s) | `app/build/reports/androidTests/connected/debug/index.html` | Role A |
+| `:app:connectedDebugAndroidTest` (API 37 AVD) | **94 tests, 0 failures, 0 skipped** (includes CL-030 focus/keyboard/accessibility tests) | `app/build/reports/androidTests/connected/debug/index.html` | Role A |
 | Supabase migration from clean PostgreSQL 17 | Pass | `docs/41_CL-031_MVP_REGRESSION.md` §1 | Role A |
 | RLS anonymous/cross-business SQL matrix | `CL026_OPERATIONAL_RLS_MATRIX_OK` | `supabase/tests/cl026/20_rls_matrix.sql` | Role A |
 | Account lifecycle SQL | `CL026_ACCOUNT_LIFECYCLE_OK` | `supabase/tests/cl026/30_account_lifecycle.sql` | Role A |
@@ -48,7 +48,7 @@ Use this log for release-relevant evidence. Each entry links to an issue/PR and 
 | CSV export and escaping | Pass (automated) | CSV unit tests, `TripExportTest` | Role A |
 | Profile/password/logout | Pass (automated) | `ProfileAccountTest`, auth repository tests | Role A |
 | Owner and Captain account deletion | Pass (automated + hosted E2E) | `AccountDeletionUiTest`, `RoomAccountDataCleanerTest`, hosted 10-check E2E | Role A |
-| Accessibility/layout checks | Known limitations tracked | Role B UI scope; component/unit tests and lint pass; final physical-device/accessibility sweep remains recommended | Role A/B |
+| Accessibility/layout checks | Pass (CL-030) | `docs/43_CL-030_UI_POLISH_ACCESSIBILITY.md`: focus/keyboard Espresso tests, TalkBack tree spot check, font-scale 1.3 and 1080×1920 spot checks, WCAG contrast ratios, lint | Role A |
 | Timed live presentation rehearsal | Rehearsal artifacts ready; live co-sign pending | `docs/42_CL-032_DEMO_AND_PRODUCTION_HARDENING.md` | Role A (Role B co-sign) |
 
 ## Known limitations at sign-off

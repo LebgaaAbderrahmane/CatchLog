@@ -15,6 +15,9 @@ import androidx.navigation.fragment.findNavController
 import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentChangePasswordBinding
+import com.lebgaa.catchlog.ui.common.FormErrorFocus
+import com.lebgaa.catchlog.ui.common.onImeDone
+import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
 import kotlinx.coroutines.launch
 
@@ -22,6 +25,7 @@ class ChangePasswordFragment : Fragment() {
 
     private var _binding: FragmentChangePasswordBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private val errorFocus = FormErrorFocus()
 
     private val viewModel: ChangePasswordViewModel by viewModels {
         ChangePasswordViewModel.factory(
@@ -55,6 +59,9 @@ class ChangePasswordFragment : Fragment() {
         binding.confirmPasswordEdit.doAfterTextChanged {
             viewModel.onConfirmPasswordChanged(it?.toString().orEmpty())
         }
+        binding.currentPasswordEdit.onImeNext()
+        binding.newPasswordEdit.onImeNext()
+        binding.confirmPasswordEdit.onImeDone { viewModel.submit() }
         binding.changePasswordButton.setOnClickListener { viewModel.submit() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -77,6 +84,14 @@ class ChangePasswordFragment : Fragment() {
         binding.currentPasswordLayout.showFieldError(state.errors["currentPassword"])
         binding.newPasswordLayout.showFieldError(state.errors["newPassword"])
         binding.confirmPasswordLayout.showFieldError(state.errors["confirmPassword"])
+        errorFocus.focusFirstNewError(
+            state.errors,
+            listOf(
+                "currentPassword" to binding.currentPasswordLayout,
+                "newPassword" to binding.newPasswordLayout,
+                "confirmPassword" to binding.confirmPasswordLayout,
+            ),
+        )
 
         val messageRes = state.errorRes ?: state.messageRes
         binding.passwordMessage.isVisible = messageRes != null

@@ -13,6 +13,7 @@
 
     <TextView
         android:id="@+id/tripReference"
+        android:importantForAccessibility="no"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="@color/catchlog_text_primary"
@@ -21,6 +22,7 @@
 
     <TextView
         android:id="@+id/tripStatus"
+        android:importantForAccessibility="no"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_small"
@@ -30,6 +32,7 @@
 
     <TextView
         android:id="@+id/tripMeta"
+        android:importantForAccessibility="no"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_small"

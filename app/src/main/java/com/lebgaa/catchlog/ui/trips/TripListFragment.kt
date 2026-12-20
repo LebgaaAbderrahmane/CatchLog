@@ -22,6 +22,8 @@ import com.lebgaa.catchlog.domain.model.TripSort
 import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.ui.common.ScreenState
+import com.lebgaa.catchlog.ui.common.onImeNext
+import com.lebgaa.catchlog.ui.common.onImeSearch
 import com.lebgaa.catchlog.ui.common.showFieldError
 import com.lebgaa.catchlog.ui.navigation.navigateSingleTop
 import kotlinx.coroutines.launch
@@ -68,6 +70,9 @@ class TripListFragment : Fragment() {
         binding.toEdit.doAfterTextChanged {
             if (!syncingControls) viewModel.onDepartureToChanged(it?.toString().orEmpty())
         }
+        binding.searchEdit.onImeSearch()
+        binding.fromEdit.onImeNext()
+        binding.toEdit.onImeNext()
         binding.statusToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked && !syncingControls) {
                 viewModel.onStatusSelected(

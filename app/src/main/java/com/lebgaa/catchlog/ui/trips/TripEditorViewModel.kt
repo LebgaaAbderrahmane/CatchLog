@@ -1,8 +1,11 @@
 package com.lebgaa.catchlog.ui.trips
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.domain.model.Trip
@@ -52,10 +55,27 @@ class TripEditorViewModel(
     private val vesselRepository: VesselRepository,
     private val tripId: String?,
     private val workScope: CoroutineScope? = null,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
+    private val hasSavedDraft = listOf(
+        KEY_VESSEL_ID,
+        KEY_DEPARTURE,
+        KEY_RETURN,
+        KEY_AREA,
+        KEY_NOTES,
+    ).any { savedStateHandle.contains(it) }
+
     private val _state = MutableStateFlow(
-        TripEditorUiState(isLoading = true, isEditing = !tripId.isNullOrBlank()),
+        TripEditorUiState(
+            vesselId = savedStateHandle[KEY_VESSEL_ID] ?: "",
+            departureAtText = savedStateHandle[KEY_DEPARTURE] ?: "",
+            returnAtText = savedStateHandle[KEY_RETURN] ?: "",
+            generalArea = savedStateHandle[KEY_AREA] ?: "",
+            notes = savedStateHandle[KEY_NOTES] ?: "",
+            isLoading = true,
+            isEditing = !tripId.isNullOrBlank(),
+        ),
     )
     val state: StateFlow<TripEditorUiState> = _state
 
@@ -75,6 +95,14 @@ class TripEditorViewModel(
                         vesselOptions = vessels,
                         isLoading = false,
                         errorRes = R.string.trip_not_found,
+                    )
+                } else if (hasSavedDraft) {
+                    _state.value = _state.value.copy(
+                        vesselOptions = vessels,
+                        reference = trip.tripReference,
+                        status = trip.status,
+                        captainName = trip.captainNameSnapshot,
+                        isLoading = false,
                     )
                 } else {
                     _state.value = _state.value.copy(
@@ -198,10 +226,26 @@ class TripEditorViewModel(
         if (current.isSaving || current.isLoading) return
         val updated = transform(current)
         if (updated == current) return
-        _state.value = updated.copy(errors = current.errors - field, errorRes = null)
+        val applied = updated.copy(errors = current.errors - field, errorRes = null)
+        _state.value = applied
+        persistDraft(applied)
+    }
+
+    private fun persistDraft(state: TripEditorUiState) {
+        savedStateHandle[KEY_VESSEL_ID] = state.vesselId
+        savedStateHandle[KEY_DEPARTURE] = state.departureAtText
+        savedStateHandle[KEY_RETURN] = state.returnAtText
+        savedStateHandle[KEY_AREA] = state.generalArea
+        savedStateHandle[KEY_NOTES] = state.notes
     }
 
     companion object {
+        private const val KEY_VESSEL_ID = "tripEditor.vesselId"
+        private const val KEY_DEPARTURE = "tripEditor.departureAtText"
+        private const val KEY_RETURN = "tripEditor.returnAtText"
+        private const val KEY_AREA = "tripEditor.generalArea"
+        private const val KEY_NOTES = "tripEditor.notes"
+
         fun factory(
             tripRepository: TripRepository,
             vesselRepository: VesselRepository,
@@ -211,6 +255,20 @@ class TripEditorViewModel(
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 require(modelClass.isAssignableFrom(TripEditorViewModel::class.java))
                 return TripEditorViewModel(tripRepository, vesselRepository, tripId) as T
+            }
+
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(
+                modelClass: Class<T>,
+                extras: CreationExtras,
+            ): T {
+                require(modelClass.isAssignableFrom(TripEditorViewModel::class.java))
+                return TripEditorViewModel(
+                    tripRepository,
+                    vesselRepository,
+                    tripId,
+                    savedStateHandle = extras.createSavedStateHandle(),
+                ) as T
             }
         }
     }
