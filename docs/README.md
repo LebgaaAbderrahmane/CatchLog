@@ -22,6 +22,7 @@ This documentation is organized so the team can understand the product before im
 16. [Foundation Verification](15_FOUNDATION_VERIFICATION.md) — exact local Android Studio/Gradle verification results.
 17. [CL-008 Room Foundation](17_CL-008_IMPLEMENTATION.md) — contract implementation, schema summary, fakes, and verified tests.
 18. [CL-015 Vessel Repository](18_CL-015_IMPLEMENTATION.md) — Room vessel repository, validation, membership boundary, and verified tests.
+19. [CL-017 Trip Repository](19_CL-017_IMPLEMENTATION.md) — Room trip repository, query rules, transition validation, and verified tests.
 
 ## Working documents
 
