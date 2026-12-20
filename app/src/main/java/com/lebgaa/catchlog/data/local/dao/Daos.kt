@@ -65,6 +65,33 @@ interface VesselDao {
     @Query("SELECT * FROM vessels WHERE id = :vesselId LIMIT 1")
     suspend fun getById(vesselId: String): VesselEntity?
 
+    @Query(
+        """
+        SELECT * FROM vessels
+        WHERE business_id = :businessId
+          AND deleted_at IS NULL
+          AND lower(name) = lower(:vesselName)
+        LIMIT 1
+        """,
+    )
+    suspend fun findActiveByName(businessId: String, vesselName: String): VesselEntity?
+
+    @Query(
+        """
+        SELECT * FROM vessels
+        WHERE business_id = :businessId
+          AND deleted_at IS NULL
+          AND lower(name) = lower(:vesselName)
+          AND id != :excludeVesselId
+        LIMIT 1
+        """,
+    )
+    suspend fun findOtherActiveByName(
+        businessId: String,
+        vesselName: String,
+        excludeVesselId: String,
+    ): VesselEntity?
+
     @Upsert
     suspend fun upsert(vessel: VesselEntity)
 
