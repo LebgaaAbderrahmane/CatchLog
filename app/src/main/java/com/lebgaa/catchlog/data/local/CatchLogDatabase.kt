@@ -11,6 +11,7 @@ import com.lebgaa.catchlog.data.local.dao.ExpenseDao
 import com.lebgaa.catchlog.data.local.dao.PendingChangesDao
 import com.lebgaa.catchlog.data.local.dao.ProfileDao
 import com.lebgaa.catchlog.data.local.dao.SaleDao
+import com.lebgaa.catchlog.data.local.dao.SyncDao
 import com.lebgaa.catchlog.data.local.dao.TripDao
 import com.lebgaa.catchlog.data.local.dao.VesselDao
 import com.lebgaa.catchlog.data.local.entity.BusinessEntity
@@ -44,6 +45,7 @@ abstract class CatchLogDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao
     abstract fun saleDao(): SaleDao
     abstract fun pendingChangesDao(): PendingChangesDao
+    abstract fun syncDao(): SyncDao
 
     companion object {
         const val DATABASE_NAME = "catchlog.db"
