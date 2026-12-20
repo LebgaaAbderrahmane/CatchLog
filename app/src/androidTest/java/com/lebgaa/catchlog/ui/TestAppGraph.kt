@@ -29,6 +29,7 @@ class TestAppContainer(
     override val businessRepository: BusinessRepository,
     override val membershipProvider: MembershipProvider,
     override val pendingChangesRepository: PendingChangesRepository,
+    override val splashMinimumDurationMillis: Long = 0L,
 ) : AppContainer
 
 fun installTestContainer(

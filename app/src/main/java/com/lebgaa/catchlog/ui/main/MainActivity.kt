@@ -1,8 +1,10 @@
 package com.lebgaa.catchlog.ui.main
 
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.bundleOf
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -14,6 +16,8 @@ import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.ActivityMainBinding
 import com.lebgaa.catchlog.ui.session.AppSessionRoute
 import com.lebgaa.catchlog.ui.session.AppSessionViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -21,9 +25,22 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private lateinit var sessionViewModel: AppSessionViewModel
+    private var splashReleaseAt = 0L
+    private var pendingRoute: AppSessionRoute? = null
+    private var splashReleaseJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
+        splashReleaseAt = if (savedInstanceState == null) {
+            val minimumHold = (application as CatchLogApplication)
+                .container
+                .splashMinimumDurationMillis
+                .coerceAtLeast(0L)
+            SystemClock.elapsedRealtime() + minimumHold
+        } else {
+            SystemClock.elapsedRealtime()
+        }
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -44,6 +61,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyRoute(route: AppSessionRoute) {
+        if (route != AppSessionRoute.Loading && SystemClock.elapsedRealtime() < splashReleaseAt) {
+            pendingRoute = route
+            if (splashReleaseJob?.isActive != true) {
+                splashReleaseJob = lifecycleScope.launch {
+                    delay((splashReleaseAt - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
+                    val latestRoute = pendingRoute
+                    pendingRoute = null
+                    if (latestRoute != null) applyRoute(latestRoute)
+                }
+            }
+            return
+        }
         val currentId = navController.currentDestination?.id
         when (route) {
             AppSessionRoute.Loading -> Unit

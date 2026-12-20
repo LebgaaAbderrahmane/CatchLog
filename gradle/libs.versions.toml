@@ -3,6 +3,7 @@ agp = "8.13.2"
 kotlin = "2.2.21"
 ksp = "2.2.21-2.0.5"
 coreKtx = "1.17.0"
+splashscreen = "1.0.1"
 appcompat = "1.8.0"
 constraintlayout = "2.2.2"
 lifecycle = "2.11.1"
@@ -21,6 +22,7 @@ espresso = "3.7.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }

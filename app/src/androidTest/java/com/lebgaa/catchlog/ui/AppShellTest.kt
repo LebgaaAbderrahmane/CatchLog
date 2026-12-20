@@ -12,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lebgaa.catchlog.AppGraphProvider
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.ui.main.MainActivity
+import org.hamcrest.Matchers.allOf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -38,12 +39,12 @@ class AppShellTest {
 
     @Test
     fun authenticatedOwnerSeesOwnerLandingAndCanNavigateProfileAndSync() {
-        onView(withId(R.id.landingTitle)).check(matches(withText(R.string.nav_owner_landing_title)))
+        onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
 
         onView(withId(R.id.profileButton)).perform(click())
         onView(withText(R.string.nav_profile_title)).check(matches(isDisplayed()))
         androidx.test.espresso.Espresso.pressBack()
-        onView(withId(R.id.landingTitle)).check(matches(withText(R.string.nav_owner_landing_title)))
+        onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
 
         onView(withId(R.id.syncButton)).perform(click())
         onView(withText(R.string.nav_sync_title)).check(matches(isDisplayed()))
@@ -51,7 +52,7 @@ class AppShellTest {
         onView(withId(R.id.state_action)).perform(click())
         onView(withText(R.string.nav_sync_retry_message)).check(matches(isDisplayed()))
         androidx.test.espresso.Espresso.pressBack()
-        onView(withId(R.id.landingTitle)).check(matches(withText(R.string.nav_owner_landing_title)))
+        onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
     }
 
     @Test

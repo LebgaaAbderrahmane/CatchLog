@@ -13,6 +13,7 @@ import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.ui.main.MainActivity
+import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Test
@@ -58,7 +59,7 @@ class OwnerInviteTest {
     @Test
     fun captainLandingDoesNotOfferOwnerInviteCreation() {
         launch(authenticatedStore(UserRole.CAPTAIN))
-        onView(withId(R.id.landingTitle)).check(matches(withText(R.string.nav_captain_landing_title)))
+        onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_captain_landing_title))).check(matches(isDisplayed()))
         onView(withId(R.id.inviteCaptainButton)).check(matches(not(isDisplayed())))
     }
 }

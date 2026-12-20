@@ -24,6 +24,14 @@ This documentation is organized so the team can understand the product before im
 18. [CL-015 Vessel Repository](18_CL-015_IMPLEMENTATION.md) — Room vessel repository, validation, membership boundary, and verified tests.
 19. [CL-017 Trip Repository](19_CL-017_IMPLEMENTATION.md) — Room trip repository, query rules, transition validation, and verified tests.
 20. [CL-024 Financial Summary](20_CL-024_FINANCIAL_SUMMARY.md) — pure trip calculator, Room aggregates, report repository, and verified tests.
+21. [CL-007 Android Baseline](21_CL-007_IMPLEMENTATION.md) — Fragment/ViewModel baseline and debug Supabase configuration.
+22. [CL-009 Supabase Schema](22_CL-009_IMPLEMENTATION.md) — ordered migrations, RLS baseline, and membership RPCs.
+23. [CL-010 XML Shell](23_CL-010_IMPLEMENTATION.md) — navigation shell and reusable XML form patterns.
+24. [CL-011 Auth and Session](24_CL-011_IMPLEMENTATION.md) — Supabase Auth adapter, session routing, and logout warning.
+25. [CL-012 Business Setup and Invite Join](25_CL-012_IMPLEMENTATION.md) — Owner business setup, Captain invite/join, membership cache, and verified RPC/RLS fixtures.
+26. [CL-020 Trip Entry Repository](26_CL-020_TRIP_ENTRY_REPOSITORY.md) — entry validators, Room entry repository, single-writer rules, and verified tests.
+27. [CL-026 Operational RLS](27_CL-026_OPERATIONAL_RLS.md) — operational RLS policies, lifecycle/immutability triggers, and PostgreSQL/PostgREST matrices.
+28. [Branding and Splash](28_BRANDING_AND_SPLASH.md) — vector mark, adaptive launcher icon, and animated session-gate splash.
 
 ## Working documents
 
