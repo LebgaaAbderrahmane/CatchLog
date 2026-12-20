@@ -115,6 +115,8 @@ class MainActivity : AppCompatActivity() {
             R.id.tripListFragment,
             R.id.tripDetailFragment,
             R.id.tripEditorFragment,
+            R.id.entryListFragment,
+            R.id.entryEditorFragment,
             R.id.syncPlaceholderFragment,
             -> return
 

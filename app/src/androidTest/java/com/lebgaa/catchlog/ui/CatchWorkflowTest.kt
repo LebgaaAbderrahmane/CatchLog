@@ -1,0 +1,168 @@
+package com.lebgaa.catchlog.ui
+
+import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isEnabled
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.lebgaa.catchlog.AppGraphProvider
+import com.lebgaa.catchlog.R
+import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
+import com.lebgaa.catchlog.domain.model.CatchEntry
+import com.lebgaa.catchlog.domain.model.SyncState
+import com.lebgaa.catchlog.domain.model.Trip
+import com.lebgaa.catchlog.domain.model.TripStatus
+import com.lebgaa.catchlog.domain.model.UserRole
+import com.lebgaa.catchlog.domain.model.Vessel
+import com.lebgaa.catchlog.ui.main.MainActivity
+import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.not
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class CatchWorkflowTest {
+
+    private var scenario: ActivityScenario<MainActivity>? = null
+
+    private fun vessel() = Vessel(
+        id = "v1", businessId = "business-1", name = "Amira", registrationNumber = null, notes = null,
+        createdAt = 1L, localUpdatedAt = 1L, remoteUpdatedAt = 1L, syncState = SyncState.CLEAN,
+        lastSyncError = null, deletedAt = null,
+    )
+
+    private fun trip(status: TripStatus = TripStatus.DRAFT, captainId: String = "captain-1") = Trip(
+        id = "t1", businessId = "business-1", tripReference = "TR-20261220-ABC123", vesselId = "v1",
+        captainId = captainId, captainNameSnapshot = "Captain One", status = status,
+        departureAt = 1_765_000_000_000L, returnAt = null, generalArea = "North Bank", notes = null,
+        submittedAt = if (status == TripStatus.SUBMITTED) 1_765_100_000_000L else null,
+        createdAt = 1L, localUpdatedAt = 1L, remoteUpdatedAt = 1L, syncState = SyncState.CLEAN,
+        lastSyncError = null, deletedAt = null,
+    )
+
+    private fun catchEntry() = CatchEntry(
+        id = "c1", businessId = "business-1", tripId = "t1", species = "Sardine",
+        weightGrams = 1500L, qualityGrade = "A", notes = "Fresh", createdAt = 1L,
+        localUpdatedAt = 1L, remoteUpdatedAt = null, syncState = SyncState.CLEAN,
+        lastSyncError = null, deletedAt = null,
+    )
+
+    private fun launch(store: FakeCatchLogStore) {
+        installTestContainer(store)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+    }
+
+    @After
+    fun tearDown() {
+        scenario?.close()
+        AppGraphProvider.reset()
+    }
+
+    private fun openCatches() {
+        onView(withId(R.id.tripsButton)).perform(click())
+        onView(withText(R.string.trip_status_draft)).check(matches(isDisplayed()))
+        onView(withText(R.string.trip_status_draft)).perform(click())
+        onView(withId(R.id.catchesButton)).perform(click())
+        onView(withText(R.string.entries_catches_title)).check(matches(isDisplayed()))
+    }
+
+    private fun captainStore(status: TripStatus = TripStatus.DRAFT, catches: List<CatchEntry> = emptyList()): FakeCatchLogStore =
+        authenticatedStore(UserRole.CAPTAIN).apply {
+            vessels.value = listOf(vessel())
+            trips.value = listOf(trip(status))
+            this.catches.value = catches
+        }
+
+    @Test
+    fun captainCreatesEditsAndDeletesCatchWithValidationAndRotation() {
+        launch(captainStore())
+        openCatches()
+        onView(withId(R.id.addEntryButton)).perform(click())
+        onView(withText(R.string.entry_catch_new_title)).check(matches(isDisplayed()))
+
+        onView(withId(R.id.saveButton)).perform(click())
+        onView(
+            allOf(
+                withText(R.string.validation_required),
+                isDescendantOfA(withId(R.id.speciesLayout)),
+            ),
+        ).check(matches(isDisplayed()))
+        onView(
+            allOf(
+                withText(R.string.validation_required),
+                isDescendantOfA(withId(R.id.weightLayout)),
+            ),
+        ).check(matches(isDisplayed()))
+
+        onView(withId(R.id.speciesEdit)).perform(replaceText("Sardine"))
+        onView(withId(R.id.weightEdit)).perform(replaceText("12.5"))
+        onView(withId(R.id.saveButton)).perform(click())
+        onView(
+            allOf(
+                withText(R.string.validation_invalid_format),
+                isDescendantOfA(withId(R.id.weightLayout)),
+            ),
+        ).check(matches(isDisplayed()))
+
+        onView(withId(R.id.weightEdit)).perform(replaceText("1500"))
+        onView(withId(R.id.qualityEdit)).perform(replaceText("A"))
+        scenario?.recreate()
+        onView(withText(R.string.entry_catch_new_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.weightEdit)).check(matches(withText("1500")))
+
+        onView(withId(R.id.saveButton)).perform(click())
+        onView(withText("Sardine")).check(matches(isDisplayed()))
+        onView(withText("1.5 kg · A")).check(matches(isDisplayed()))
+        onView(withText("Sardine")).perform(click())
+        onView(withText(R.string.entry_catch_edit_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.weightEdit)).perform(replaceText("2500"))
+        onView(withId(R.id.saveButton)).perform(click())
+        onView(withText("2.5 kg · A")).check(matches(isDisplayed()))
+
+        onView(withText("Sardine")).perform(click())
+        onView(withId(R.id.deleteButton)).perform(click())
+        onView(withText(R.string.entry_delete_confirm)).perform(click())
+        onView(withText(R.string.state_empty)).check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun ownerReadsCatchWithoutMutationControls() {
+        val store = authenticatedStore(UserRole.OWNER).apply {
+            vessels.value = listOf(vessel())
+            trips.value = listOf(trip())
+            catches.value = listOf(catchEntry())
+        }
+        launch(store)
+        onView(withId(R.id.tripsButton)).perform(click())
+        onView(withText(R.string.trip_status_draft)).perform(click())
+        onView(withId(R.id.catchesButton)).perform(click())
+        onView(withText("Sardine")).check(matches(isDisplayed()))
+        onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
+        onView(withText("Sardine")).perform(click())
+        onView(withText(R.string.entry_read_only)).check(matches(isDisplayed()))
+        onView(withId(R.id.saveButton)).check(matches(not(isDisplayed())))
+        onView(withId(R.id.deleteButton)).check(matches(not(isDisplayed())))
+        onView(withId(R.id.speciesEdit)).check(matches(not(isEnabled())))
+    }
+
+    @Test
+    fun submittedTripCatchesAreReadOnly() {
+        val store = captainStore(TripStatus.SUBMITTED, listOf(catchEntry()))
+        launch(store)
+        onView(withId(R.id.tripsButton)).perform(click())
+        onView(withText(R.string.trip_status_submitted)).perform(click())
+        onView(withId(R.id.catchesButton)).perform(click())
+        onView(withText("Sardine")).check(matches(isDisplayed()))
+        onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
+        onView(withText("Sardine")).perform(click())
+        onView(withText(R.string.entry_read_only)).check(matches(isDisplayed()))
+        onView(withId(R.id.saveButton)).check(matches(not(isDisplayed())))
+    }
+}
