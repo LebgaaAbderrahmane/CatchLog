@@ -9,6 +9,7 @@ import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.CatchInput
 import com.lebgaa.catchlog.domain.model.ExpenseCategory
 import com.lebgaa.catchlog.domain.model.ExpenseInput
+import com.lebgaa.catchlog.domain.model.SaleInput
 import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
@@ -21,6 +22,7 @@ import com.lebgaa.catchlog.domain.result.ValidationCode
 import com.lebgaa.catchlog.domain.validation.CatchValidationResult
 import com.lebgaa.catchlog.domain.validation.EntryValidator
 import com.lebgaa.catchlog.domain.validation.ExpenseValidationResult
+import com.lebgaa.catchlog.domain.validation.SaleValidationResult
 import com.lebgaa.catchlog.ui.common.FormParsers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -39,6 +41,7 @@ data class EntryEditorUiState(
     val amountText: String = "",
     val category: ExpenseCategory = ExpenseCategory.FUEL,
     val dateTimeText: String = "",
+    val buyerName: String = "",
     val currencyCode: String = "",
     val errors: Map<String, FieldError> = emptyMap(),
     val isLoading: Boolean = true,
@@ -146,10 +149,24 @@ class EntryEditorViewModel(
                 }
 
                 EntryType.SALE -> {
-                    _state.value = _state.value.copy(
-                        isLoading = false,
-                        errorRes = R.string.auth_error_unexpected,
-                    )
+                    val existing = entries.sales.firstOrNull { it.id == entryId }
+                    if (existing == null) {
+                        _state.value = _state.value.copy(
+                            isLoading = false,
+                            errorRes = R.string.entry_not_found,
+                        )
+                    } else {
+                        _state.value = _state.value.copy(
+                            species = existing.species,
+                            weightText = existing.weightGrams.toString(),
+                            buyerName = existing.buyerName.orEmpty(),
+                            amountText = FormParsers.formatMinorForInput(existing.totalAmountMinor),
+                            dateTimeText = FormParsers.formatUtcDateTime(existing.soldAt),
+                            currencyCode = currencyCode,
+                            isLoading = false,
+                            isReadOnly = !canMutate,
+                        )
+                    }
                 }
             }
         }
@@ -171,13 +188,15 @@ class EntryEditorViewModel(
 
     fun onDateTimeChanged(value: String) = updateField("dateTime") { it.copy(dateTimeText = value) }
 
+    fun onBuyerChanged(value: String) = updateField("buyerName") { it.copy(buyerName = value) }
+
     fun save() {
         val current = _state.value
         if (current.isSaving || current.isDeleting || current.isLoading || current.isReadOnly) return
         when (type) {
             EntryType.CATCH -> saveCatch(current)
             EntryType.EXPENSE -> saveExpense(current)
-            EntryType.SALE -> Unit
+            EntryType.SALE -> saveSale(current)
         }
     }
 
@@ -313,6 +332,111 @@ class EntryEditorViewModel(
         }
     }
 
+    private fun saveSale(current: EntryEditorUiState) {
+        val errors = mutableListOf<FieldError>()
+        val species = current.species.trim()
+        if (species.isEmpty()) errors += FieldError("species", ValidationCode.REQUIRED)
+
+        val weightRaw = current.weightText.trim()
+        val weightGrams: Long? = when {
+            weightRaw.isEmpty() -> {
+                errors += FieldError("weightGrams", ValidationCode.REQUIRED)
+                null
+            }
+
+            !Regex("^-?\\d+$").matches(weightRaw) -> {
+                errors += FieldError("weightGrams", ValidationCode.INVALID_FORMAT)
+                null
+            }
+
+            weightRaw.toLongOrNull() == null || weightRaw.toLong() <= 0L -> {
+                errors += FieldError("weightGrams", ValidationCode.OUT_OF_RANGE)
+                null
+            }
+
+            else -> weightRaw.toLong()
+        }
+
+        val rawAmount = current.amountText.trim()
+        val amount = when {
+            rawAmount.isEmpty() -> {
+                errors += FieldError("totalAmountMinor", ValidationCode.REQUIRED)
+                null
+            }
+
+            Regex("^-\\d+(\\.\\d{1,2})?$").matches(rawAmount) -> {
+                errors += FieldError("totalAmountMinor", ValidationCode.OUT_OF_RANGE)
+                null
+            }
+
+            else -> {
+                val parsed = FormParsers.parseMoneyToMinorUnits(rawAmount)
+                when {
+                    parsed == null -> {
+                        errors += FieldError("totalAmountMinor", ValidationCode.INVALID_FORMAT)
+                        null
+                    }
+
+                    parsed <= 0L -> {
+                        errors += FieldError("totalAmountMinor", ValidationCode.OUT_OF_RANGE)
+                        null
+                    }
+
+                    else -> parsed
+                }
+            }
+        }
+
+        val dateRaw = current.dateTimeText.trim()
+        val dateMillis = when {
+            dateRaw.isEmpty() -> {
+                errors += FieldError("soldAt", ValidationCode.REQUIRED)
+                null
+            }
+
+            else -> FormParsers.parseUtcDateTimeMillis(dateRaw).also {
+                if (it == null) errors += FieldError("soldAt", ValidationCode.INVALID_FORMAT)
+                else if (it <= 0L) errors += FieldError("soldAt", ValidationCode.OUT_OF_RANGE)
+            }
+        }
+
+        val input = if (
+            errors.isEmpty() &&
+            weightGrams != null &&
+            amount != null &&
+            dateMillis != null
+        ) {
+            when (
+                val validation = EntryValidator.validateSale(
+                    SaleInput(
+                        species = species,
+                        weightGrams = weightGrams,
+                        buyerName = current.buyerName,
+                        totalAmountMinor = amount,
+                        soldAt = dateMillis,
+                    ),
+                )
+            ) {
+                is SaleValidationResult.Invalid -> {
+                    errors += validation.errors
+                    null
+                }
+
+                is SaleValidationResult.Valid -> validation.input
+            }
+        } else {
+            null
+        }
+        if (errors.isNotEmpty() || input == null) {
+            _state.value = current.copy(errors = errors.associateBy { it.field }, errorRes = null)
+            return
+        }
+        runSave(current) {
+            if (entryId.isNullOrBlank()) tripEntryRepository.addSale(tripId, input)
+            else tripEntryRepository.updateSale(entryId, input)
+        }
+    }
+
     private fun runSave(
         current: EntryEditorUiState,
         operation: suspend () -> AppResult<*>,
@@ -348,7 +472,7 @@ class EntryEditorViewModel(
             val result: AppResult<*> = when (type) {
                 EntryType.CATCH -> tripEntryRepository.deleteCatch(entryId)
                 EntryType.EXPENSE -> tripEntryRepository.deleteExpense(entryId)
-                EntryType.SALE -> AppResult.Failure(AppError.Unexpected)
+                EntryType.SALE -> tripEntryRepository.deleteSale(entryId)
             }
             when (result) {
                 is AppResult.Success -> {
@@ -382,7 +506,10 @@ class EntryEditorViewModel(
         val updated = transform(current)
         if (updated == current) return
         // Preserve contract field names for errors while accepting UI alias "dateTime".
-        val errorKey = if (field == "dateTime") "incurredAt" else field
+        val errorKey = when (field) {
+            "dateTime" -> if (type == EntryType.EXPENSE) "incurredAt" else "soldAt"
+            else -> field
+        }
         var remaining = current.errors - errorKey
         if (field == "note") remaining = remaining - "notes"
         _state.value = updated.copy(errors = remaining, errorRes = null)

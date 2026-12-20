@@ -264,4 +264,87 @@ class EntryViewModelsTest {
             expenseEditor(otherStore).state.value.errorRes,
         )
     }
+
+    private fun saleEditor(
+        s: FakeCatchLogStore,
+        entryId: String? = null,
+    ) = EntryEditorViewModel(
+        FakeTripEntryRepository(s),
+        FakeTripRepository(s),
+        FakeBusinessRepository(s),
+        AuthMembershipProvider(FakeAuthRepository(s)),
+        "t1",
+        EntryType.SALE,
+        entryId,
+        CoroutineScope(Dispatchers.Unconfined),
+    )
+
+    private fun saleList(s: FakeCatchLogStore) = EntryListViewModel(
+        FakeTripEntryRepository(s),
+        FakeTripRepository(s),
+        FakeBusinessRepository(s),
+        AuthMembershipProvider(FakeAuthRepository(s)),
+        "t1",
+        EntryType.SALE,
+        CoroutineScope(Dispatchers.Unconfined),
+    )
+
+    @Test
+    fun saleValidationIntegerGramsExactAmountCreateUpdateDeleteAndListFlow() = runBlocking {
+        val s = store()
+        val vm = saleEditor(s)
+        assertFalse(vm.state.value.isReadOnly)
+        vm.save()
+        assertEquals(ValidationCode.REQUIRED, vm.state.value.errors["species"]?.code)
+        assertEquals(ValidationCode.REQUIRED, vm.state.value.errors["weightGrams"]?.code)
+        assertEquals(ValidationCode.REQUIRED, vm.state.value.errors["totalAmountMinor"]?.code)
+        assertEquals(ValidationCode.REQUIRED, vm.state.value.errors["soldAt"]?.code)
+
+        vm.onSpeciesChanged("Mackerel")
+        vm.onWeightChanged("2000")
+        vm.onAmountChanged("150.5")
+        vm.onDateTimeChanged("2026-12-20 11:30")
+        vm.onBuyerChanged("Fresh Fish Co.")
+        vm.save()
+        assertEquals(EntryEditorEvent.Saved, vm.events.first())
+        val created = s.sales.value.single()
+        assertEquals(2000L, created.weightGrams)
+        assertEquals(15050L, created.totalAmountMinor)
+        assertEquals("Fresh Fish Co.", created.buyerName)
+        assertEquals(SyncState.PENDING, created.syncState)
+        val listItem = saleList(s).state.first { !it.isLoading }.items.single()
+        assertEquals("Mackerel · 150.50 DZD", listItem.title)
+        assertEquals("2 kg · 2026-12-20 11:30", listItem.subtitle)
+        assertEquals("Fresh Fish Co.", listItem.details)
+
+        val editVm = saleEditor(s, created.id)
+        assertEquals("150.50", editVm.state.value.amountText)
+        assertEquals("Mackerel", editVm.state.value.species)
+        editVm.onAmountChanged("150.75")
+        editVm.onWeightChanged("0")
+        editVm.save()
+        assertEquals(ValidationCode.OUT_OF_RANGE, editVm.state.value.errors["weightGrams"]?.code)
+        editVm.onWeightChanged("2500")
+        editVm.save()
+        assertEquals(EntryEditorEvent.Saved, editVm.events.first())
+        assertEquals(15075L, s.sales.value.single().totalAmountMinor)
+
+        editVm.deleteEntry()
+        assertEquals(EntryEditorEvent.Deleted, editVm.events.first())
+        assertNotNull(s.sales.value.single().deletedAt)
+        assertTrue(saleList(s).state.first { !it.isLoading }.items.isEmpty())
+    }
+
+    @Test
+    fun saleReadOnlyStatesAndOtherCaptainIsolation() = runBlocking {
+        val ownerStore = store(role = UserRole.OWNER)
+        assertTrue(saleEditor(ownerStore).state.value.isReadOnly)
+        val submittedStore = store(tripStatus = TripStatus.SUBMITTED)
+        assertTrue(saleEditor(submittedStore).state.value.isReadOnly)
+        val otherStore = store(captainId = "captain-other")
+        assertEquals(
+            com.lebgaa.catchlog.R.string.entry_not_found,
+            saleEditor(otherStore).state.value.errorRes,
+        )
+    }
 }
