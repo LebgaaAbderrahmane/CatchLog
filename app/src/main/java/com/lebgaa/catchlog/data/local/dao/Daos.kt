@@ -148,6 +148,15 @@ interface CatchEntryDao {
     )
     fun observeActiveByTrip(tripId: String): Flow<List<CatchEntryEntity>>
 
+    @Query(
+        """
+        SELECT * FROM catch_entries
+        WHERE trip_id = :tripId AND deleted_at IS NULL
+        ORDER BY created_at ASC, id ASC
+        """,
+    )
+    suspend fun getActiveByTrip(tripId: String): List<CatchEntryEntity>
+
     @Query("SELECT * FROM catch_entries WHERE id = :entryId LIMIT 1")
     suspend fun getById(entryId: String): CatchEntryEntity?
 
@@ -169,6 +178,15 @@ interface ExpenseDao {
     )
     fun observeActiveByTrip(tripId: String): Flow<List<ExpenseEntity>>
 
+    @Query(
+        """
+        SELECT * FROM expenses
+        WHERE trip_id = :tripId AND deleted_at IS NULL
+        ORDER BY created_at ASC, id ASC
+        """,
+    )
+    suspend fun getActiveByTrip(tripId: String): List<ExpenseEntity>
+
     @Query("SELECT * FROM expenses WHERE id = :entryId LIMIT 1")
     suspend fun getById(entryId: String): ExpenseEntity?
 
@@ -189,6 +207,15 @@ interface SaleDao {
         """,
     )
     fun observeActiveByTrip(tripId: String): Flow<List<SaleEntity>>
+
+    @Query(
+        """
+        SELECT * FROM sales
+        WHERE trip_id = :tripId AND deleted_at IS NULL
+        ORDER BY created_at ASC, id ASC
+        """,
+    )
+    suspend fun getActiveByTrip(tripId: String): List<SaleEntity>
 
     @Query("SELECT * FROM sales WHERE id = :entryId LIMIT 1")
     suspend fun getById(entryId: String): SaleEntity?

@@ -1,5 +1,6 @@
 package com.lebgaa.catchlog.data.fake
 
+import com.lebgaa.catchlog.domain.common.newTripReference
 import com.lebgaa.catchlog.domain.model.Trip
 import com.lebgaa.catchlog.domain.model.TripInput
 import com.lebgaa.catchlog.domain.model.TripQuery
