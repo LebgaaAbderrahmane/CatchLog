@@ -224,4 +224,24 @@
     <string name="trip_editor_meta_captain">Captain: %1$s</string>
     <string name="trip_vessel_none">Active vessel choices are empty; ask the Owner to add a vessel.</string>
     <string name="trip_sort_note">Default order: newest departure first</string>
+
+    <!-- Trip search, filter, sort -->
+    <string name="trip_search_hint">Search trips, areas, notes, vessels</string>
+    <string name="trip_filter_status_label">Status</string>
+    <string name="trip_filter_all">All</string>
+    <string name="trip_filter_from_label">From UTC (YYYY-MM-DD)</string>
+    <string name="trip_filter_to_label">To UTC (YYYY-MM-DD)</string>
+    <string name="trip_filter_sort_label">Sort</string>
+    <string name="trip_sort_newest">Newest</string>
+    <string name="trip_sort_oldest">Oldest</string>
+    <string name="trip_sort_recent">Recently updated</string>
+    <string name="trip_filter_vessel_label">Vessel filter</string>
+    <string name="trip_filter_all_vessels">All vessels</string>
+    <string name="trip_filter_clear">Clear filters</string>
+    <string name="trip_result_count">%1$d trips</string>
+    <string name="trip_result_count_one">1 trip</string>
+    <string name="trip_no_results_title">No matching trips</string>
+    <string name="trip_no_results_message">Try changing or clearing the search and filters.</string>
+    <string name="trip_empty_title">No trips yet</string>
+    <string name="trip_empty_message">Captains can create a Draft trip to get started.</string>
 </resources>
