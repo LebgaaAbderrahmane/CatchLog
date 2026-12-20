@@ -213,6 +213,15 @@
                     android:minHeight="@dimen/touch_target_min"
                     android:text="@string/entries_expenses_title" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/salesButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/entries_sales_title" />
+
                 <LinearLayout
                     android:id="@+id/financeSection"
                     android:layout_width="match_parent"

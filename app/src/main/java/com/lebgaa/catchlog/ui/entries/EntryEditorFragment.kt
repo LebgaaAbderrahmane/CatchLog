@@ -58,6 +58,7 @@ class EntryEditorFragment : Fragment() {
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.catchFields.isVisible = type == EntryType.CATCH
         binding.expenseFields.isVisible = type == EntryType.EXPENSE
+        binding.saleFields.isVisible = type == EntryType.SALE
 
         val initial = viewModel.state.value
         binding.speciesEdit.setText(initial.species)
@@ -67,6 +68,11 @@ class EntryEditorFragment : Fragment() {
         binding.amountEdit.setText(initial.amountText)
         binding.expenseDateEdit.setText(initial.dateTimeText)
         binding.expenseNoteEdit.setText(initial.notes)
+        binding.saleSpeciesEdit.setText(initial.species)
+        binding.saleWeightEdit.setText(initial.weightText)
+        binding.saleAmountEdit.setText(initial.amountText)
+        binding.saleDateEdit.setText(initial.dateTimeText)
+        binding.saleBuyerEdit.setText(initial.buyerName)
 
         binding.speciesEdit.doAfterTextChanged { viewModel.onSpeciesChanged(it?.toString().orEmpty()) }
         binding.weightEdit.doAfterTextChanged { viewModel.onWeightChanged(it?.toString().orEmpty()) }
@@ -75,6 +81,11 @@ class EntryEditorFragment : Fragment() {
         binding.amountEdit.doAfterTextChanged { viewModel.onAmountChanged(it?.toString().orEmpty()) }
         binding.expenseDateEdit.doAfterTextChanged { viewModel.onDateTimeChanged(it?.toString().orEmpty()) }
         binding.expenseNoteEdit.doAfterTextChanged { viewModel.onNotesChanged(it?.toString().orEmpty()) }
+        binding.saleSpeciesEdit.doAfterTextChanged { viewModel.onSpeciesChanged(it?.toString().orEmpty()) }
+        binding.saleWeightEdit.doAfterTextChanged { viewModel.onWeightChanged(it?.toString().orEmpty()) }
+        binding.saleAmountEdit.doAfterTextChanged { viewModel.onAmountChanged(it?.toString().orEmpty()) }
+        binding.saleDateEdit.doAfterTextChanged { viewModel.onDateTimeChanged(it?.toString().orEmpty()) }
+        binding.saleBuyerEdit.doAfterTextChanged { viewModel.onBuyerChanged(it?.toString().orEmpty()) }
         binding.categoryDropdown.setOnItemClickListener { _, _, position, _ ->
             ExpenseCategory.entries.getOrNull(position)?.let { viewModel.onCategorySelected(it) }
         }
@@ -107,6 +118,21 @@ class EntryEditorFragment : Fragment() {
         if (binding.expenseNoteEdit.text?.toString() != state.notes) {
             binding.expenseNoteEdit.setText(state.notes)
         }
+        if (binding.saleSpeciesEdit.text?.toString() != state.species) {
+            binding.saleSpeciesEdit.setText(state.species)
+        }
+        if (binding.saleWeightEdit.text?.toString() != state.weightText) {
+            binding.saleWeightEdit.setText(state.weightText)
+        }
+        if (binding.saleAmountEdit.text?.toString() != state.amountText) {
+            binding.saleAmountEdit.setText(state.amountText)
+        }
+        if (binding.saleDateEdit.text?.toString() != state.dateTimeText) {
+            binding.saleDateEdit.setText(state.dateTimeText)
+        }
+        if (binding.saleBuyerEdit.text?.toString() != state.buyerName) {
+            binding.saleBuyerEdit.setText(state.buyerName)
+        }
 
         binding.speciesLayout.showFieldError(state.errors["species"])
         binding.weightLayout.showFieldError(state.errors["weightGrams"])
@@ -115,6 +141,11 @@ class EntryEditorFragment : Fragment() {
         binding.amountLayout.showFieldError(state.errors["amountMinor"])
         binding.expenseDateLayout.showFieldError(state.errors["incurredAt"])
         binding.expenseNoteLayout.showFieldError(state.errors["note"])
+        binding.saleSpeciesLayout.showFieldError(state.errors["species"])
+        binding.saleWeightLayout.showFieldError(state.errors["weightGrams"])
+        binding.saleAmountLayout.showFieldError(state.errors["totalAmountMinor"])
+        binding.saleDateLayout.showFieldError(state.errors["soldAt"])
+        binding.saleBuyerLayout.showFieldError(state.errors["buyerName"])
 
         val categoryLabels = ExpenseCategory.entries.map { getString(expenseCategoryLabelRes(it)) }
         binding.categoryDropdown.setAdapter(
@@ -124,11 +155,13 @@ class EntryEditorFragment : Fragment() {
         if (binding.categoryDropdown.text?.toString() != selectedCategory) {
             binding.categoryDropdown.setText(selectedCategory, false)
         }
-        binding.amountLayout.hint = if (state.currencyCode.isNotBlank()) {
+        val amountHint = if (state.currencyCode.isNotBlank()) {
             getString(R.string.entry_amount_label, state.currencyCode)
         } else {
             getString(R.string.entry_amount_label_generic)
         }
+        binding.amountLayout.hint = amountHint
+        binding.saleAmountLayout.hint = amountHint
 
         val editable = !state.isReadOnly && !state.isLoading
         val enabled = editable && !state.isSaving && !state.isDeleting
@@ -140,6 +173,11 @@ class EntryEditorFragment : Fragment() {
         binding.amountLayout.isEnabled = enabled
         binding.expenseDateLayout.isEnabled = enabled
         binding.expenseNoteLayout.isEnabled = enabled
+        binding.saleSpeciesLayout.isEnabled = enabled
+        binding.saleWeightLayout.isEnabled = enabled
+        binding.saleAmountLayout.isEnabled = enabled
+        binding.saleDateLayout.isEnabled = enabled
+        binding.saleBuyerLayout.isEnabled = enabled
         binding.loadingProgress.isVisible = state.isLoading
         binding.readOnlyNotice.isVisible = state.isReadOnly && !state.isLoading
         binding.editorError.isVisible = state.errorRes != null

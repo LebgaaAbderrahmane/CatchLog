@@ -84,6 +84,15 @@ class TripDetailFragment : Fragment() {
                 ),
             )
         }
+        binding.salesButton.setOnClickListener {
+            findNavController().navigateSingleTop(
+                R.id.entryListFragment,
+                bundleOf(
+                    EntryListFragment.ARG_TRIP_ID to tripId,
+                    EntryListFragment.ARG_ENTRY_TYPE to EntryType.SALE.name,
+                ),
+            )
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.state.collect(::render) }
@@ -188,6 +197,7 @@ class TripDetailFragment : Fragment() {
         )
         binding.catchesButton.text = getString(R.string.trip_catches_button, summary.catchCount)
         binding.expensesButton.text = getString(R.string.trip_expenses_button, summary.expenseCount)
+        binding.salesButton.text = getString(R.string.trip_sales_button, summary.saleCount)
     }
 
     private fun confirmDelete() {

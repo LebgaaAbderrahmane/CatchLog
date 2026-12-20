@@ -285,4 +285,8 @@
     <string name="entry_amount_label_generic">Amount (e.g. 12.50)</string>
     <string name="entry_expense_date_label">Incurred UTC (YYYY-MM-DD HH:mm)</string>
     <string name="trip_expenses_button">Expenses (%1$d)</string>
+
+    <string name="entry_sale_date_label">Sold UTC (YYYY-MM-DD HH:mm)</string>
+    <string name="entry_buyer_label">Buyer name (optional)</string>
+    <string name="trip_sales_button">Sales (%1$d)</string>
 </resources>

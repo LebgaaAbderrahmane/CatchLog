@@ -87,7 +87,18 @@ class EntryListViewModel(
                         )
                     }
 
-                    EntryType.SALE -> emptyList()
+                    EntryType.SALE -> entries.sales.map { entry ->
+                        EntryListItem(
+                            id = entry.id,
+                            title = "${entry.species} · " + DisplayFormat.formatMoneyMinor(
+                                entry.totalAmountMinor,
+                                business?.currencyCode.orEmpty(),
+                            ),
+                            subtitle = DisplayFormat.formatWeightKilograms(entry.weightGrams) +
+                                " · " + FormParsers.formatUtcDateTime(entry.soldAt),
+                            details = entry.buyerName,
+                        )
+                    }
                 }
                 EntryListUiState(
                     items = items,
