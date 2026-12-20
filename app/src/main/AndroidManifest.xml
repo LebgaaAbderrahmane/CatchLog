@@ -7,10 +7,11 @@
     <application
         android:name=".CatchLogApplication"
         android:allowBackup="false"
-        android:icon="@drawable/ic_catchlog"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.CatchLog"
+        android:theme="@style/Theme.CatchLog.Starting"
         android:usesCleartextTraffic="false">
         <activity
             android:name=".ui.main.MainActivity"

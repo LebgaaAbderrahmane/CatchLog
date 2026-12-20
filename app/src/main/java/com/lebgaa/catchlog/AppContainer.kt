@@ -15,4 +15,8 @@ interface AppContainer {
     val businessRepository: BusinessRepository
     val membershipProvider: MembershipProvider
     val pendingChangesRepository: PendingChangesRepository
+
+    /** Minimum branded in-app splash hold on fresh process start; tests override to 0. */
+    val splashMinimumDurationMillis: Long
+        get() = 820L
 }

@@ -46,7 +46,7 @@ class AuthFlowTest {
     @Test
     fun invalidLoginShowsInlineAndScreenErrorsThenKeepsInput() {
         launch(FakeCatchLogStore())
-        onView(withText(R.string.auth_login_title)).check(matches(isDisplayed()))
+        onView(allOf(isDescendantOfA(withId(R.id.toolbar)), withText(R.string.auth_login_title))).check(matches(isDisplayed()))
 
         onView(withId(R.id.loginButton)).perform(click())
         onView(
@@ -78,13 +78,13 @@ class AuthFlowTest {
         onView(withId(R.id.currencyEdit)).perform(replaceText("DZD"))
         onView(withId(R.id.submitButton)).perform(click())
 
-        onView(withText(R.string.nav_owner_landing_title)).check(matches(isDisplayed()))
+        onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
         assertTrue(store.session.value is SessionState.Authenticated)
 
         onView(withId(R.id.profileButton)).perform(click())
         onView(withText(R.string.nav_profile_title)).check(matches(isDisplayed()))
         onView(withId(R.id.logoutButton)).perform(click())
-        onView(withText(R.string.auth_login_title)).check(matches(isDisplayed()))
+        onView(allOf(isDescendantOfA(withId(R.id.toolbar)), withText(R.string.auth_login_title))).check(matches(isDisplayed()))
 
         scenario?.onActivity { activity ->
             val navHost = activity.supportFragmentManager
@@ -117,7 +117,7 @@ class AuthFlowTest {
 
         onView(withId(R.id.inviteCodeEdit)).perform(replaceText("INV-DEMO1234"))
         onView(withId(R.id.submitButton)).perform(click())
-        onView(withText(R.string.nav_captain_landing_title)).check(matches(isDisplayed()))
+        onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_captain_landing_title))).check(matches(isDisplayed()))
         assertTrue(store.session.value is SessionState.Authenticated)
         assertEquals("CAPTAIN", store.currentRole()?.name)
     }
@@ -139,7 +139,7 @@ class AuthFlowTest {
     @Test
     fun logoutWithPendingChangesRequiresWarningAndCancelKeepsSession() {
         launch(authenticatedStore(), pendingCount = 2)
-        onView(withText(R.string.nav_owner_landing_title)).check(matches(isDisplayed()))
+        onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
         onView(withId(R.id.profileButton)).perform(click())
         onView(withId(R.id.logoutButton)).perform(click())
 
@@ -150,7 +150,7 @@ class AuthFlowTest {
 
         onView(withId(R.id.logoutButton)).perform(click())
         onView(withText(R.string.profile_logout_confirm)).perform(click())
-        onView(withText(R.string.auth_login_title)).check(matches(isDisplayed()))
+        onView(allOf(isDescendantOfA(withId(R.id.toolbar)), withText(R.string.auth_login_title))).check(matches(isDisplayed()))
         assertEquals(SessionState.Unauthenticated, store.session.value)
     }
 
@@ -162,7 +162,7 @@ class AuthFlowTest {
 
         scenario?.recreate()
 
-        onView(withText(R.string.auth_login_title)).check(matches(isDisplayed()))
+        onView(allOf(isDescendantOfA(withId(R.id.toolbar)), withText(R.string.auth_login_title))).check(matches(isDisplayed()))
         onView(withId(R.id.emailEdit)).check(matches(withText("owner@example.test")))
         onView(withId(R.id.passwordEdit)).check(matches(withText("password1")))
     }
@@ -170,7 +170,7 @@ class AuthFlowTest {
     @Test
     fun authenticatedSessionRestoresDirectlyToLanding() {
         launch(authenticatedStore())
-        onView(withText(R.string.nav_owner_landing_title)).check(matches(isDisplayed()))
+        onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
         scenario?.onActivity { activity ->
             val navHost = activity.supportFragmentManager
                 .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
