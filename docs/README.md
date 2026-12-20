@@ -28,7 +28,9 @@ This documentation is organized so the team can understand the product before im
 22. [CL-009 Supabase Schema](22_CL-009_IMPLEMENTATION.md) — ordered migrations, RLS baseline, and membership RPCs.
 23. [CL-010 XML Shell](23_CL-010_IMPLEMENTATION.md) — navigation shell and reusable XML form patterns.
 24. [CL-011 Auth and Session](24_CL-011_IMPLEMENTATION.md) — Supabase Auth adapter, session routing, and logout warning.
-25. [CL-020 Trip Entry Repository](25_CL-020_TRIP_ENTRY_REPOSITORY.md) — entry validators, Room entry repository, single-writer rules, and verified tests.
+25. [CL-012 Business Setup and Invite Join](25_CL-012_IMPLEMENTATION.md) — Owner business setup, Captain invite/join, membership cache, and verified RPC/RLS fixtures.
+26. [CL-020 Trip Entry Repository](26_CL-020_TRIP_ENTRY_REPOSITORY.md) — entry validators, Room entry repository, single-writer rules, and verified tests.
+27. [CL-026 Operational RLS](27_CL-026_OPERATIONAL_RLS.md) — operational RLS policies, lifecycle/immutability triggers, and PostgreSQL/PostgREST matrices.
 
 ## Working documents
 
