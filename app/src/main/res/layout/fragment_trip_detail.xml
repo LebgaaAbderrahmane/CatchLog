@@ -273,6 +273,36 @@
                         android:textColor="@color/catchlog_text_secondary"
                         android:textSize="@dimen/text_caption" />
                 </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/exportButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/trip_export_csv" />
+
+                <ProgressBar
+                    android:id="@+id/exportProgress"
+                    style="?android:attr/progressBarStyleSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:contentDescription="@string/trip_exporting"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/exportError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/catchlog_error"
+                    android:textSize="@dimen/text_body"
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

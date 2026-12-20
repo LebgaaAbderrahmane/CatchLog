@@ -289,4 +289,10 @@
     <string name="entry_sale_date_label">Sold UTC (YYYY-MM-DD HH:mm)</string>
     <string name="entry_buyer_label">Buyer name (optional)</string>
     <string name="trip_sales_button">Sales (%1$d)</string>
+
+    <string name="trip_export_csv">Export CSV</string>
+    <string name="trip_exporting">Preparing CSV…</string>
+    <string name="trip_export_success">Trip report exported</string>
+    <string name="trip_export_failed">Could not save the trip report. Try again.</string>
+    <string name="trip_export_cancelled">Export cancelled.</string>
 </resources>

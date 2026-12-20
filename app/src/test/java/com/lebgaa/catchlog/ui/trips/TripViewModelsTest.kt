@@ -258,4 +258,47 @@ class TripViewModelsTest {
         val state = vm.state.first { !it.isLoading }
         assertNull(state.trip)
     }
+
+    @Test
+    fun tripExportProducesDeterministicCsvWithoutMutatingTrip() = runBlocking {
+        val s = store(role = UserRole.OWNER, trips = listOf(trip(id = "t1", status = TripStatus.SUBMITTED)))
+        s.catches.value = listOf(
+            CatchEntry(
+                id = "c1", businessId = "biz-1", tripId = "t1", species = "Sardine",
+                weightGrams = 1500L, qualityGrade = "A", notes = "Iced", createdAt = 1L,
+                localUpdatedAt = 1L, remoteUpdatedAt = null, syncState = SyncState.CLEAN,
+                lastSyncError = null, deletedAt = null,
+            ),
+        )
+        s.sales.value = listOf(
+            Sale(
+                id = "s1", businessId = "biz-1", tripId = "t1", species = "Sardine",
+                weightGrams = 1000L, buyerName = "Market", totalAmountMinor = 10050L,
+                soldAt = 1_000L, createdAt = 1L, localUpdatedAt = 1L, remoteUpdatedAt = null,
+                syncState = SyncState.CLEAN, lastSyncError = null, deletedAt = null,
+            ),
+        )
+        val vm = TripDetailViewModel(
+            FakeTripRepository(s),
+            FakeVesselRepository(s),
+            FakeReportRepository(s),
+            AuthMembershipProvider(FakeAuthRepository(s)),
+            "t1",
+            CoroutineScope(Dispatchers.Unconfined),
+        )
+        vm.state.first { !it.isLoading }
+        vm.createExport()
+        val event = vm.events.first()
+        assertTrue(event is TripDetailEvent.ExportReady)
+        assertEquals("catchlog-tr-20261220-abc123.csv", (event as TripDetailEvent.ExportReady).fileName)
+        val csv = vm.pendingExportCsv()
+        assertTrue(csv != null && csv.contains("TR-20261220-ABC123"))
+        assertTrue(csv!!.contains("SUMMARY"))
+        assertFalse(vm.state.value.isExporting)
+        // Read-only export must not dirty or alter the trip.
+        assertEquals(SyncState.CLEAN, s.trips.value.single().syncState)
+        assertEquals(1L, s.trips.value.single().localUpdatedAt)
+        vm.clearPendingExport()
+        assertEquals(null, vm.pendingExportCsv())
+    }
 }

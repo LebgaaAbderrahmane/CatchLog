@@ -17,6 +17,7 @@ import com.lebgaa.catchlog.domain.repository.VesselRepository
 import com.lebgaa.catchlog.domain.result.AppError
 import com.lebgaa.catchlog.domain.result.AppResult
 import com.lebgaa.catchlog.domain.result.TripOperation
+import com.lebgaa.catchlog.report.TripCsvExporter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -33,7 +34,9 @@ data class TripDetailUiState(
     val summary: TripFinancialSummary? = null,
     val isLoading: Boolean = true,
     val isMutating: Boolean = false,
+    val isExporting: Boolean = false,
     @param:StringRes val errorRes: Int? = null,
+    @param:StringRes val exportErrorRes: Int? = null,
 ) {
     val isAssignedCaptain: Boolean
         get() = membership?.role == UserRole.CAPTAIN &&
@@ -48,6 +51,7 @@ data class TripDetailUiState(
 
 sealed interface TripDetailEvent {
     data object Deleted : TripDetailEvent
+    data class ExportReady(val fileName: String) : TripDetailEvent
 }
 
 class TripDetailViewModel(
@@ -64,6 +68,8 @@ class TripDetailViewModel(
 
     private val _events = Channel<TripDetailEvent>(Channel.BUFFERED)
     val events: Flow<TripDetailEvent> = _events.receiveAsFlow()
+
+    private var pendingCsv: String? = null
 
     init {
         val scope = workScope ?: viewModelScope
@@ -112,6 +118,58 @@ class TripDetailViewModel(
             is AppResult.Success -> _state.value = _state.value.copy(isMutating = false)
             is AppResult.Failure -> setMutationError(result.error, TripOperation.SUBMIT_TRIP)
         }
+    }
+
+    fun createExport() {
+        val current = _state.value
+        if (current.isExporting || current.trip == null) return
+        _state.value = current.copy(isExporting = true, exportErrorRes = null)
+        val scope = workScope ?: viewModelScope
+        scope.launch {
+            when (val result = reportRepository.getTripReportSnapshot(tripId)) {
+                is AppResult.Success -> {
+                    val snapshot = result.value
+                    pendingCsv = TripCsvExporter.export(snapshot)
+                    _state.value = _state.value.copy(isExporting = false, exportErrorRes = null)
+                    _events.send(
+                        TripDetailEvent.ExportReady(
+                            "catchlog-${snapshot.trip.tripReference.lowercase()}.csv",
+                        ),
+                    )
+                }
+
+                is AppResult.Failure -> {
+                    _state.value = _state.value.copy(
+                        isExporting = false,
+                        exportErrorRes = exportFailureRes(result.error),
+                    )
+                }
+            }
+        }
+    }
+
+    fun pendingExportCsv(): String? = pendingCsv
+
+    fun clearPendingExport() {
+        pendingCsv = null
+    }
+
+    fun setExporting(exporting: Boolean) {
+        _state.value = _state.value.copy(isExporting = exporting)
+    }
+
+    fun onExportWriteFinished(success: Boolean) {
+        _state.value = _state.value.copy(
+            isExporting = false,
+            exportErrorRes = if (success) null else R.string.trip_export_failed,
+        )
+    }
+
+    private fun exportFailureRes(error: AppError): Int = when (error) {
+        AppError.AuthenticationRequired -> R.string.auth_error_authentication_required
+        AppError.PermissionDenied -> R.string.auth_error_permission_denied
+        AppError.NotFound -> R.string.trip_not_found
+        else -> R.string.trip_export_failed
     }
 
     private fun mutate(operation: TripOperation, block: suspend () -> Unit) {
