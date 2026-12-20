@@ -178,6 +178,7 @@ class FakeAuthRepository(
         val phone = normalizeOptional(input.phone)
         if (phone != null && phone.length > 32) errors += "phone" to ValidationCode.TOO_LONG
         if (errors.isNotEmpty()) return validationFailure(*errors.toTypedArray())
+        if (!store.isOnline) return failure(AppError.NetworkRequired)
 
         val now = store.now()
         val current = store.profile.value ?: return failure(AppError.NotFound)
@@ -185,7 +186,8 @@ class FakeAuthRepository(
             fullName = fullName,
             phone = phone,
             localUpdatedAt = now,
-            syncState = SyncState.PENDING,
+            remoteUpdatedAt = now,
+            syncState = SyncState.CLEAN,
             lastSyncError = null,
         )
         store.profile.value = updated

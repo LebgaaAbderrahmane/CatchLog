@@ -115,6 +115,25 @@ class SupabaseAuthGateway(
         AppResult.Success(RemoteAccount(profile = profile, business = business))
     }
 
+    override suspend fun updateProfile(
+        userId: String,
+        fullName: String,
+        phone: String?,
+    ): AppResult<RemoteProfile?> = safeCall {
+        val updated = client.postgrest.from("profiles").update({
+            set("full_name", fullName)
+            if (phone == null) {
+                setToNull("phone")
+            } else {
+                set("phone", phone)
+            }
+        }) {
+            filter { eq("id", userId) }
+            select()
+        }.decodeSingleOrNull<RemoteProfile>()
+        AppResult.Success(updated)
+    }
+
     override suspend fun updatePassword(
         email: String,
         currentPassword: String,

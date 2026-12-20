@@ -75,6 +75,7 @@ class SupabaseAuthRepositoryTest {
         var ownerResult: AppResult<RemoteAccount> = AppResult.Failure(AppError.Unexpected)
         var captainResult: AppResult<RemoteAccount> = AppResult.Failure(AppError.Unexpected)
         var fetchResult: AppResult<RemoteAccount?> = AppResult.Success(null)
+        var updateProfileResult: AppResult<RemoteProfile?> = AppResult.Failure(AppError.Unexpected)
         var passwordResult: AppResult<Unit> = AppResult.Success(Unit)
         var signInCalls = 0
         var signUpCalls = 0
@@ -82,6 +83,7 @@ class SupabaseAuthRepositoryTest {
         var captainCalls = 0
         var fetchCalls = 0
         var signOutCalls = 0
+        var updateProfileCalls = 0
         var lastOwnerArgs: Triple<String, String, String>? = null
         var lastCaptainArgs: Pair<String, String>? = null
 
@@ -116,6 +118,15 @@ class SupabaseAuthRepositoryTest {
         override suspend fun fetchAccount(userId: String): AppResult<RemoteAccount?> {
             fetchCalls += 1
             return fetchResult
+        }
+
+        override suspend fun updateProfile(
+            userId: String,
+            fullName: String,
+            phone: String?,
+        ): AppResult<RemoteProfile?> {
+            updateProfileCalls += 1
+            return updateProfileResult
         }
 
         override suspend fun updatePassword(
@@ -345,6 +356,24 @@ class SupabaseAuthRepositoryTest {
     }
 
     @Test
+    fun updateProfileFailureKeepsCachedProfileUnchanged() = runBlocking {
+        val gateway = FakeAuthGateway()
+        gateway.fetchResult = AppResult.Success(remoteAccount())
+        val profileDao = FakeProfileDao()
+        val repository = newRepository(gateway, profileDao)
+        repository.login("user@example.test", "password1")
+        gateway.updateProfileResult = AppResult.Failure(AppError.NetworkRequired)
+
+        val result = repository.updateProfile(
+            com.lebgaa.catchlog.domain.model.ProfileUpdateInput("New Name", null),
+        )
+
+        assertEquals(AppError.NetworkRequired, (result as AppResult.Failure).error)
+        assertEquals("User One", repository.observeProfile().first()?.fullName)
+        assertEquals("User One", profileDao.items["user-1"]?.fullName)
+    }
+
+    @Test
     fun logoutClearsSessionButPreservesCachedAndPendingLocalRows() = runBlocking {
         val gateway = FakeAuthGateway()
         gateway.fetchResult = AppResult.Success(remoteAccount())
@@ -376,6 +405,17 @@ class SupabaseAuthRepositoryTest {
         assertEquals(AppError.AuthenticationRequired, (unauthenticated as AppResult.Failure).error)
 
         repository.login("user@example.test", "password1")
+        gateway.updateProfileResult = AppResult.Success(
+            RemoteProfile(
+                id = "user-1",
+                fullName = "Updated Name",
+                phone = null,
+                businessId = "biz-1",
+                role = "OWNER",
+                createdAt = "2026-12-20T09:00:00Z",
+                updatedAt = "2026-12-20T10:00:00Z",
+            ),
+        )
         val updated = repository.updateProfile(
             com.lebgaa.catchlog.domain.model.ProfileUpdateInput(" Updated Name ", " "),
         )
@@ -383,7 +423,8 @@ class SupabaseAuthRepositoryTest {
         val profile = (updated as AppResult.Success).value
         assertEquals("Updated Name", profile.fullName)
         assertNull(profile.phone)
-        assertEquals(SyncState.PENDING, profile.syncState)
-        assertEquals(SyncState.PENDING, profileDao.items["user-1"]?.syncState)
+        assertEquals(SyncState.CLEAN, profile.syncState)
+        assertEquals(SyncState.CLEAN, profileDao.items["user-1"]?.syncState)
+        assertEquals(1, gateway.updateProfileCalls)
     }
 }

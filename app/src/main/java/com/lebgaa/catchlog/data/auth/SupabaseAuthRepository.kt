@@ -149,14 +149,20 @@ class SupabaseAuthRepository(
 
         val current = _profile.value?.takeIf { it.id == session.userId }
             ?: return AppResult.Failure(AppError.NotFound)
-        val now = clock()
-        val updated = current.copy(
-            fullName = input.fullName.trim(),
-            phone = input.phone?.trim()?.takeIf { it.isNotEmpty() },
-            localUpdatedAt = now,
-            syncState = SyncState.PENDING,
-            lastSyncError = null,
-        )
+        val fullName = input.fullName.trim()
+        val phone = input.phone?.trim()?.takeIf { it.isNotEmpty() }
+        val remote = when (
+            val result = gateway.updateProfile(
+                userId = session.userId,
+                fullName = fullName,
+                phone = phone,
+            )
+        ) {
+            is AppResult.Failure -> return result
+            is AppResult.Success -> result.value
+                ?: return AppResult.Failure(AppError.NotFound)
+        }
+        val updated = AuthCacheMapper.toProfile(remote, clock())
         profileDao.upsert(updated.toEntity())
         _profile.value = updated
         return AppResult.Success(updated)

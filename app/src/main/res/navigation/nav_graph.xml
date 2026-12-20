@@ -73,6 +73,16 @@
         android:label="@string/nav_profile_title" />
 
     <fragment
+        android:id="@+id/profileEditFragment"
+        android:name="com.lebgaa.catchlog.ui.profile.ProfileEditFragment"
+        android:label="@string/profile_edit_title" />
+
+    <fragment
+        android:id="@+id/changePasswordFragment"
+        android:name="com.lebgaa.catchlog.ui.profile.ChangePasswordFragment"
+        android:label="@string/profile_password_title" />
+
+    <fragment
         android:id="@+id/syncPlaceholderFragment"
         android:name="com.lebgaa.catchlog.ui.sync.SyncPlaceholderFragment"
         android:label="@string/nav_sync_title" />

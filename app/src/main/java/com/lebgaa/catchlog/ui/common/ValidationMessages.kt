@@ -18,7 +18,12 @@ fun ValidationCode.messageRes(): Int = when (this) {
 }
 
 @StringRes
-fun FieldError.messageRes(): Int = code.messageRes()
+fun FieldError.messageRes(): Int =
+    if (field == "confirmPassword" && code == ValidationCode.INVALID_FORMAT) {
+        R.string.validation_password_mismatch
+    } else {
+        code.messageRes()
+    }
 
 fun TextInputLayout.showFieldError(error: FieldError?) {
     if (error == null) {

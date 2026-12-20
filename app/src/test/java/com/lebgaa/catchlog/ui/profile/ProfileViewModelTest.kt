@@ -2,6 +2,7 @@ package com.lebgaa.catchlog.ui.profile
 
 import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.data.fake.FakeAuthRepository
+import com.lebgaa.catchlog.data.fake.FakeBusinessRepository
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
 import com.lebgaa.catchlog.domain.model.Business
 import com.lebgaa.catchlog.domain.model.SessionState
@@ -63,6 +64,7 @@ class ProfileViewModelTest {
         val pending = FakePendingChangesRepository(3)
         val viewModel = ProfileViewModel(
             authRepository = FakeAuthRepository(store),
+            businessRepository = FakeBusinessRepository(store),
             pendingChangesRepository = pending,
             workScope = CoroutineScope(Dispatchers.Unconfined),
         )
@@ -85,6 +87,7 @@ class ProfileViewModelTest {
         val store = authenticatedStore()
         val viewModel = ProfileViewModel(
             authRepository = FakeAuthRepository(store),
+            businessRepository = FakeBusinessRepository(store),
             pendingChangesRepository = FakePendingChangesRepository(0),
             workScope = CoroutineScope(Dispatchers.Unconfined),
         )

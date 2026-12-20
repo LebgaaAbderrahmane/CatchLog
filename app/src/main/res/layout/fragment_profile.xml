@@ -52,6 +52,14 @@
                 android:textSize="@dimen/text_body" />
 
             <TextView
+                android:id="@+id/profileBusiness"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:textColor="@color/catchlog_text_primary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
                 android:id="@+id/unassignedNotice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -72,6 +80,23 @@
                 android:textColor="@color/catchlog_error"
                 android:textSize="@dimen/text_body"
                 android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/editProfileButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_large"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/profile_edit_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/changePasswordButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/profile_password_button" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/logoutButton"
