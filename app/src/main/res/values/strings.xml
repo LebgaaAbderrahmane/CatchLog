@@ -4,5 +4,7 @@
     <string name="catchlog_logo_description">CatchLog logo</string>
     <string name="catchlog_tagline">Offline fishing trips, catches, costs, and results</string>
     <string name="foundation_status">Android project foundation ready</string>
+    <string name="foundation_backend_configured">Development backend settings are configured</string>
+    <string name="foundation_backend_placeholder">Development backend settings are not configured; placeholder build only</string>
     <string name="foundation_explanation">This launcher verifies the Gradle setup. Product features are tracked in the project backlog and are not implemented yet.</string>
 </resources>
