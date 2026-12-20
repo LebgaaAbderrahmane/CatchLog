@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.lebgaa.catchlog.R
@@ -34,6 +35,10 @@ class MainPlaceholderFragment : Fragment() {
             if (isCaptain) R.string.nav_captain_landing_title else R.string.nav_owner_landing_title,
         )
 
+        binding.inviteCaptainButton.isVisible = !isCaptain
+        binding.inviteCaptainButton.setOnClickListener {
+            findNavController().navigateSingleTop(R.id.ownerInviteFragment)
+        }
         binding.profileButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.profileFragment)
         }

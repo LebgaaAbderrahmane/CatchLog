@@ -2,15 +2,19 @@ package com.lebgaa.catchlog.ui
 
 import com.lebgaa.catchlog.AppContainer
 import com.lebgaa.catchlog.AppGraphProvider
+import com.lebgaa.catchlog.data.auth.AuthMembershipProvider
 import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.data.fake.FakeAuthRepository
+import com.lebgaa.catchlog.data.fake.FakeBusinessRepository
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
+import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.Business
 import com.lebgaa.catchlog.domain.model.SessionState
 import com.lebgaa.catchlog.domain.model.SyncState
 import com.lebgaa.catchlog.domain.model.UserProfile
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.repository.AuthRepository
+import com.lebgaa.catchlog.domain.repository.BusinessRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -22,18 +26,23 @@ class TestPendingChangesRepository(initialCount: Int = 0) : PendingChangesReposi
 class TestAppContainer(
     override val backendConfigured: Boolean,
     override val authRepository: AuthRepository,
+    override val businessRepository: BusinessRepository,
+    override val membershipProvider: MembershipProvider,
     override val pendingChangesRepository: PendingChangesRepository,
 ) : AppContainer
 
 fun installTestContainer(
-    authRepository: AuthRepository,
+    store: FakeCatchLogStore,
     pendingChangesRepository: PendingChangesRepository = TestPendingChangesRepository(),
     backendConfigured: Boolean = true,
 ) {
+    val authRepository = FakeAuthRepository(store)
     AppGraphProvider.installForTests {
         TestAppContainer(
             backendConfigured = backendConfigured,
             authRepository = authRepository,
+            businessRepository = FakeBusinessRepository(store),
+            membershipProvider = AuthMembershipProvider(authRepository),
             pendingChangesRepository = pendingChangesRepository,
         )
     }
@@ -73,5 +82,3 @@ fun authenticatedStore(
         initialBusiness = business,
     )
 }
-
-fun fakeAuth(store: FakeCatchLogStore): FakeAuthRepository = FakeAuthRepository(store)
