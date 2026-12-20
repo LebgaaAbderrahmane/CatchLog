@@ -55,10 +55,19 @@
                 android:textSize="@dimen/text_body" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/vesselsButton"
+                android:id="@+id/tripsButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_large"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/trips_title" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/vesselsButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
                 android:minHeight="@dimen/touch_target_min"
                 android:text="@string/vessels_title" />
 

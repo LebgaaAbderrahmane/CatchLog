@@ -52,6 +52,30 @@
         android:label="@string/invite_title" />
 
     <fragment
+        android:id="@+id/tripListFragment"
+        android:name="com.lebgaa.catchlog.ui.trips.TripListFragment"
+        android:label="@string/trips_title" />
+
+    <fragment
+        android:id="@+id/tripDetailFragment"
+        android:name="com.lebgaa.catchlog.ui.trips.TripDetailFragment"
+        android:label="@string/trip_detail_title">
+        <argument
+            android:name="tripId"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/tripEditorFragment"
+        android:name="com.lebgaa.catchlog.ui.trips.TripEditorFragment"
+        android:label="@string/trip_editor_new_title">
+        <argument
+            android:name="tripId"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
+
+    <fragment
         android:id="@+id/vesselListFragment"
         android:name="com.lebgaa.catchlog.ui.vessels.VesselListFragment"
         android:label="@string/vessels_title" />

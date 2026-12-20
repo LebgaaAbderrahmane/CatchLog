@@ -13,10 +13,16 @@ import com.lebgaa.catchlog.data.business.SupabaseInviteGateway
 import com.lebgaa.catchlog.data.business.UnconfiguredInviteGateway
 import com.lebgaa.catchlog.data.local.CatchLogDatabase
 import com.lebgaa.catchlog.data.local.RoomTransactionRunner
+import com.lebgaa.catchlog.data.repository.RoomReportRepository
+import com.lebgaa.catchlog.data.repository.RoomTripEntryRepository
+import com.lebgaa.catchlog.data.repository.RoomTripRepository
 import com.lebgaa.catchlog.data.repository.RoomVesselRepository
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
+import com.lebgaa.catchlog.domain.repository.ReportRepository
+import com.lebgaa.catchlog.domain.repository.TripEntryRepository
+import com.lebgaa.catchlog.domain.repository.TripRepository
 import com.lebgaa.catchlog.domain.repository.VesselRepository
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -74,6 +80,30 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val vesselRepository: VesselRepository by lazy {
         RoomVesselRepository(
+            database = database,
+            membershipProvider = membershipProvider,
+            transactionRunner = transactionRunner,
+        )
+    }
+
+    override val tripRepository: TripRepository by lazy {
+        RoomTripRepository(
+            database = database,
+            membershipProvider = membershipProvider,
+            transactionRunner = transactionRunner,
+        )
+    }
+
+    override val tripEntryRepository: TripEntryRepository by lazy {
+        RoomTripEntryRepository(
+            database = database,
+            membershipProvider = membershipProvider,
+            transactionRunner = transactionRunner,
+        )
+    }
+
+    override val reportRepository: ReportRepository by lazy {
+        RoomReportRepository(
             database = database,
             membershipProvider = membershipProvider,
             transactionRunner = transactionRunner,

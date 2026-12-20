@@ -1,0 +1,191 @@
+package com.lebgaa.catchlog.ui.trips
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
+import com.lebgaa.catchlog.CatchLogApplication
+import com.lebgaa.catchlog.R
+import com.lebgaa.catchlog.databinding.FragmentTripDetailBinding
+import com.lebgaa.catchlog.domain.model.Trip
+import com.lebgaa.catchlog.domain.model.TripFinancialSummary
+import com.lebgaa.catchlog.domain.model.TripStatus
+import com.lebgaa.catchlog.domain.model.UserRole
+import com.lebgaa.catchlog.ui.common.ConfirmationDialog
+import com.lebgaa.catchlog.ui.common.DisplayFormat
+import com.lebgaa.catchlog.ui.common.FormParsers
+import com.lebgaa.catchlog.ui.common.ScreenState
+import com.lebgaa.catchlog.ui.navigation.navigateSingleTop
+import kotlinx.coroutines.launch
+
+class TripDetailFragment : Fragment() {
+
+    private var _binding: FragmentTripDetailBinding? = null
+    private val binding get() = requireNotNull(_binding)
+    private val tripId: String get() = requireArguments().getString(ARG_TRIP_ID).orEmpty()
+
+    private val viewModel: TripDetailViewModel by viewModels {
+        val container = (requireContext().applicationContext as CatchLogApplication).container
+        TripDetailViewModel.factory(
+            container.tripRepository,
+            container.vesselRepository,
+            container.reportRepository,
+            container.membershipProvider,
+            tripId,
+        )
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        _binding = FragmentTripDetailBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.editButton.setOnClickListener {
+            findNavController().navigateSingleTop(
+                R.id.tripEditorFragment,
+                bundleOf(TripEditorFragment.ARG_TRIP_ID to tripId),
+            )
+        }
+        binding.deleteButton.setOnClickListener { confirmDelete() }
+        binding.startButton.setOnClickListener { viewModel.startTrip() }
+        binding.submitButton.setOnClickListener { viewModel.submitTrip() }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { viewModel.state.collect(::render) }
+                launch {
+                    viewModel.events.collect { event ->
+                        if (event == TripDetailEvent.Deleted) findNavController().navigateUp()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun render(state: TripDetailUiState) {
+        val trip = state.trip
+        binding.detailStateView.render(
+            when {
+                state.isLoading -> ScreenState.Loading
+                trip == null -> ScreenState.Error(R.string.trip_not_found)
+                else -> ScreenState.Content(Unit)
+            },
+        )
+        binding.tripContent.isVisible = trip != null && !state.isLoading
+        if (trip == null) return
+        renderTrip(trip, state)
+        renderSummary(state.summary)
+    }
+
+    private fun renderTrip(trip: Trip, state: TripDetailUiState) {
+        binding.tripReference.text = getString(R.string.trip_reference_value, trip.tripReference)
+        binding.tripStatus.text = getString(tripStatusLabelRes(trip.status))
+        binding.tripCaptain.text = getString(R.string.trip_captain_value, trip.captainNameSnapshot)
+        binding.tripVessel.text = getString(R.string.trip_vessel_value, state.vesselName ?: trip.vesselId)
+        binding.tripDeparture.text = getString(
+            R.string.trip_departure_value,
+            FormParsers.formatUtcDateTime(trip.departureAt),
+        )
+        binding.tripReturn.isVisible = trip.returnAt != null
+        trip.returnAt?.let {
+            binding.tripReturn.text = getString(R.string.trip_return_value, FormParsers.formatUtcDateTime(it))
+        }
+        binding.tripArea.isVisible = !trip.generalArea.isNullOrBlank()
+        trip.generalArea?.let { binding.tripArea.text = getString(R.string.trip_area_value, it) }
+        binding.tripNotes.isVisible = !trip.notes.isNullOrBlank()
+        trip.notes?.let { binding.tripNotes.text = getString(R.string.trip_notes_value, it) }
+        binding.tripSubmitted.isVisible = trip.status == TripStatus.SUBMITTED
+        trip.submittedAt?.let {
+            binding.tripSubmitted.text = getString(R.string.trip_submitted_value, FormParsers.formatUtcDateTime(it))
+        }
+
+        val readOnlyRes = when {
+            trip.status == TripStatus.SUBMITTED -> R.string.trip_read_only_submitted
+            state.membership?.role == UserRole.OWNER -> R.string.trip_read_only_owner
+            else -> null
+        }
+        binding.tripReadOnlyNotice.isVisible = readOnlyRes != null
+        readOnlyRes?.let { binding.tripReadOnlyNotice.setText(it) }
+
+        binding.editButton.isVisible = state.canEdit
+        binding.deleteButton.isVisible = state.canDelete
+        binding.startButton.isVisible = state.canStart
+        binding.submitButton.isVisible = state.canSubmit
+        binding.editButton.isEnabled = !state.isMutating
+        binding.deleteButton.isEnabled = !state.isMutating
+        binding.startButton.isEnabled = !state.isMutating
+        binding.submitButton.isEnabled = !state.isMutating
+        binding.actionProgress.isVisible = state.isMutating
+        binding.startButton.setText(
+            if (state.isMutating && state.canStart) R.string.trip_starting else R.string.trip_start,
+        )
+        binding.submitButton.setText(
+            if (state.isMutating && state.canSubmit) R.string.trip_submitting else R.string.trip_submit,
+        )
+        binding.deleteButton.setText(
+            if (state.isMutating && state.canDelete) R.string.trip_deleting else R.string.trip_delete,
+        )
+
+        binding.detailError.isVisible = state.errorRes != null
+        state.errorRes?.let { binding.detailError.setText(it) }
+    }
+
+    private fun renderSummary(summary: TripFinancialSummary?) {
+        binding.financeSection.isVisible = summary != null
+        if (summary == null) return
+        binding.financeRevenue.text = getString(
+            R.string.trip_finance_revenue,
+            DisplayFormat.formatMoneyMinor(summary.totalRevenueMinor, summary.currencyCode),
+        )
+        binding.financeCosts.text = getString(
+            R.string.trip_finance_costs,
+            DisplayFormat.formatMoneyMinor(summary.totalOperatingCostMinor, summary.currencyCode),
+        )
+        binding.financeResult.text = getString(
+            R.string.trip_finance_result,
+            DisplayFormat.formatMoneyMinor(summary.estimatedResultMinor, summary.currencyCode),
+        )
+        binding.financeCounts.text = getString(
+            R.string.trip_finance_counts,
+            summary.catchCount,
+            summary.expenseCount,
+            summary.saleCount,
+            DisplayFormat.formatWeightKilograms(summary.totalCatchWeightGrams),
+        )
+    }
+
+    private fun confirmDelete() {
+        val trip = viewModel.state.value.trip ?: return
+        ConfirmationDialog.show(
+            context = requireContext(),
+            titleRes = R.string.trip_delete_title,
+            messageRes = R.string.trip_delete_message,
+            confirmRes = R.string.trip_delete_confirm,
+            messageArgs = arrayOf(trip.tripReference),
+            onConfirm = { viewModel.deleteTrip() },
+        )
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    companion object {
+        const val ARG_TRIP_ID = "tripId"
+    }
+}

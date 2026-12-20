@@ -17,6 +17,18 @@ class FormParsersTest {
     }
 
     @Test
+    fun strictUtcDateTimeParsingAndDisplayFormatting() {
+        val millis = FormParsers.parseUtcDateTimeMillis("2026-12-20 08:30")
+        assertEquals("2026-12-20 08:30", millis?.let(FormParsers::formatUtcDateTime))
+        assertNull(FormParsers.parseUtcDateTimeMillis("2026-12-20 25:00"))
+        assertEquals("123.40 DZD", DisplayFormat.formatMoneyMinor(12340L, "DZD"))
+        assertEquals("-12.05 DZD", DisplayFormat.formatMoneyMinor(-1205L, "DZD"))
+        assertEquals("2 kg", DisplayFormat.formatWeightKilograms(2000L))
+        assertEquals("1.25 kg", DisplayFormat.formatWeightKilograms(1250L))
+        assertEquals("1.005 kg", DisplayFormat.formatWeightKilograms(1005L))
+    }
+
+    @Test
     fun strictUtcDateParsingRejectsImpossibleDatesAndRoundTrips() {
         val epochMillis = FormParsers.parseUtcDateMillis("2026-12-20")
         assertEquals("2026-12-20", epochMillis?.let(FormParsers::formatUtcDate))

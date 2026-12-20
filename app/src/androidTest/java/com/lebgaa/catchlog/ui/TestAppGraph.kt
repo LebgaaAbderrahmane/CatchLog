@@ -6,6 +6,9 @@ import com.lebgaa.catchlog.data.auth.AuthMembershipProvider
 import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.data.fake.FakeAuthRepository
 import com.lebgaa.catchlog.data.fake.FakeBusinessRepository
+import com.lebgaa.catchlog.data.fake.FakeReportRepository
+import com.lebgaa.catchlog.data.fake.FakeTripEntryRepository
+import com.lebgaa.catchlog.data.fake.FakeTripRepository
 import com.lebgaa.catchlog.data.fake.FakeVesselRepository
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
 import com.lebgaa.catchlog.domain.common.MembershipProvider
@@ -16,6 +19,9 @@ import com.lebgaa.catchlog.domain.model.UserProfile
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
+import com.lebgaa.catchlog.domain.repository.ReportRepository
+import com.lebgaa.catchlog.domain.repository.TripEntryRepository
+import com.lebgaa.catchlog.domain.repository.TripRepository
 import com.lebgaa.catchlog.domain.repository.VesselRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +36,9 @@ class TestAppContainer(
     override val authRepository: AuthRepository,
     override val businessRepository: BusinessRepository,
     override val vesselRepository: VesselRepository,
+    override val tripRepository: TripRepository,
+    override val tripEntryRepository: TripEntryRepository,
+    override val reportRepository: ReportRepository,
     override val membershipProvider: MembershipProvider,
     override val pendingChangesRepository: PendingChangesRepository,
     override val splashMinimumDurationMillis: Long = 0L,
@@ -47,6 +56,9 @@ fun installTestContainer(
             authRepository = authRepository,
             businessRepository = FakeBusinessRepository(store),
             vesselRepository = FakeVesselRepository(store),
+            tripRepository = FakeTripRepository(store),
+            tripEntryRepository = FakeTripEntryRepository(store),
+            reportRepository = FakeReportRepository(store),
             membershipProvider = AuthMembershipProvider(authRepository),
             pendingChangesRepository = pendingChangesRepository,
         )
