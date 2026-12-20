@@ -2,6 +2,7 @@ package com.lebgaa.catchlog.ui.entries
 
 import com.lebgaa.catchlog.data.auth.AuthMembershipProvider
 import com.lebgaa.catchlog.data.fake.FakeAuthRepository
+import com.lebgaa.catchlog.data.fake.FakeBusinessRepository
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
 import com.lebgaa.catchlog.data.fake.FakeTripEntryRepository
 import com.lebgaa.catchlog.data.fake.FakeTripRepository
@@ -89,6 +90,7 @@ class EntryViewModelsTest {
     ) = EntryEditorViewModel(
         FakeTripEntryRepository(s),
         FakeTripRepository(s),
+        FakeBusinessRepository(s),
         AuthMembershipProvider(FakeAuthRepository(s)),
         "t1",
         EntryType.CATCH,
@@ -99,6 +101,7 @@ class EntryViewModelsTest {
     private fun list(s: FakeCatchLogStore) = EntryListViewModel(
         FakeTripEntryRepository(s),
         FakeTripRepository(s),
+        FakeBusinessRepository(s),
         AuthMembershipProvider(FakeAuthRepository(s)),
         "t1",
         EntryType.CATCH,
@@ -171,5 +174,94 @@ class EntryViewModelsTest {
         val vm = editor(s, "c1")
         assertEquals(com.lebgaa.catchlog.R.string.entry_not_found, vm.state.value.errorRes)
         assertTrue(list(s).state.first { !it.isLoading }.items.isEmpty())
+    }
+
+    private fun expenseEditor(
+        s: FakeCatchLogStore,
+        entryId: String? = null,
+    ) = EntryEditorViewModel(
+        FakeTripEntryRepository(s),
+        FakeTripRepository(s),
+        FakeBusinessRepository(s),
+        AuthMembershipProvider(FakeAuthRepository(s)),
+        "t1",
+        EntryType.EXPENSE,
+        entryId,
+        CoroutineScope(Dispatchers.Unconfined),
+    )
+
+    private fun expenseList(s: FakeCatchLogStore) = EntryListViewModel(
+        FakeTripEntryRepository(s),
+        FakeTripRepository(s),
+        FakeBusinessRepository(s),
+        AuthMembershipProvider(FakeAuthRepository(s)),
+        "t1",
+        EntryType.EXPENSE,
+        CoroutineScope(Dispatchers.Unconfined),
+    )
+
+    @Test
+    fun expenseValidationExactMoneyCreateUpdateDeleteAndListFlow() = runBlocking {
+        val s = store()
+        val vm = expenseEditor(s)
+        assertFalse(vm.state.value.isReadOnly)
+        assertEquals("DZD", vm.state.value.currencyCode)
+        vm.save()
+        assertEquals(ValidationCode.REQUIRED, vm.state.value.errors["amountMinor"]?.code)
+        assertEquals(ValidationCode.REQUIRED, vm.state.value.errors["incurredAt"]?.code)
+
+        vm.onAmountChanged("12.345")
+        vm.onDateTimeChanged("bad-date")
+        vm.save()
+        assertEquals(ValidationCode.INVALID_FORMAT, vm.state.value.errors["amountMinor"]?.code)
+        assertEquals(ValidationCode.INVALID_FORMAT, vm.state.value.errors["incurredAt"]?.code)
+
+        vm.onAmountChanged("0")
+        vm.save()
+        assertEquals(ValidationCode.OUT_OF_RANGE, vm.state.value.errors["amountMinor"]?.code)
+
+        vm.onAmountChanged("-1.00")
+        vm.save()
+        assertEquals(ValidationCode.OUT_OF_RANGE, vm.state.value.errors["amountMinor"]?.code)
+
+        vm.onAmountChanged("45.5")
+        vm.onCategorySelected(com.lebgaa.catchlog.domain.model.ExpenseCategory.BAIT)
+        vm.onDateTimeChanged("2026-12-20 09:00")
+        vm.onNotesChanged("Bait restock")
+        vm.save()
+        assertEquals(EntryEditorEvent.Saved, vm.events.first())
+        val created = s.expenses.value.single()
+        assertEquals(4550L, created.amountMinor)
+        assertEquals(com.lebgaa.catchlog.domain.model.ExpenseCategory.BAIT, created.category)
+        assertEquals(SyncState.PENDING, created.syncState)
+        val listItem = expenseList(s).state.first { !it.isLoading }.items.single()
+        assertEquals("BAIT · 45.50 DZD", listItem.title)
+        assertEquals("Bait restock", listItem.details)
+
+        val editVm = expenseEditor(s, created.id)
+        assertEquals("45.50", editVm.state.value.amountText)
+        assertEquals("2026-12-20 09:00", editVm.state.value.dateTimeText)
+        editVm.onAmountChanged("50")
+        editVm.save()
+        assertEquals(EntryEditorEvent.Saved, editVm.events.first())
+        assertEquals(5000L, s.expenses.value.single().amountMinor)
+
+        editVm.deleteEntry()
+        assertEquals(EntryEditorEvent.Deleted, editVm.events.first())
+        assertNotNull(s.expenses.value.single().deletedAt)
+        assertTrue(expenseList(s).state.first { !it.isLoading }.items.isEmpty())
+    }
+
+    @Test
+    fun expenseReadOnlyStatesAndOtherCaptainIsolation() = runBlocking {
+        val ownerStore = store(role = UserRole.OWNER)
+        assertTrue(expenseEditor(ownerStore).state.value.isReadOnly)
+        val submittedStore = store(tripStatus = TripStatus.SUBMITTED)
+        assertTrue(expenseEditor(submittedStore).state.value.isReadOnly)
+        val otherStore = store(captainId = "captain-other")
+        assertEquals(
+            com.lebgaa.catchlog.R.string.entry_not_found,
+            expenseEditor(otherStore).state.value.errorRes,
+        )
     }
 }

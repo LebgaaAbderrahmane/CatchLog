@@ -275,4 +275,14 @@
     <string name="entries_sales_add">Add sale</string>
     <string name="entry_sale_new_title">New sale</string>
     <string name="entry_sale_edit_title">Edit sale</string>
+
+    <string name="entry_category_label">Category</string>
+    <string name="entry_category_fuel">Fuel</string>
+    <string name="entry_category_bait">Bait</string>
+    <string name="entry_category_ice">Ice</string>
+    <string name="entry_category_other">Other</string>
+    <string name="entry_amount_label">Amount (two decimals, %1$s)</string>
+    <string name="entry_amount_label_generic">Amount (e.g. 12.50)</string>
+    <string name="entry_expense_date_label">Incurred UTC (YYYY-MM-DD HH:mm)</string>
+    <string name="trip_expenses_button">Expenses (%1$d)</string>
 </resources>

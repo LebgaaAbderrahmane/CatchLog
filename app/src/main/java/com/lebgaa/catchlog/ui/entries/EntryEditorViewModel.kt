@@ -7,8 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.CatchInput
+import com.lebgaa.catchlog.domain.model.ExpenseCategory
+import com.lebgaa.catchlog.domain.model.ExpenseInput
 import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
+import com.lebgaa.catchlog.domain.repository.BusinessRepository
 import com.lebgaa.catchlog.domain.repository.TripEntryRepository
 import com.lebgaa.catchlog.domain.repository.TripRepository
 import com.lebgaa.catchlog.domain.result.AppError
@@ -17,6 +20,8 @@ import com.lebgaa.catchlog.domain.result.FieldError
 import com.lebgaa.catchlog.domain.result.ValidationCode
 import com.lebgaa.catchlog.domain.validation.CatchValidationResult
 import com.lebgaa.catchlog.domain.validation.EntryValidator
+import com.lebgaa.catchlog.domain.validation.ExpenseValidationResult
+import com.lebgaa.catchlog.ui.common.FormParsers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +36,10 @@ data class EntryEditorUiState(
     val weightText: String = "",
     val qualityGrade: String = "",
     val notes: String = "",
+    val amountText: String = "",
+    val category: ExpenseCategory = ExpenseCategory.FUEL,
+    val dateTimeText: String = "",
+    val currencyCode: String = "",
     val errors: Map<String, FieldError> = emptyMap(),
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
@@ -48,6 +57,7 @@ sealed interface EntryEditorEvent {
 class EntryEditorViewModel(
     private val tripEntryRepository: TripEntryRepository,
     private val tripRepository: TripRepository,
+    private val businessRepository: BusinessRepository,
     private val membershipProvider: MembershipProvider,
     private val tripId: String,
     private val type: EntryType,
@@ -66,15 +76,9 @@ class EntryEditorViewModel(
     init {
         val scope = workScope ?: viewModelScope
         scope.launch {
-            if (type != EntryType.CATCH) {
-                _state.value = _state.value.copy(
-                    isLoading = false,
-                    errorRes = R.string.auth_error_unexpected,
-                )
-                return@launch
-            }
             val trip = tripRepository.observeTrip(tripId).first()
             val membership = membershipProvider.currentMembership()
+            val business = businessRepository.observeBusiness().first()
             val canMutate = trip != null &&
                 membership != null &&
                 membership.role == UserRole.CAPTAIN &&
@@ -89,31 +93,65 @@ class EntryEditorViewModel(
                 )
                 return@launch
             }
+            val currencyCode = business?.currencyCode.orEmpty()
             if (entryId.isNullOrBlank()) {
                 _state.value = _state.value.copy(
                     isLoading = false,
                     isReadOnly = !canMutate,
+                    currencyCode = currencyCode,
                     errorRes = if (canMutate) null else R.string.entry_read_only,
                 )
                 return@launch
             }
             val entries = tripEntryRepository.observeEntries(tripId).first()
-            val existing = entries.catches.firstOrNull { it.id == entryId }
-            if (existing == null) {
-                _state.value = _state.value.copy(
-                    isLoading = false,
-                    errorRes = R.string.entry_not_found,
-                )
-                return@launch
+            when (type) {
+                EntryType.CATCH -> {
+                    val existing = entries.catches.firstOrNull { it.id == entryId }
+                    if (existing == null) {
+                        _state.value = _state.value.copy(
+                            isLoading = false,
+                            errorRes = R.string.entry_not_found,
+                        )
+                    } else {
+                        _state.value = _state.value.copy(
+                            species = existing.species,
+                            weightText = existing.weightGrams.toString(),
+                            qualityGrade = existing.qualityGrade.orEmpty(),
+                            notes = existing.notes.orEmpty(),
+                            currencyCode = currencyCode,
+                            isLoading = false,
+                            isReadOnly = !canMutate,
+                        )
+                    }
+                }
+
+                EntryType.EXPENSE -> {
+                    val existing = entries.expenses.firstOrNull { it.id == entryId }
+                    if (existing == null) {
+                        _state.value = _state.value.copy(
+                            isLoading = false,
+                            errorRes = R.string.entry_not_found,
+                        )
+                    } else {
+                        _state.value = _state.value.copy(
+                            amountText = FormParsers.formatMinorForInput(existing.amountMinor),
+                            category = existing.category,
+                            dateTimeText = FormParsers.formatUtcDateTime(existing.incurredAt),
+                            notes = existing.note.orEmpty(),
+                            currencyCode = currencyCode,
+                            isLoading = false,
+                            isReadOnly = !canMutate,
+                        )
+                    }
+                }
+
+                EntryType.SALE -> {
+                    _state.value = _state.value.copy(
+                        isLoading = false,
+                        errorRes = R.string.auth_error_unexpected,
+                    )
+                }
             }
-            _state.value = _state.value.copy(
-                species = existing.species,
-                weightText = existing.weightGrams.toString(),
-                qualityGrade = existing.qualityGrade.orEmpty(),
-                notes = existing.notes.orEmpty(),
-                isLoading = false,
-                isReadOnly = !canMutate,
-            )
         }
     }
 
@@ -123,12 +161,27 @@ class EntryEditorViewModel(
 
     fun onQualityChanged(value: String) = updateField("qualityGrade") { it.copy(qualityGrade = value) }
 
-    fun onNotesChanged(value: String) = updateField("notes") { it.copy(notes = value) }
+    fun onNotesChanged(value: String) = updateField("note") { it.copy(notes = value) }
+
+    fun onAmountChanged(value: String) = updateField("amountMinor") { it.copy(amountText = value) }
+
+    fun onCategorySelected(category: ExpenseCategory) = updateField("category") {
+        it.copy(category = category)
+    }
+
+    fun onDateTimeChanged(value: String) = updateField("dateTime") { it.copy(dateTimeText = value) }
 
     fun save() {
         val current = _state.value
         if (current.isSaving || current.isDeleting || current.isLoading || current.isReadOnly) return
-        if (type != EntryType.CATCH) return
+        when (type) {
+            EntryType.CATCH -> saveCatch(current)
+            EntryType.EXPENSE -> saveExpense(current)
+            EntryType.SALE -> Unit
+        }
+    }
+
+    private fun saveCatch(current: EntryEditorUiState) {
         val errors = mutableListOf<FieldError>()
         val species = current.species.trim()
         if (species.isEmpty()) errors += FieldError("species", ValidationCode.REQUIRED)
@@ -145,12 +198,7 @@ class EntryEditorViewModel(
                 null
             }
 
-            weightRaw.toLongOrNull() == null -> {
-                errors += FieldError("weightGrams", ValidationCode.OUT_OF_RANGE)
-                null
-            }
-
-            weightRaw.toLong() <= 0L -> {
+            weightRaw.toLongOrNull() == null || weightRaw.toLong() <= 0L -> {
                 errors += FieldError("weightGrams", ValidationCode.OUT_OF_RANGE)
                 null
             }
@@ -183,16 +231,96 @@ class EntryEditorViewModel(
             _state.value = current.copy(errors = errors.associateBy { it.field }, errorRes = null)
             return
         }
+        runSave(current) {
+            if (entryId.isNullOrBlank()) tripEntryRepository.addCatch(tripId, input)
+            else tripEntryRepository.updateCatch(entryId, input)
+        }
+    }
 
+    private fun saveExpense(current: EntryEditorUiState) {
+        val errors = mutableListOf<FieldError>()
+        val rawAmount = current.amountText.trim()
+        val amount = when {
+            rawAmount.isEmpty() -> {
+                errors += FieldError("amountMinor", ValidationCode.REQUIRED)
+                null
+            }
+
+            Regex("^-\\d+(\\.\\d{1,2})?$").matches(rawAmount) -> {
+                errors += FieldError("amountMinor", ValidationCode.OUT_OF_RANGE)
+                null
+            }
+
+            else -> {
+                val parsed = FormParsers.parseMoneyToMinorUnits(rawAmount)
+                when {
+                    parsed == null -> {
+                        errors += FieldError("amountMinor", ValidationCode.INVALID_FORMAT)
+                        null
+                    }
+
+                    parsed <= 0L -> {
+                        errors += FieldError("amountMinor", ValidationCode.OUT_OF_RANGE)
+                        null
+                    }
+
+                    else -> parsed
+                }
+            }
+        }
+
+        val dateRaw = current.dateTimeText.trim()
+        val dateMillis = when {
+            dateRaw.isEmpty() -> {
+                errors += FieldError("incurredAt", ValidationCode.REQUIRED)
+                null
+            }
+
+            else -> FormParsers.parseUtcDateTimeMillis(dateRaw).also {
+                if (it == null) errors += FieldError("incurredAt", ValidationCode.INVALID_FORMAT)
+                else if (it <= 0L) errors += FieldError("incurredAt", ValidationCode.OUT_OF_RANGE)
+            }
+        }
+
+        val input = if (errors.isEmpty() && amount != null && dateMillis != null) {
+            when (
+                val validation = EntryValidator.validateExpense(
+                    ExpenseInput(
+                        category = current.category,
+                        amountMinor = amount,
+                        note = current.notes,
+                        incurredAt = dateMillis,
+                    ),
+                )
+            ) {
+                is ExpenseValidationResult.Invalid -> {
+                    errors += validation.errors
+                    null
+                }
+
+                is ExpenseValidationResult.Valid -> validation.input
+            }
+        } else {
+            null
+        }
+        if (errors.isNotEmpty() || input == null) {
+            _state.value = current.copy(errors = errors.associateBy { it.field }, errorRes = null)
+            return
+        }
+        runSave(current) {
+            if (entryId.isNullOrBlank()) tripEntryRepository.addExpense(tripId, input)
+            else tripEntryRepository.updateExpense(entryId, input)
+        }
+    }
+
+    private fun runSave(
+        current: EntryEditorUiState,
+        operation: suspend () -> AppResult<*>,
+    ) {
         _state.value = current.copy(errors = emptyMap(), isSaving = true, errorRes = null)
         val scope = workScope ?: viewModelScope
         scope.launch {
-            val result = if (entryId.isNullOrBlank()) {
-                tripEntryRepository.addCatch(tripId, input)
-            } else {
-                tripEntryRepository.updateCatch(entryId, input)
-            }
-            when (result) {
+            when (val result = operation()) {
                 is AppResult.Success -> {
                     _state.value = _state.value.copy(isSaving = false)
                     _events.send(EntryEditorEvent.Saved)
@@ -214,11 +342,15 @@ class EntryEditorViewModel(
     fun deleteEntry() {
         val current = _state.value
         if (entryId.isNullOrBlank() || current.isDeleting || current.isSaving || current.isReadOnly) return
-        if (type != EntryType.CATCH) return
         _state.value = current.copy(isDeleting = true, errorRes = null)
         val scope = workScope ?: viewModelScope
         scope.launch {
-            when (val result = tripEntryRepository.deleteCatch(entryId)) {
+            val result: AppResult<*> = when (type) {
+                EntryType.CATCH -> tripEntryRepository.deleteCatch(entryId)
+                EntryType.EXPENSE -> tripEntryRepository.deleteExpense(entryId)
+                EntryType.SALE -> AppResult.Failure(AppError.Unexpected)
+            }
+            when (result) {
                 is AppResult.Success -> {
                     _state.value = _state.value.copy(isDeleting = false)
                     _events.send(EntryEditorEvent.Deleted)
@@ -235,27 +367,32 @@ class EntryEditorViewModel(
     }
 
     private fun failureRes(error: AppError): Int = when (error) {
-        is AppError.Validation -> null
+        is AppError.Validation -> R.string.auth_error_unexpected
         is AppError.InvalidTripState -> R.string.common_error_invalid_trip_state
         AppError.NotFound -> R.string.entry_not_found
         AppError.PermissionDenied -> R.string.auth_error_permission_denied
         AppError.NetworkRequired -> R.string.auth_error_network_required
         AppError.AuthenticationRequired -> R.string.auth_error_authentication_required
         else -> R.string.auth_error_unexpected
-    }.let { it ?: R.string.auth_error_unexpected }
+    }
 
     private fun updateField(field: String, transform: (EntryEditorUiState) -> EntryEditorUiState) {
         val current = _state.value
         if (current.isSaving || current.isDeleting || current.isLoading || current.isReadOnly) return
         val updated = transform(current)
         if (updated == current) return
-        _state.value = updated.copy(errors = current.errors - field, errorRes = null)
+        // Preserve contract field names for errors while accepting UI alias "dateTime".
+        val errorKey = if (field == "dateTime") "incurredAt" else field
+        var remaining = current.errors - errorKey
+        if (field == "note") remaining = remaining - "notes"
+        _state.value = updated.copy(errors = remaining, errorRes = null)
     }
 
     companion object {
         fun factory(
             tripEntryRepository: TripEntryRepository,
             tripRepository: TripRepository,
+            businessRepository: BusinessRepository,
             membershipProvider: MembershipProvider,
             tripId: String,
             type: EntryType,
@@ -267,6 +404,7 @@ class EntryEditorViewModel(
                 return EntryEditorViewModel(
                     tripEntryRepository,
                     tripRepository,
+                    businessRepository,
                     membershipProvider,
                     tripId,
                     type,

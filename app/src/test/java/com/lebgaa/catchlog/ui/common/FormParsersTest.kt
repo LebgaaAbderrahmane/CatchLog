@@ -26,6 +26,17 @@ class FormParsersTest {
         assertEquals("2 kg", DisplayFormat.formatWeightKilograms(2000L))
         assertEquals("1.25 kg", DisplayFormat.formatWeightKilograms(1250L))
         assertEquals("1.005 kg", DisplayFormat.formatWeightKilograms(1005L))
+        assertEquals(1200L, FormParsers.parseMoneyToMinorUnits("12"))
+        assertEquals(1250L, FormParsers.parseMoneyToMinorUnits("12.5"))
+        assertEquals(1250L, FormParsers.parseMoneyToMinorUnits(" 12.50 "))
+        assertEquals(0L, FormParsers.parseMoneyToMinorUnits("0.00"))
+        assertNull(FormParsers.parseMoneyToMinorUnits("12.345"))
+        assertNull(FormParsers.parseMoneyToMinorUnits("-1.00"))
+        assertNull(FormParsers.parseMoneyToMinorUnits("1,50"))
+        assertNull(FormParsers.parseMoneyToMinorUnits("abc"))
+        assertNull(FormParsers.parseMoneyToMinorUnits("999999999999999999999"))
+        assertEquals("12.50", FormParsers.formatMinorForInput(1250L))
+        assertEquals("0.05", FormParsers.formatMinorForInput(5L))
     }
 
     @Test

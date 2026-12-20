@@ -7,9 +7,11 @@ import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
+import com.lebgaa.catchlog.domain.repository.BusinessRepository
 import com.lebgaa.catchlog.domain.repository.TripEntryRepository
 import com.lebgaa.catchlog.domain.repository.TripRepository
 import com.lebgaa.catchlog.ui.common.DisplayFormat
+import com.lebgaa.catchlog.ui.common.FormParsers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +35,7 @@ data class EntryListUiState(
 class EntryListViewModel(
     private val tripEntryRepository: TripEntryRepository,
     private val tripRepository: TripRepository,
+    private val businessRepository: BusinessRepository,
     private val membershipProvider: MembershipProvider,
     private val tripId: String,
     private val type: EntryType,
@@ -49,7 +52,8 @@ class EntryListViewModel(
                 tripEntryRepository.observeEntries(tripId),
                 tripRepository.observeTrip(tripId),
                 membershipProvider.observeMembership(),
-            ) { entries, trip, membership ->
+                businessRepository.observeBusiness(),
+            ) { entries, trip, membership, business ->
                 val isAssignedCaptain = membership != null &&
                     membership.role == UserRole.CAPTAIN &&
                     trip != null &&
@@ -70,7 +74,20 @@ class EntryListViewModel(
                         )
                     }
 
-                    EntryType.EXPENSE, EntryType.SALE -> emptyList()
+                    EntryType.EXPENSE -> entries.expenses.map { entry ->
+                        EntryListItem(
+                            id = entry.id,
+                            title = "${entry.category.name} · " +
+                                DisplayFormat.formatMoneyMinor(
+                                    entry.amountMinor,
+                                    business?.currencyCode.orEmpty(),
+                                ),
+                            subtitle = FormParsers.formatUtcDateTime(entry.incurredAt),
+                            details = entry.note,
+                        )
+                    }
+
+                    EntryType.SALE -> emptyList()
                 }
                 EntryListUiState(
                     items = items,
@@ -86,6 +103,7 @@ class EntryListViewModel(
         fun factory(
             tripEntryRepository: TripEntryRepository,
             tripRepository: TripRepository,
+            businessRepository: BusinessRepository,
             membershipProvider: MembershipProvider,
             tripId: String,
             type: EntryType,
@@ -96,6 +114,7 @@ class EntryListViewModel(
                 return EntryListViewModel(
                     tripEntryRepository,
                     tripRepository,
+                    businessRepository,
                     membershipProvider,
                     tripId,
                     type,
