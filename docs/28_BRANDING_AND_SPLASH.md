@@ -35,5 +35,6 @@ The splash uses no network, custom fonts, raster decoding, looping animation, or
 
 - JVM tests, lint, debug assembly, and androidTest APK assembly pass.
 - `SessionGateSplashTest` checks the branded loading state while the auth session is unresolved.
-- Smoke-tested the installed debug APK on the connected Xiaomi phone (API 30); it advances into the existing login screen when the backend is unconfigured.
-- Before release, inspect launcher mask appearance on light/dark home screens and run the connected splash/auth suite on API 30 and API 33+.
+- Connected suite on the API 37 emulator: **42/42 tests passed**; test-only containers use a zero splash hold, and stale ambiguous-title matchers were stabilized.
+- Smoke-tested the installed debug APK on a Xiaomi API 30 phone; it advances into the existing login screen when the backend is unconfigured.
+- Before release, inspect launcher mask appearance on light/dark home screens and check the Android 13+ monochrome icon on a themed launcher.

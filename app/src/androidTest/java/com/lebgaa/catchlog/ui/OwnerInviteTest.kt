@@ -3,7 +3,6 @@ package com.lebgaa.catchlog.ui
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -14,6 +13,8 @@ import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.ui.main.MainActivity
+import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,7 +59,7 @@ class OwnerInviteTest {
     @Test
     fun captainLandingDoesNotOfferOwnerInviteCreation() {
         launch(authenticatedStore(UserRole.CAPTAIN))
-        onView(withText(R.string.nav_captain_landing_title)).check(matches(isDisplayed()))
-        onView(withId(R.id.inviteCaptainButton)).check(doesNotExist())
+        onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_captain_landing_title))).check(matches(isDisplayed()))
+        onView(withId(R.id.inviteCaptainButton)).check(matches(not(isDisplayed())))
     }
 }

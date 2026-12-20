@@ -33,7 +33,11 @@ class MainActivity : AppCompatActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         splashReleaseAt = if (savedInstanceState == null) {
-            SystemClock.elapsedRealtime() + MINIMUM_BRANDED_SPLASH_MILLIS
+            val minimumHold = (application as CatchLogApplication)
+                .container
+                .splashMinimumDurationMillis
+                .coerceAtLeast(0L)
+            SystemClock.elapsedRealtime() + minimumHold
         } else {
             SystemClock.elapsedRealtime()
         }
@@ -122,8 +126,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val MINIMUM_BRANDED_SPLASH_MILLIS = 820L
-
         private val AUTH_DESTINATIONS = setOf(
             R.id.loginFragment,
             R.id.signupOwnerFragment,
