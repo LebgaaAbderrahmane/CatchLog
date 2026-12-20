@@ -155,6 +155,16 @@
                     android:layout_marginTop="@dimen/spacing_small"
                     android:text="@string/profile_password_button"
                     app:icon="@drawable/ic_lock" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/inviteCaptainButton"
+                    style="@style/Widget.CatchLog.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:text="@string/nav_invite_captain"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_invite" />
             </LinearLayout>
 
             <TextView

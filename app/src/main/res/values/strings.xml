@@ -226,7 +226,7 @@
     <string name="trip_sort_note">Default order: newest departure first</string>
 
     <!-- Trip search, filter, sort -->
-    <string name="trip_search_hint">Search trips, areas, notes, vessels</string>
+    <string name="trip_search_hint">Search trips or notes</string>
     <string name="trip_filter_status_label">Status</string>
     <string name="trip_filter_all">All</string>
     <string name="trip_filter_from_label">From date (UTC)</string>
@@ -438,4 +438,47 @@
     <string name="form_section_catch">Catch details</string>
     <string name="form_section_expense">Expense details</string>
     <string name="form_section_sale">Sale details</string>
+    <!-- Home dashboard and bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="home_business_summary">%1$s · %2$s</string>
+    <string name="home_stats_title">At a glance</string>
+    <string name="home_stat_trips">Trips</string>
+    <string name="home_stat_trips_breakdown">%1$d draft · %2$d submitted</string>
+    <string name="home_stat_active">Active now</string>
+    <string name="home_stat_active_caption">On the water</string>
+    <string name="home_stat_vessels">Vessels</string>
+    <string name="home_stat_vessels_caption">In your fleet</string>
+    <string name="home_stat_pending">Waiting to sync</string>
+    <string name="home_stat_pending_caption">Local changes</string>
+    <string name="home_featured_label_active">Active trip</string>
+    <string name="home_featured_label_draft">Draft trip</string>
+    <string name="home_featured_label_submitted">Latest trip</string>
+    <string name="home_attention_title_offline">You are offline</string>
+    <string name="home_attention_body_offline">Local changes stay on this device and sync automatically when connectivity returns.</string>
+    <string name="home_attention_title_pending">%1$d local change(s) waiting</string>
+    <string name="home_attention_body_pending">Your work is saved locally. Open Sync controls for details.</string>
+    <string name="home_attention_title_conflict">%1$d trip conflict(s) need review</string>
+    <string name="home_attention_body_conflict">Open Sync controls to review the affected trip.</string>
+    <string name="home_attention_title_error">Sync needs attention</string>
+    <string name="home_attention_title_clean">All changes are synced</string>
+    <string name="home_attention_body_clean">Your local records match the business account.</string>
+    <string name="profile_invite_captain_subtitle">Generate a one-time invite code</string>
+
+    <!-- Trip filter sheet -->
+    <string name="trip_filter_button_description">Filter trips</string>
+    <string name="trip_filters_title">Filter trips</string>
+    <string name="trip_filters_from_date">From date</string>
+    <string name="trip_filters_to_date">To date</string>
+    <string name="trip_filters_apply">Show results</string>
+    <string name="trip_filters_clear">Clear filters</string>
+    <string name="trip_filters_summary">Filters: %1$s</string>
+    <string name="trip_filter_summary_divider"> · </string>
+    <string name="date_picker_from_title">Departure from</string>
+    <string name="date_picker_to_title">Departure to</string>
+
+    <string name="trip_filter_button_description_active">Filter trips, filters active</string>
+    <plurals name="trip_filters_apply_count">
+        <item quantity="one">Show %1$d trip</item>
+        <item quantity="other">Show %1$d trips</item>
+    </plurals>
 </resources>

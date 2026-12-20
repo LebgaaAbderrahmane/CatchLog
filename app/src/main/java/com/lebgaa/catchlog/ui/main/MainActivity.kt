@@ -4,11 +4,13 @@ import android.os.Bundle
 import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import com.lebgaa.catchlog.AppContainer
 import com.lebgaa.catchlog.CatchLogApplication
@@ -28,6 +30,8 @@ class MainActivity : AppCompatActivity() {
     private var splashReleaseAt = 0L
     private var pendingRoute: AppSessionRoute? = null
     private var splashReleaseJob: Job? = null
+    private var currentRole = MainPlaceholderFragment.ROLE_OWNER
+    private var suppressBottomNavSelection = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -52,6 +56,7 @@ class MainActivity : AppCompatActivity() {
 
         val navHost = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         navController = navHost.navController
+        setupBottomNavigation()
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -95,7 +100,56 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupBottomNavigation() {
+        binding.bottomNavigation.setOnItemSelectedListener { item ->
+            if (suppressBottomNavSelection) return@setOnItemSelectedListener true
+            when (item.itemId) {
+                R.id.navHome -> navigateTopLevel(
+                    R.id.mainPlaceholderFragment,
+                    bundleOf(MainPlaceholderFragment.ARG_ROLE to currentRole),
+                )
+
+                R.id.tripsButton -> navigateTopLevel(R.id.tripListFragment)
+                R.id.vesselsButton -> navigateTopLevel(R.id.vesselListFragment)
+                R.id.profileButton -> navigateTopLevel(R.id.profileFragment)
+                else -> return@setOnItemSelectedListener false
+            }
+            true
+        }
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            val selectedItem = when (destination.id) {
+                R.id.mainPlaceholderFragment -> R.id.navHome
+                R.id.tripListFragment -> R.id.tripsButton
+                R.id.vesselListFragment -> R.id.vesselsButton
+                R.id.profileFragment -> R.id.profileButton
+                else -> null
+            }
+            binding.bottomNavigation.isVisible = selectedItem != null
+            if (selectedItem != null && binding.bottomNavigation.selectedItemId != selectedItem) {
+                suppressBottomNavSelection = true
+                binding.bottomNavigation.selectedItemId = selectedItem
+                suppressBottomNavSelection = false
+            }
+        }
+    }
+
+    private fun navigateTopLevel(destinationId: Int, args: Bundle? = null) {
+        if (navController.currentDestination?.id == destinationId) return
+        if (destinationId == R.id.mainPlaceholderFragment) {
+            if (!navController.popBackStack(R.id.mainPlaceholderFragment, false)) {
+                navigateAsRoot(R.id.mainPlaceholderFragment, args)
+            }
+            return
+        }
+        val options = NavOptions.Builder()
+            .setPopUpTo(R.id.mainPlaceholderFragment, false)
+            .setLaunchSingleTop(true)
+            .build()
+        navController.navigate(destinationId, args, options)
+    }
+
     private fun routeToLanding(role: String) {
+        currentRole = role
         val current = navController.currentDestination
         when (current?.id) {
             R.id.mainPlaceholderFragment -> {

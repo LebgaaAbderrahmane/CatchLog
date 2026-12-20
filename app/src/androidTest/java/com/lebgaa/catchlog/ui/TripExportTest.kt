@@ -61,7 +61,7 @@ class TripExportTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withText(R.string.trip_detail_title))
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
     }
 
     @Test

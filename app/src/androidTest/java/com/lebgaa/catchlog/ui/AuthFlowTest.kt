@@ -83,7 +83,7 @@ class AuthFlowTest {
         assertTrue(store.session.value is SessionState.Authenticated)
 
         onView(withId(R.id.profileButton)).perform(click())
-        onView(withText(R.string.nav_profile_title)).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.nav_profile_title)).check(matches(isDisplayed()))
         onView(withId(R.id.logoutButton)).perform(click())
         onView(allOf(isDescendantOfA(withId(R.id.toolbar)), withText(R.string.auth_login_title))).check(matches(isDisplayed()))
 
@@ -146,7 +146,7 @@ class AuthFlowTest {
 
         onView(withText(R.string.profile_logout_pending_title)).check(matches(isDisplayed()))
         onView(withText(R.string.action_cancel)).perform(click())
-        onView(withText(R.string.nav_profile_title)).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.nav_profile_title)).check(matches(isDisplayed()))
         assertTrue(store.session.value is SessionState.Authenticated)
 
         onView(withId(R.id.logoutButton)).perform(click())

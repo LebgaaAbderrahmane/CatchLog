@@ -55,6 +55,9 @@ class ProfileFragment : Fragment() {
         binding.deleteAccountButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.deleteAccountFragment)
         }
+        binding.inviteCaptainButton.setOnClickListener {
+            findNavController().navigateSingleTop(R.id.ownerInviteFragment)
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -93,6 +96,7 @@ class ProfileFragment : Fragment() {
             )
         }
         binding.unassignedNotice.isVisible = state.role == null && state.businessId == null
+        binding.inviteCaptainButton.isVisible = state.role == UserRole.OWNER
 
         binding.profileError.isVisible = state.errorRes != null
         state.errorRes?.let { binding.profileError.setText(it) }

@@ -5,7 +5,6 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -19,7 +18,6 @@ import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.model.Vessel
 import com.lebgaa.catchlog.ui.main.MainActivity
-import org.hamcrest.Matchers.allOf
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,7 +67,7 @@ class TripSearchFilterTest {
 
     private fun openTrips() {
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trips_title)).check(matches(isDisplayed()))
+        waitForView(withToolbarTitle(R.string.trips_title))
     }
 
     private fun fixtureStore(): FakeCatchLogStore = authenticatedStore(UserRole.OWNER).apply {
@@ -82,7 +80,7 @@ class TripSearchFilterTest {
     }
 
     @Test
-    fun searchStatusFilterValidationResetAndRotation() {
+    fun searchStatusFilterSheetDatePickerAndRotation() {
         launch(fixtureStore())
         openTrips()
         waitForText("3 trips")
@@ -92,24 +90,26 @@ class TripSearchFilterTest {
         waitForText("TR-20261215-AAAAAA")
         waitForTextGone("TR-20261220-BBBBBB")
 
+        onView(withId(R.id.filterButton)).perform(click())
+        waitForView(withText(R.string.trip_filters_title))
         onView(withId(R.id.statusDraftButton)).perform(click())
+        onView(withId(R.id.sheetApplyButton)).perform(click())
         waitForText("1 trip")
         waitForText("TR-20261215-AAAAAA")
 
-        onView(withId(R.id.fromEdit)).perform(replaceText("not-a-date"))
-        onView(
-            allOf(
-                withText(R.string.validation_invalid_format),
-                isDescendantOfA(withId(R.id.fromLayout)),
-            ),
-        ).check(matches(isDisplayed()))
-
         scenario?.recreate()
-        waitForView(withText(R.string.trips_title))
-        waitForView(withText("1 trip"))
+        waitForView(withToolbarTitle(R.string.trips_title))
+        waitForText("1 trip")
         onView(withId(R.id.searchEdit)).check(matches(withText("north")))
 
-        onView(withId(R.id.clearFiltersButton)).perform(click())
+        onView(withId(R.id.filterButton)).perform(click())
+        waitForView(withText(R.string.trip_filters_title))
+        onView(withId(R.id.fromEdit)).perform(click())
+        waitForView(withId(android.R.id.button1))
+        onView(withId(android.R.id.button2)).perform(click())
+
+        onView(withId(R.id.sheetClearFiltersButton)).perform(click())
+        onView(withId(R.id.sheetApplyButton)).perform(click())
         waitForText("3 trips")
         onView(withId(R.id.searchEdit)).check(matches(withText("")))
     }

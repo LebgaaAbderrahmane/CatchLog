@@ -42,7 +42,7 @@ class AppShellTest {
         onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
 
         onView(withId(R.id.profileButton)).perform(click())
-        onView(withText(R.string.nav_profile_title)).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.nav_profile_title)).check(matches(isDisplayed()))
         androidx.test.espresso.Espresso.pressBack()
         onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
 

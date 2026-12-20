@@ -17,343 +17,369 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_hero_panel">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingBottom="@dimen/spacing_large">
-
-                    <com.google.android.material.appbar.MaterialToolbar
-                        android:id="@+id/toolbar"
-                        style="@style/Widget.CatchLog.Toolbar"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@android:color/transparent"
-                        android:minHeight="@dimen/touch_target_min"
-                        app:titleTextColor="@color/white" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="@dimen/spacing_large"
-                        android:paddingTop="@dimen/spacing_small">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/landingRole"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@drawable/bg_status_pill"
-                                android:backgroundTint="@color/catchlog_ink_soft"
-                                android:fontFamily="@font/ibm_plex_sans"
-                                android:paddingHorizontal="12dp"
-                                android:paddingVertical="4dp"
-                                android:textColor="@color/catchlog_teal_container"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/landingTitle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/spacing_small"
-                                android:fontFamily="@font/space_grotesk"
-                                android:textColor="@color/white"
-                                android:textSize="28sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/landingMessage"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/spacing_xsmall"
-                                android:textColor="#B9D7D5"
-                                android:textSize="@dimen/text_caption" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/landingAvatar"
-                            android:layout_width="52dp"
-                            android:layout_height="52dp"
-                            android:layout_marginStart="@dimen/spacing_medium"
-                            android:background="@drawable/bg_avatar"
-                            android:fontFamily="@font/space_grotesk"
-                            android:gravity="center"
-                            android:textColor="@color/catchlog_ink"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/syncSummary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/spacing_large"
-                        android:layout_marginTop="@dimen/spacing_medium"
-                        android:accessibilityLiveRegion="polite"
-                        android:background="@drawable/bg_status_pill"
-                        android:backgroundTint="@color/catchlog_ink_soft"
-                        android:drawableStart="@drawable/ic_sync"
-                        android:drawablePadding="@dimen/spacing_small"
-                        android:drawableTint="@color/catchlog_teal_container"
-                        android:gravity="center_vertical"
-                        android:minHeight="44dp"
-                        android:paddingHorizontal="@dimen/spacing_medium"
-                        android:paddingVertical="@dimen/spacing_small"
-                        android:text="@string/sync_landing_not_synced"
-                        android:textColor="@color/catchlog_teal_container"
-                        android:textSize="@dimen/text_caption" />
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="180dp"
-                    android:layout_height="90dp"
-                    android:layout_gravity="bottom|end"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_tide_lines" />
-            </FrameLayout>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_hero_panel"
                 android:orientation="vertical"
-                android:paddingHorizontal="@dimen/spacing_large"
-                android:paddingTop="@dimen/spacing_large"
-                android:paddingBottom="@dimen/spacing_xlarge">
+                android:paddingBottom="@dimen/spacing_large">
 
-                <TextView
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/toolbar"
+                    style="@style/Widget.CatchLog.Toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/landing_section_operations"
-                    android:textAppearance="@style/TextAppearance.CatchLog.Label" />
+                    android:background="@android:color/transparent"
+                    android:minHeight="@dimen/touch_target_min"
+                    app:titleTextColor="@color/white" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:orientation="horizontal">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/spacing_large"
+                    android:paddingTop="@dimen/spacing_small">
 
                     <LinearLayout
-                        android:id="@+id/tripsButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/spacing_xsmall"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        android:minHeight="116dp"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_medium">
-
-                        <FrameLayout
-                            android:layout_width="@dimen/icon_tile"
-                            android:layout_height="@dimen/icon_tile"
-                            android:background="@drawable/bg_icon_tile">
-
-                            <ImageView
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_trip"
-                                app:tint="@color/catchlog_teal" />
-                        </FrameLayout>
+                        android:orientation="vertical">
 
                         <TextView
-                            android:layout_width="match_parent"
+                            android:id="@+id/landingRole"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_medium"
-                            android:fontFamily="@font/space_grotesk"
-                            android:text="@string/trips_title"
-                            android:textColor="@color/catchlog_ink"
-                            android:textSize="16sp"
+                            android:background="@drawable/bg_status_pill"
+                            android:backgroundTint="@color/catchlog_ink_soft"
+                            android:fontFamily="@font/ibm_plex_sans"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="4dp"
+                            android:textColor="@color/catchlog_teal_container"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:text="@string/landing_tile_trips_subtitle"
-                            android:textColor="@color/catchlog_text_secondary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/vesselsButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_xsmall"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_card"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        android:minHeight="116dp"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_medium">
-
-                        <FrameLayout
-                            android:layout_width="@dimen/icon_tile"
-                            android:layout_height="@dimen/icon_tile"
-                            android:background="@drawable/bg_icon_tile">
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_vessel"
-                                app:tint="@color/catchlog_teal" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_medium"
-                            android:fontFamily="@font/space_grotesk"
-                            android:text="@string/vessels_title"
-                            android:textColor="@color/catchlog_ink"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:text="@string/landing_tile_vessels_subtitle"
-                            android:textColor="@color/catchlog_text_secondary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:id="@+id/inviteCaptainButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/spacing_xsmall"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_card"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        android:minHeight="96dp"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_medium">
-
-                        <FrameLayout
-                            android:layout_width="@dimen/icon_tile"
-                            android:layout_height="@dimen/icon_tile"
-                            android:background="@drawable/bg_icon_tile_amber">
-
-                            <ImageView
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_invite"
-                                app:tint="@color/catchlog_ink" />
-                        </FrameLayout>
-
-                        <TextView
+                            android:id="@+id/landingTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_small"
                             android:fontFamily="@font/space_grotesk"
-                            android:text="@string/nav_invite_captain"
-                            android:textColor="@color/catchlog_ink"
-                            android:textSize="15sp"
+                            android:textColor="@color/white"
+                            android:textSize="28sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/landingMessage"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/landing_tile_invite_subtitle"
-                            android:textColor="@color/catchlog_text_secondary"
-                            android:textSize="12sp" />
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:textColor="#B9D7D5"
+                            android:textSize="@dimen/text_caption" />
                     </LinearLayout>
 
-                    <LinearLayout
-                        android:id="@+id/profileButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_xsmall"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_card"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        android:minHeight="96dp"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_medium">
-
-                        <FrameLayout
-                            android:layout_width="@dimen/icon_tile"
-                            android:layout_height="@dimen/icon_tile"
-                            android:background="@drawable/bg_icon_tile_soft">
-
-                            <ImageView
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_profile"
-                                app:tint="@color/catchlog_teal" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:fontFamily="@font/space_grotesk"
-                            android:text="@string/landing_profile_tile_title"
-                            android:textColor="@color/catchlog_ink"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/landing_tile_profile_subtitle"
-                            android:textColor="@color/catchlog_text_secondary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/landingAvatar"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:background="@drawable/bg_avatar"
+                        android:fontFamily="@font/space_grotesk"
+                        android:gravity="center"
+                        android:textColor="@color/catchlog_ink"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/syncButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/spacing_large"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:background="@drawable/bg_status_pill"
+                    android:backgroundTint="@color/catchlog_ink_soft"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/spacing_medium"
+                    android:paddingVertical="@dimen/spacing_small">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_sync"
+                        app:tint="@color/catchlog_teal_container" />
+
+                    <TextView
+                        android:id="@+id/syncSummary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_small"
+                        android:layout_weight="1"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="@string/sync_landing_not_synced"
+                        android:textColor="@color/catchlog_teal_container"
+                        android:textSize="@dimen/text_caption" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/catchlog_teal_container" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/spacing_medium"
+                android:paddingTop="@dimen/spacing_large"
+                android:paddingBottom="@dimen/spacing_xlarge">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_stats_title"
+                    android:textAppearance="@style/TextAppearance.CatchLog.Section" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_small"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/spacing_xsmall"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card"
+                        android:minHeight="116dp"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_stat_trips"
+                            android:textAppearance="@style/TextAppearance.CatchLog.Label" />
+
+                        <TextView
+                            android:id="@+id/statTripsCount"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:fontFamily="@font/space_grotesk"
+                            android:textColor="@color/catchlog_ink"
+                            android:textSize="28sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/statTripsBreakdown"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:textColor="@color/catchlog_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_xsmall"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card"
+                        android:minHeight="116dp"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_stat_active"
+                            android:textAppearance="@style/TextAppearance.CatchLog.Label" />
+
+                        <TextView
+                            android:id="@+id/statActiveCount"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:fontFamily="@font/space_grotesk"
+                            android:textColor="@color/catchlog_teal"
+                            android:textSize="28sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:text="@string/home_stat_active_caption"
+                            android:textColor="@color/catchlog_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/spacing_xsmall"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card"
+                        android:minHeight="116dp"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_stat_vessels"
+                            android:textAppearance="@style/TextAppearance.CatchLog.Label" />
+
+                        <TextView
+                            android:id="@+id/statVesselsCount"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:fontFamily="@font/space_grotesk"
+                            android:textColor="@color/catchlog_ink"
+                            android:textSize="28sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:text="@string/home_stat_vessels_caption"
+                            android:textColor="@color/catchlog_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_xsmall"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card"
+                        android:minHeight="116dp"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_stat_pending"
+                            android:textAppearance="@style/TextAppearance.CatchLog.Label" />
+
+                        <TextView
+                            android:id="@+id/statPendingCount"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:fontFamily="@font/space_grotesk"
+                            android:textColor="@color/catchlog_amber"
+                            android:textSize="28sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:text="@string/home_stat_pending_caption"
+                            android:textColor="@color/catchlog_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/homeAttentionCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:background="@drawable/bg_notice_amber"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/spacing_medium"
+                    android:visibility="gone">
+
+                    <FrameLayout
+                        android:layout_width="@dimen/icon_tile"
+                        android:layout_height="@dimen/icon_tile"
+                        android:background="@drawable/bg_icon_tile_amber">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_sync"
+                            app:tint="@color/catchlog_ink" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/homeAttentionTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/space_grotesk"
+                            android:textColor="@color/catchlog_ink"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/homeAttentionBody"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:textColor="@color/catchlog_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/catchlog_outline" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/homeFeaturedCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
                     android:background="@drawable/bg_card"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
-                    android:minHeight="72dp"
                     android:orientation="horizontal"
-                    android:padding="@dimen/spacing_medium">
+                    android:padding="@dimen/spacing_medium"
+                    android:visibility="gone">
 
                     <FrameLayout
                         android:layout_width="@dimen/icon_tile"
@@ -365,7 +391,7 @@
                             android:layout_height="22dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_sync"
+                            android:src="@drawable/ic_trip"
                             app:tint="@color/catchlog_teal" />
                     </FrameLayout>
 
@@ -376,21 +402,50 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/homeFeaturedLabel"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:textColor="@color/catchlog_teal"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/homeFeaturedStatus"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_status_pill"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="3dp"
+                                android:textColor="@color/catchlog_teal"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/homeFeaturedReference"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
                             android:fontFamily="@font/space_grotesk"
-                            android:text="@string/nav_sync_controls"
                             android:textColor="@color/catchlog_ink"
-                            android:textSize="15sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/homeFeaturedMeta"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/landing_tile_sync_subtitle"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
                             android:textColor="@color/catchlog_text_secondary"
-                            android:textSize="12sp" />
+                            android:textSize="@dimen/text_caption" />
                     </LinearLayout>
 
                     <ImageView

@@ -59,7 +59,7 @@ class AccountDeletionUiTest {
 
     private fun openDeleteScreen() {
         onView(withId(R.id.profileButton)).perform(click())
-        waitForText(context.getString(R.string.nav_profile_title))
+        waitForView(withToolbarTitle(R.string.nav_profile_title))
         onView(withId(R.id.deleteAccountButton)).perform(scrollTo(), click())
         waitForText(context.getString(R.string.delete_account_title))
     }

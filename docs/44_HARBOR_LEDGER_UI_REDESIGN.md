@@ -97,3 +97,8 @@ List item TalkBack descriptions from CL-030 are preserved; item child text remai
 - This pass uses the existing stack navigation and dashboard quick-action tiles instead of introducing a new bottom-navigation architecture; that preserves the existing back-stack guarantees and session routing.
 - Dark theme, custom brand animations and image assets are intentionally not included in this pass; the light Harbor Ledger theme is the agreed baseline direction.
 - Entry list remains one screen per entry type (Catches/Expenses/Sales) rather than a merged tabbed ledger; all three share the new card system.
+
+
+## 7. Follow-up refinements
+
+See `docs/45_HARBOR_LEDGER_NAV_HOME_FILTERS.md`: the Home dashboard tiles were replaced with bottom navigation + stats/attention/featured/recent-trip cards, Home hero wave lines were removed, Invite Captain moved to Profile, and Trips filters moved into a bottom sheet with date pickers.

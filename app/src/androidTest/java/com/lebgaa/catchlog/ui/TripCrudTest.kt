@@ -89,7 +89,7 @@ class TripCrudTest {
 
     private fun openTrips() {
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trips_title)).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.trips_title)).check(matches(isDisplayed()))
     }
 
     @Test
@@ -135,14 +135,14 @@ class TripCrudTest {
         }
         val createdReference = store.trips.value.single().tripReference
         onView(withText(createdReference)).perform(click()) 
-        waitForView(withText(R.string.trip_detail_title))
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
         onView(withId(R.id.editButton)).perform(scrollTo()).check(matches(isDisplayed()))
 
         onView(withId(R.id.editButton)).perform(scrollTo(), click())
         onView(withText(R.string.trip_editor_edit_title)).check(matches(isDisplayed()))
         onView(withId(R.id.areaEdit)).perform(replaceText("South Ridge"))
         onView(withId(R.id.saveButton)).perform(click())
-        onView(withText(R.string.trip_detail_title)).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.trip_detail_title)).check(matches(isDisplayed()))
         onView(withText("General area: South Ridge")).check(matches(isDisplayed()))
 
         onView(withId(R.id.startButton)).perform(scrollTo(), click())
@@ -177,7 +177,7 @@ class TripCrudTest {
         openTrips()
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withText(R.string.trip_detail_title))
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
         onView(withText(R.string.trip_read_only_owner)).check(matches(isDisplayed()))
         onView(withId(R.id.editButton)).check(matches(not(isDisplayed())))
         onView(withId(R.id.deleteButton)).check(matches(not(isDisplayed())))

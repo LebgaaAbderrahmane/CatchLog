@@ -42,6 +42,7 @@ This documentation is organized so the team can understand the product before im
 42. [CL-032 Demo & Production Hardening](42_CL-032_DEMO_AND_PRODUCTION_HARDENING.md) — timed demo script, reset/recovery steps, API 37 rehearsal evidence, known limitations, and production checklist.
 43. [CL-030 UI Polish & Accessibility](43_CL-030_UI_POLISH_ACCESSIBILITY.md) — SavedState restoration without password persistence, error focus, keyboard actions, TalkBack labels, distinct empty states, and spot-check evidence.
 44. [Harbor Ledger UI Redesign](44_HARBOR_LEDGER_UI_REDESIGN.md) — Harbor Ledger visual system, bundled fonts, navy/sea-glass/teal theme, dashboard home, card lists and redesigned forms.
+45. [Harbor Ledger Nav, Home Stats & Filter Sheet](45_HARBOR_LEDGER_NAV_HOME_FILTERS.md) — bottom navigation, stats-driven Home dashboard, Owner invite in Profile, filter bottom sheet and date pickers.
 
 ## Working documents
 

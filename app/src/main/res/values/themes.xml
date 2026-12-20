@@ -115,6 +115,18 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <style name="Widget.CatchLog.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/catchlog_surface</item>
+        <item name="itemIconTint">@color/selector_bottom_nav_items</item>
+        <item name="itemTextColor">@color/selector_bottom_nav_items</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.CatchLog.BottomNavigation.ActiveIndicator</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Widget.CatchLog.BottomNavigation.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/catchlog_teal_container</item>
+    </style>
+
     <!-- Buttons -->
     <style name="Widget.CatchLog.Button.Base" parent="Widget.Material3.Button">
         <item name="android:minHeight">@dimen/button_height</item>

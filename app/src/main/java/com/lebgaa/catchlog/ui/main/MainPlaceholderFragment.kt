@@ -1,10 +1,10 @@
 package com.lebgaa.catchlog.ui.main
 
 import android.os.Bundle
-import android.widget.LinearLayout
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -17,15 +17,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentMainPlaceholderBinding
-import com.lebgaa.catchlog.domain.model.TripQuery
-import com.lebgaa.catchlog.domain.model.TripSort
+import com.lebgaa.catchlog.domain.model.TripStatus
+import com.lebgaa.catchlog.ui.common.FormParsers
 import com.lebgaa.catchlog.ui.navigation.navigateSingleTop
 import com.lebgaa.catchlog.ui.sync.SyncText
-import com.lebgaa.catchlog.ui.trips.TripAdapter
+import com.lebgaa.catchlog.ui.sync.SyncUiState
 import com.lebgaa.catchlog.ui.trips.TripDetailFragment
 import com.lebgaa.catchlog.ui.trips.TripListItem
-import com.lebgaa.catchlog.ui.sync.SyncViewModel
-import kotlinx.coroutines.flow.combine
+import com.lebgaa.catchlog.ui.trips.TripAdapter
+import com.lebgaa.catchlog.ui.trips.tripStatusLabelRes
 import kotlinx.coroutines.launch
 
 class MainPlaceholderFragment : Fragment() {
@@ -33,16 +33,18 @@ class MainPlaceholderFragment : Fragment() {
     private var _binding: FragmentMainPlaceholderBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val recentTripsAdapter = TripAdapter { item ->
-        findNavController().navigateSingleTop(
-            R.id.tripDetailFragment,
-            bundleOf(TripDetailFragment.ARG_TRIP_ID to item.trip.id),
-        )
+        openTrip(item.trip.id)
     }
 
-    private val syncViewModel: SyncViewModel by viewModels {
+    private val viewModel: HomeViewModel by viewModels {
         val container = (requireContext().applicationContext as CatchLogApplication).container
-        SyncViewModel.factory(
+        HomeViewModel.factory(
+            tripRepository = container.tripRepository,
+            vesselRepository = container.vesselRepository,
+            businessRepository = container.businessRepository,
+            authRepository = container.authRepository,
             syncRepository = container.syncRepository,
+            pendingChangesRepository = container.pendingChangesRepository,
             connectivityMonitor = container.connectivityMonitor,
         )
     }
@@ -59,63 +61,145 @@ class MainPlaceholderFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val isCaptain = arguments?.getString(ARG_ROLE) == ROLE_CAPTAIN
-        binding.landingRole.setText(if (isCaptain) R.string.nav_role_label_captain else R.string.nav_role_label_owner)
-        binding.landingTitle.setText(if (isCaptain) R.string.nav_captain_landing_title else R.string.nav_owner_landing_title)
-        binding.landingMessage.setText(if (isCaptain) R.string.nav_captain_landing_message else R.string.nav_owner_landing_message)
-        binding.landingAvatar.text = if (isCaptain) "CA" else "OA"
+        binding.landingRole.setText(
+            if (isCaptain) R.string.nav_role_label_captain else R.string.nav_role_label_owner,
+        )
+        binding.landingTitle.setText(
+            if (isCaptain) R.string.nav_captain_landing_title else R.string.nav_owner_landing_title,
+        )
         binding.toolbar.title = getString(R.string.app_name)
         binding.recentTripsList.layoutManager = LinearLayoutManager(requireContext())
         binding.recentTripsList.adapter = recentTripsAdapter
 
-        binding.tripsButton.setOnClickListener {
-            findNavController().navigateSingleTop(R.id.tripListFragment)
-        }
-        binding.vesselsButton.setOnClickListener {
-            findNavController().navigateSingleTop(R.id.vesselListFragment)
-        }
-        if (isCaptain) {
-            binding.inviteCaptainButton.isVisible = false
-            val profileParams = binding.profileButton.layoutParams as LinearLayout.LayoutParams
-            profileParams.width = LinearLayout.LayoutParams.MATCH_PARENT
-            profileParams.weight = 0f
-            profileParams.marginStart = 0
-            binding.profileButton.layoutParams = profileParams
-        } else {
-            binding.inviteCaptainButton.isVisible = true
-        }
-        binding.inviteCaptainButton.setOnClickListener {
-            findNavController().navigateSingleTop(R.id.ownerInviteFragment)
-        }
-        binding.profileButton.setOnClickListener {
-            findNavController().navigateSingleTop(R.id.profileFragment)
-        }
-        binding.syncButton.setOnClickListener {
-            findNavController().navigateSingleTop(R.id.syncPlaceholderFragment)
+        binding.syncButton.setOnClickListener { openSync() }
+        binding.homeAttentionCard.setOnClickListener { openSync() }
+        binding.homeFeaturedCard.setOnClickListener {
+            viewModel.state.value.featuredTrip?.trip?.id?.let(::openTrip)
         }
 
-        val container = (requireContext().applicationContext as CatchLogApplication).container
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    syncViewModel.state.collect { state ->
-                        binding.syncSummary.text = SyncText.landingSummary(requireContext(), state)
-                    }
-                }
-                launch {
-                    combine(
-                        container.tripRepository.observeTrips(TripQuery(sort = TripSort.RECENTLY_UPDATED)),
-                        container.vesselRepository.observeVessels(),
-                    ) { trips, vessels ->
-                        val names = vessels.associate { it.id to it.name }
-                        trips.take(3).map { TripListItem(it, names[it.vesselId]) }
-                    }.collect { items ->
-                        recentTripsAdapter.submitList(items)
-                        binding.recentTripsEmpty.isVisible = items.isEmpty()
-                        binding.recentTripsList.isVisible = items.isNotEmpty()
-                    }
-                }
+                viewModel.state.collect(::render)
             }
         }
+    }
+
+    private fun render(state: HomeUiState) {
+        val isCaptain = arguments?.getString(ARG_ROLE) == ROLE_CAPTAIN
+        binding.landingAvatar.text = state.initials
+        binding.landingMessage.text = if (state.businessName.isNotBlank()) {
+            getString(
+                R.string.home_business_summary,
+                state.businessName,
+                state.currencyCode,
+            )
+        } else {
+            getString(
+                if (isCaptain) R.string.nav_captain_landing_message else R.string.nav_owner_landing_message,
+            )
+        }
+
+        binding.syncSummary.text = SyncText.landingSummary(
+            requireContext(),
+            SyncUiState(status = state.syncStatus, isOnline = state.isOnline),
+        )
+
+        binding.statTripsCount.text = state.totalTrips.toString()
+        binding.statTripsBreakdown.text = getString(
+            R.string.home_stat_trips_breakdown,
+            state.draftTrips,
+            state.submittedTrips,
+        )
+        binding.statActiveCount.text = state.activeTrips.toString()
+        binding.statVesselsCount.text = state.vesselCount.toString()
+        binding.statPendingCount.text = state.pendingCount.toString()
+
+        renderAttention(state)
+        renderFeaturedTrip(state)
+        recentTripsAdapter.submitList(
+            state.recentTrips.map { TripListItem(it.trip, it.vesselName) },
+        )
+        binding.recentTripsList.isVisible = state.recentTrips.isNotEmpty()
+        binding.recentTripsEmpty.isVisible = state.totalTrips == 0
+    }
+
+    private fun renderAttention(state: HomeUiState) {
+        val title: String
+        val body: String
+        val isError: Boolean
+        when {
+            !state.isOnline -> {
+                title = getString(R.string.home_attention_title_offline)
+                body = getString(R.string.home_attention_body_offline)
+                isError = false
+            }
+
+            state.conflictCount > 0 -> {
+                title = getString(R.string.home_attention_title_conflict, state.conflictCount)
+                body = getString(R.string.home_attention_body_conflict)
+                isError = true
+            }
+
+            state.syncStatus.lastError != null -> {
+                title = getString(R.string.home_attention_title_error)
+                body = getString(
+                    SyncText.errorMessageRes(state.syncStatus.lastError),
+                )
+                isError = true
+            }
+
+            state.pendingCount > 0 -> {
+                title = getString(R.string.home_attention_title_pending, state.pendingCount)
+                body = getString(R.string.home_attention_body_pending)
+                isError = false
+            }
+
+            else -> {
+                binding.homeAttentionCard.isVisible = false
+                return
+            }
+        }
+        binding.homeAttentionCard.isVisible = true
+        binding.homeAttentionTitle.text = title
+        binding.homeAttentionBody.text = body
+        binding.homeAttentionCard.setBackgroundResource(
+            if (isError) R.drawable.bg_error_card else R.drawable.bg_notice_amber,
+        )
+    }
+
+    private fun renderFeaturedTrip(state: HomeUiState) {
+        val featured = state.featuredTrip
+        if (featured == null) {
+            binding.homeFeaturedCard.isVisible = false
+            return
+        }
+        binding.homeFeaturedCard.isVisible = true
+        val status = featured.trip.status
+        binding.homeFeaturedLabel.setText(
+            when (status) {
+                TripStatus.ACTIVE -> R.string.home_featured_label_active
+                TripStatus.DRAFT -> R.string.home_featured_label_draft
+                TripStatus.SUBMITTED -> R.string.home_featured_label_submitted
+            },
+        )
+        binding.homeFeaturedReference.text = featured.trip.tripReference
+        binding.homeFeaturedStatus.setText(tripStatusLabelRes(status))
+        binding.homeFeaturedMeta.text = getString(
+            R.string.trip_meta_line,
+            FormParsers.formatUtcDateTime(featured.trip.departureAt),
+            featured.vesselName ?: featured.trip.captainNameSnapshot,
+        )
+    }
+
+    private fun openSync() {
+        findNavController().navigateSingleTop(R.id.syncPlaceholderFragment)
+    }
+
+    private fun openTrip(tripId: String) {
+        findNavController().navigateSingleTop(
+            R.id.tripDetailFragment,
+            bundleOf(TripDetailFragment.ARG_TRIP_ID to tripId),
+        )
     }
 
     override fun onDestroyView() {
