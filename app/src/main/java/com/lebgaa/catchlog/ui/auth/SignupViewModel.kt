@@ -1,7 +1,10 @@
 package com.lebgaa.catchlog.ui.auth
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.domain.model.SessionState
 import com.lebgaa.catchlog.domain.repository.AuthRepository
@@ -32,9 +35,19 @@ class SignupViewModel(
     private val authRepository: AuthRepository,
     val mode: SignupMode,
     private val workScope: CoroutineScope? = null,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
-    private val _state = kotlinx.coroutines.flow.MutableStateFlow(SignupUiState())
+    // Restore ordinary registration inputs only; passwords are never saved.
+    private val _state = kotlinx.coroutines.flow.MutableStateFlow(
+        SignupUiState(
+            fullName = savedStateHandle[KEY_FULL_NAME] ?: "",
+            email = savedStateHandle[KEY_EMAIL] ?: "",
+            businessName = savedStateHandle[KEY_BUSINESS_NAME] ?: "",
+            currencyCode = savedStateHandle[KEY_CURRENCY] ?: "",
+            inviteCode = savedStateHandle[KEY_INVITE_CODE] ?: "",
+        ),
+    )
     val state: kotlinx.coroutines.flow.StateFlow<SignupUiState> = _state
 
     fun onFullNameChanged(value: String) = update("fullName") { it.copy(fullName = value) }
@@ -145,13 +158,29 @@ class SignupViewModel(
         if (current.isSubmitting || current.awaitingConfirmationForEmail != null) return
         val updated = transform(current)
         if (updated == current) return
-        _state.value = updated.copy(
+        val applied = updated.copy(
             errors = current.errors - field,
             screenErrorRes = null,
         )
+        _state.value = applied
+        persistDraft(applied)
+    }
+
+    private fun persistDraft(state: SignupUiState) {
+        savedStateHandle[KEY_FULL_NAME] = state.fullName
+        savedStateHandle[KEY_EMAIL] = state.email
+        savedStateHandle[KEY_BUSINESS_NAME] = state.businessName
+        savedStateHandle[KEY_CURRENCY] = state.currencyCode
+        savedStateHandle[KEY_INVITE_CODE] = state.inviteCode
     }
 
     companion object {
+        private const val KEY_FULL_NAME = "signup.fullName"
+        private const val KEY_EMAIL = "signup.email"
+        private const val KEY_BUSINESS_NAME = "signup.businessName"
+        private const val KEY_CURRENCY = "signup.currencyCode"
+        private const val KEY_INVITE_CODE = "signup.inviteCode"
+
         fun factory(
             authRepository: AuthRepository,
             mode: SignupMode,
@@ -162,6 +191,21 @@ class SignupViewModel(
                     "Unknown ViewModel class: ${modelClass.name}"
                 }
                 return SignupViewModel(authRepository, mode) as T
+            }
+
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(
+                modelClass: Class<T>,
+                extras: CreationExtras,
+            ): T {
+                require(modelClass.isAssignableFrom(SignupViewModel::class.java)) {
+                    "Unknown ViewModel class: ${modelClass.name}"
+                }
+                return SignupViewModel(
+                    authRepository,
+                    mode,
+                    savedStateHandle = extras.createSavedStateHandle(),
+                ) as T
             }
         }
     }

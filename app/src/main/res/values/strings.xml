@@ -380,4 +380,20 @@
     <string name="trip_sync_syncing">Syncing…</string>
     <string name="trip_sync_error">Saved on this device — last sync failed</string>
     <string name="trip_sync_conflict">Sync conflict — choose a version below</string>
+
+    <!-- CL-030 accessibility and state polish -->
+    <string name="navigate_up">Navigate up</string>
+    <string name="vessels_empty_title">No vessels yet</string>
+    <string name="vessels_empty_message">Owners can add a vessel so Captains can create trips.</string>
+    <string name="entries_catches_empty_title">No catches yet</string>
+    <string name="entries_catches_empty_message">Assigned Captains can add catches while the trip is editable.</string>
+    <string name="entries_expenses_empty_title">No expenses yet</string>
+    <string name="entries_expenses_empty_message">Assigned Captains can add fuel, bait, ice, or other expenses while the trip is editable.</string>
+    <string name="entries_sales_empty_title">No sales yet</string>
+    <string name="entries_sales_empty_message">Assigned Captains can add sales while the trip is editable.</string>
+    <string name="trip_item_description">Trip %1$s, %2$s, %3$s</string>
+    <string name="vessel_item_description">Vessel %1$s, registration %2$s</string>
+    <string name="vessel_item_description_no_registration">Vessel %1$s, no registration number</string>
+    <string name="entry_item_description">%1$s, %2$s, %3$s</string>
+    <string name="entry_item_description_no_details">%1$s, %2$s</string>
 </resources>

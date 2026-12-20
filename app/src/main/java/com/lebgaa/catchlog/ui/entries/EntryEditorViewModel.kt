@@ -1,8 +1,11 @@
 package com.lebgaa.catchlog.ui.entries
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.domain.common.MembershipProvider
@@ -66,10 +69,36 @@ class EntryEditorViewModel(
     private val type: EntryType,
     private val entryId: String?,
     private val workScope: CoroutineScope? = null,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
+    private val hasSavedDraft = listOf(
+        KEY_SPECIES,
+        KEY_WEIGHT,
+        KEY_QUALITY,
+        KEY_NOTES,
+        KEY_AMOUNT,
+        KEY_CATEGORY,
+        KEY_DATETIME,
+        KEY_BUYER,
+    ).any { savedStateHandle.contains(it) }
+
+    private val restoredCategory = savedStateHandle.get<String>(KEY_CATEGORY)
+        ?.let { name -> ExpenseCategory.entries.firstOrNull { it.name == name } }
+        ?: ExpenseCategory.FUEL
+
     private val _state = MutableStateFlow(
-        EntryEditorUiState(isEditing = !entryId.isNullOrBlank()),
+        EntryEditorUiState(
+            species = savedStateHandle[KEY_SPECIES] ?: "",
+            weightText = savedStateHandle[KEY_WEIGHT] ?: "",
+            qualityGrade = savedStateHandle[KEY_QUALITY] ?: "",
+            notes = savedStateHandle[KEY_NOTES] ?: "",
+            amountText = savedStateHandle[KEY_AMOUNT] ?: "",
+            category = restoredCategory,
+            dateTimeText = savedStateHandle[KEY_DATETIME] ?: "",
+            buyerName = savedStateHandle[KEY_BUYER] ?: "",
+            isEditing = !entryId.isNullOrBlank(),
+        ),
     )
     val state: StateFlow<EntryEditorUiState> = _state
 
@@ -115,6 +144,12 @@ class EntryEditorViewModel(
                             isLoading = false,
                             errorRes = R.string.entry_not_found,
                         )
+                    } else if (hasSavedDraft) {
+                        _state.value = _state.value.copy(
+                            currencyCode = currencyCode,
+                            isLoading = false,
+                            isReadOnly = !canMutate,
+                        )
                     } else {
                         _state.value = _state.value.copy(
                             species = existing.species,
@@ -135,6 +170,12 @@ class EntryEditorViewModel(
                             isLoading = false,
                             errorRes = R.string.entry_not_found,
                         )
+                    } else if (hasSavedDraft) {
+                        _state.value = _state.value.copy(
+                            currencyCode = currencyCode,
+                            isLoading = false,
+                            isReadOnly = !canMutate,
+                        )
                     } else {
                         _state.value = _state.value.copy(
                             amountText = FormParsers.formatMinorForInput(existing.amountMinor),
@@ -154,6 +195,12 @@ class EntryEditorViewModel(
                         _state.value = _state.value.copy(
                             isLoading = false,
                             errorRes = R.string.entry_not_found,
+                        )
+                    } else if (hasSavedDraft) {
+                        _state.value = _state.value.copy(
+                            currencyCode = currencyCode,
+                            isLoading = false,
+                            isReadOnly = !canMutate,
                         )
                     } else {
                         _state.value = _state.value.copy(
@@ -512,10 +559,32 @@ class EntryEditorViewModel(
         }
         var remaining = current.errors - errorKey
         if (field == "note") remaining = remaining - "notes"
-        _state.value = updated.copy(errors = remaining, errorRes = null)
+        val applied = updated.copy(errors = remaining, errorRes = null)
+        _state.value = applied
+        persistDraft(applied)
+    }
+
+    private fun persistDraft(state: EntryEditorUiState) {
+        savedStateHandle[KEY_SPECIES] = state.species
+        savedStateHandle[KEY_WEIGHT] = state.weightText
+        savedStateHandle[KEY_QUALITY] = state.qualityGrade
+        savedStateHandle[KEY_NOTES] = state.notes
+        savedStateHandle[KEY_AMOUNT] = state.amountText
+        savedStateHandle[KEY_CATEGORY] = state.category.name
+        savedStateHandle[KEY_DATETIME] = state.dateTimeText
+        savedStateHandle[KEY_BUYER] = state.buyerName
     }
 
     companion object {
+        private const val KEY_SPECIES = "entryEditor.species"
+        private const val KEY_WEIGHT = "entryEditor.weightText"
+        private const val KEY_QUALITY = "entryEditor.qualityGrade"
+        private const val KEY_NOTES = "entryEditor.notes"
+        private const val KEY_AMOUNT = "entryEditor.amountText"
+        private const val KEY_CATEGORY = "entryEditor.category"
+        private const val KEY_DATETIME = "entryEditor.dateTimeText"
+        private const val KEY_BUYER = "entryEditor.buyerName"
+
         fun factory(
             tripEntryRepository: TripEntryRepository,
             tripRepository: TripRepository,
@@ -536,6 +605,24 @@ class EntryEditorViewModel(
                     tripId,
                     type,
                     entryId,
+                ) as T
+            }
+
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(
+                modelClass: Class<T>,
+                extras: CreationExtras,
+            ): T {
+                require(modelClass.isAssignableFrom(EntryEditorViewModel::class.java))
+                return EntryEditorViewModel(
+                    tripEntryRepository,
+                    tripRepository,
+                    businessRepository,
+                    membershipProvider,
+                    tripId,
+                    type,
+                    entryId,
+                    savedStateHandle = extras.createSavedStateHandle(),
                 ) as T
             }
         }

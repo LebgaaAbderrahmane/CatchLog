@@ -13,6 +13,7 @@
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min"
         app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationContentDescription="@string/navigate_up"
         app:title="@string/vessel_new_title" />
 
     <ScrollView

@@ -25,14 +25,24 @@ class VesselAdapter(
         private val binding: ItemVesselBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(vessel: Vessel, onClick: (Vessel) -> Unit) {
+            val context = binding.root.context
+            val registration = vessel.registrationNumber?.takeIf { it.isNotBlank() }
             binding.vesselName.text = vessel.name
-            binding.vesselRegistration.text = vessel.registrationNumber.orEmpty()
+            binding.vesselRegistration.text = registration.orEmpty()
             binding.vesselRegistration.visibility =
-                if (vessel.registrationNumber.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
-            binding.root.contentDescription = binding.root.context.getString(
-                com.lebgaa.catchlog.R.string.vessel_open,
-                vessel.name,
-            )
+                if (registration == null) android.view.View.GONE else android.view.View.VISIBLE
+            binding.root.contentDescription = if (registration == null) {
+                context.getString(
+                    com.lebgaa.catchlog.R.string.vessel_item_description_no_registration,
+                    vessel.name,
+                )
+            } else {
+                context.getString(
+                    com.lebgaa.catchlog.R.string.vessel_item_description,
+                    vessel.name,
+                    registration,
+                )
+            }
             binding.root.setOnClickListener { onClick(vessel) }
         }
     }

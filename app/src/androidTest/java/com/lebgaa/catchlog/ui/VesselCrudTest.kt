@@ -81,7 +81,7 @@ class VesselCrudTest {
 
         onView(withId(R.id.deleteButton)).perform(click())
         onView(withText(R.string.vessel_delete_confirm)).perform(click())
-        onView(withText(R.string.state_empty)).check(matches(isDisplayed()))
+        onView(withText(R.string.vessels_empty_title)).check(matches(isDisplayed()))
     }
 
     @Test

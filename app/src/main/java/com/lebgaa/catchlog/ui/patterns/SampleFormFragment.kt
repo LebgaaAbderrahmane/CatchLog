@@ -15,7 +15,10 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentSampleFormBinding
+import com.lebgaa.catchlog.ui.common.FormErrorFocus
 import com.lebgaa.catchlog.ui.common.clearFieldError
+import com.lebgaa.catchlog.ui.common.onImeDone
+import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
 import kotlinx.coroutines.launch
 
@@ -24,6 +27,7 @@ class SampleFormFragment : Fragment() {
     private var _binding: FragmentSampleFormBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val viewModel: SampleFormViewModel by viewModels()
+    private val errorFocus = FormErrorFocus()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -46,6 +50,9 @@ class SampleFormFragment : Fragment() {
         binding.nameEdit.doAfterTextChanged { viewModel.onNameChanged(it?.toString().orEmpty()) }
         binding.quantityEdit.doAfterTextChanged { viewModel.onQuantityChanged(it?.toString().orEmpty()) }
         binding.dateEdit.doAfterTextChanged { viewModel.onDateChanged(it?.toString().orEmpty()) }
+        binding.nameEdit.onImeNext()
+        binding.quantityEdit.onImeNext()
+        binding.dateEdit.onImeDone { viewModel.submit() }
         binding.submitButton.setOnClickListener { viewModel.submit() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -82,6 +89,14 @@ class SampleFormFragment : Fragment() {
         binding.nameLayout.showFieldError(state.errors["name"])
         binding.quantityLayout.showFieldError(state.errors["quantity"])
         binding.dateLayout.showFieldError(state.errors["date"])
+        errorFocus.focusFirstNewError(
+            state.errors,
+            listOf(
+                "name" to binding.nameLayout,
+                "quantity" to binding.quantityLayout,
+                "date" to binding.dateLayout,
+            ),
+        )
 
         val enabled = !state.isSubmitting
         binding.nameLayout.isEnabled = enabled

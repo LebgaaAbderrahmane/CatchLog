@@ -130,7 +130,7 @@ class CatchWorkflowTest {
         onView(withText("Sardine")).perform(click())
         onView(withId(R.id.deleteButton)).perform(click())
         onView(withText(R.string.entry_delete_confirm)).perform(click())
-        onView(withText(R.string.state_empty)).check(matches(isDisplayed()))
+        onView(withText(R.string.entries_catches_empty_title)).check(matches(isDisplayed()))
     }
 
     @Test

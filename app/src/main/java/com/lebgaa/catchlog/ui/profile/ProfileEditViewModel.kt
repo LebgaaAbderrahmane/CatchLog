@@ -1,8 +1,11 @@
 package com.lebgaa.catchlog.ui.profile
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.domain.model.ProfileUpdateInput
@@ -29,12 +32,21 @@ data class ProfileEditUiState(
 class ProfileEditViewModel(
     private val authRepository: AuthRepository,
     private val workScope: CoroutineScope? = null,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ProfileEditUiState())
+    private val hasSavedDraft = savedStateHandle.contains(KEY_FULL_NAME) ||
+        savedStateHandle.contains(KEY_PHONE)
+
+    private val _state = MutableStateFlow(
+        ProfileEditUiState(
+            fullName = savedStateHandle[KEY_FULL_NAME] ?: "",
+            phone = savedStateHandle[KEY_PHONE] ?: "",
+        ),
+    )
     val state: StateFlow<ProfileEditUiState> = _state
 
-    private var initialized = false
+    private var initialized = hasSavedDraft
 
     init {
         val scope = workScope ?: viewModelScope
@@ -85,7 +97,7 @@ class ProfileEditViewModel(
         scope.launch {
             when (val result = authRepository.updateProfile(input)) {
                 is AppResult.Success -> {
-                    _state.value = _state.value.copy(
+                    val saved = _state.value.copy(
                         fullName = result.value.fullName,
                         phone = result.value.phone.orEmpty(),
                         errors = emptyMap(),
@@ -93,6 +105,8 @@ class ProfileEditViewModel(
                         messageRes = R.string.profile_saved,
                         errorRes = null,
                     )
+                    _state.value = saved
+                    persistDraft(saved)
                 }
 
                 is AppResult.Failure -> {
@@ -115,14 +129,24 @@ class ProfileEditViewModel(
         if (current.isSaving) return
         val updated = transform(current)
         if (updated == current) return
-        _state.value = updated.copy(
+        val applied = updated.copy(
             errors = current.errors - field,
             messageRes = null,
             errorRes = null,
         )
+        _state.value = applied
+        persistDraft(applied)
+    }
+
+    private fun persistDraft(state: ProfileEditUiState) {
+        savedStateHandle[KEY_FULL_NAME] = state.fullName
+        savedStateHandle[KEY_PHONE] = state.phone
     }
 
     companion object {
+        private const val KEY_FULL_NAME = "profileEdit.fullName"
+        private const val KEY_PHONE = "profileEdit.phone"
+
         fun factory(authRepository: AuthRepository): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -131,6 +155,20 @@ class ProfileEditViewModel(
                         "Unknown ViewModel class: ${modelClass.name}"
                     }
                     return ProfileEditViewModel(authRepository) as T
+                }
+
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(
+                    modelClass: Class<T>,
+                    extras: CreationExtras,
+                ): T {
+                    require(modelClass.isAssignableFrom(ProfileEditViewModel::class.java)) {
+                        "Unknown ViewModel class: ${modelClass.name}"
+                    }
+                    return ProfileEditViewModel(
+                        authRepository,
+                        savedStateHandle = extras.createSavedStateHandle(),
+                    ) as T
                 }
             }
     }

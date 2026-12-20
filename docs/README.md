@@ -40,6 +40,7 @@ This documentation is organized so the team can understand the product before im
 40. [CL-020 / CL-024 Verification](40_CL-020_CL_024_VERIFICATION.md) — lifecycle guards, sync-state honesty, and financial estimate closure.
 41. [CL-031 MVP Regression](41_CL-031_MVP_REGRESSION.md) — end-to-end/offline/security matrix, hosted RLS evidence, and go/no-go.
 42. [CL-032 Demo & Production Hardening](42_CL-032_DEMO_AND_PRODUCTION_HARDENING.md) — timed demo script, reset/recovery steps, API 37 rehearsal evidence, known limitations, and production checklist.
+43. [CL-030 UI Polish & Accessibility](43_CL-030_UI_POLISH_ACCESSIBILITY.md) — SavedState restoration without password persistence, error focus, keyboard actions, TalkBack labels, distinct empty states, and spot-check evidence.
 
 ## Working documents
 

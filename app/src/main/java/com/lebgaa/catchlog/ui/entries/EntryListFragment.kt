@@ -73,7 +73,21 @@ class EntryListFragment : Fragment() {
             else -> ScreenState.Content(Unit)
         }
         binding.entryList.isVisible = screenState is ScreenState.Content
-        binding.entryStateView.render(screenState)
+        val emptyTitleRes = when (type) {
+            EntryType.CATCH -> R.string.entries_catches_empty_title
+            EntryType.EXPENSE -> R.string.entries_expenses_empty_title
+            EntryType.SALE -> R.string.entries_sales_empty_title
+        }
+        val emptyMessageRes = when (type) {
+            EntryType.CATCH -> R.string.entries_catches_empty_message
+            EntryType.EXPENSE -> R.string.entries_expenses_empty_message
+            EntryType.SALE -> R.string.entries_sales_empty_message
+        }
+        binding.entryStateView.render(
+            screenState,
+            emptyTitleRes = emptyTitleRes,
+            emptyMessageRes = emptyMessageRes,
+        )
     }
 
     private fun openEditor(item: EntryListItem?) {
