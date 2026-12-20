@@ -1,5 +1,9 @@
 package com.lebgaa.catchlog.data.auth
 
+import com.lebgaa.catchlog.data.account.AccountDataCleaner
+import com.lebgaa.catchlog.data.account.AccountDeletionGateway
+import com.lebgaa.catchlog.data.account.NoOpAccountDataCleaner
+import com.lebgaa.catchlog.data.account.UnconfiguredAccountDeletionGateway
 import com.lebgaa.catchlog.data.local.dao.BusinessDao
 import com.lebgaa.catchlog.data.local.dao.ProfileDao
 import com.lebgaa.catchlog.data.local.toDomain
@@ -31,6 +35,8 @@ class SupabaseAuthRepository(
     private val businessDao: BusinessDao,
     private val clock: () -> Long = System::currentTimeMillis,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val accountDeletionGateway: AccountDeletionGateway = UnconfiguredAccountDeletionGateway(),
+    private val accountDataCleaner: AccountDataCleaner = NoOpAccountDataCleaner,
 ) : AuthRepository {
 
     private val _session = MutableStateFlow<SessionState>(SessionState.Loading)
@@ -198,8 +204,28 @@ class SupabaseAuthRepository(
                 ),
             )
         }
-        // Account deletion is implemented with the secured Edge Function in CL-014.
-        return AppResult.Failure(AppError.Unexpected)
+        return when (val result = accountDeletionGateway.deleteAccount()) {
+            is AppResult.Failure -> result
+            is AppResult.Success -> {
+                try {
+                    accountDataCleaner.clearAccount(session.userId)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    // Session is still cleared below; local cleanup is retried best-effort by OS storage.
+                }
+                try {
+                    gateway.signOutLocal()
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    // Local in-memory state clears even if SDK sign-out reports an error.
+                }
+                _profile.value = null
+                _session.value = SessionState.Unauthenticated
+                AppResult.Success(Unit)
+            }
+        }
     }
 
     private suspend fun registerAccount(

@@ -52,6 +52,9 @@ class ProfileFragment : Fragment() {
             findNavController().navigateSingleTop(R.id.changePasswordFragment)
         }
         binding.logoutButton.setOnClickListener { viewModel.onLogoutRequested() }
+        binding.deleteAccountButton.setOnClickListener {
+            findNavController().navigateSingleTop(R.id.deleteAccountFragment)
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -96,6 +99,7 @@ class ProfileFragment : Fragment() {
         binding.editProfileButton.isEnabled = !state.isLoggingOut
         binding.changePasswordButton.isEnabled = !state.isLoggingOut
         binding.logoutButton.isEnabled = !state.isLoggingOut
+        binding.deleteAccountButton.isEnabled = !state.isLoggingOut
         binding.logoutProgress.isVisible = state.isLoggingOut
         binding.logoutButton.setText(
             if (state.isLoggingOut) R.string.profile_logging_out else R.string.profile_logout,

@@ -149,6 +149,11 @@
         android:label="@string/nav_profile_title" />
 
     <fragment
+        android:id="@+id/deleteAccountFragment"
+        android:name="com.lebgaa.catchlog.ui.profile.DeleteAccountFragment"
+        android:label="@string/delete_account_title" />
+
+    <fragment
         android:id="@+id/profileEditFragment"
         android:name="com.lebgaa.catchlog.ui.profile.ProfileEditFragment"
         android:label="@string/profile_edit_title" />

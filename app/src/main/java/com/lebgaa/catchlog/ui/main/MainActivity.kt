@@ -108,6 +108,7 @@ class MainActivity : AppCompatActivity() {
             R.id.profileFragment,
             R.id.profileEditFragment,
             R.id.changePasswordFragment,
+            R.id.deleteAccountFragment,
             R.id.ownerInviteFragment,
             R.id.vesselListFragment,
             R.id.vesselDetailFragment,

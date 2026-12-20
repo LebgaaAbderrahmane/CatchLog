@@ -117,6 +117,16 @@
                 android:contentDescription="@string/profile_logging_out"
                 android:indeterminate="true"
                 android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/deleteAccountButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_large"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/profile_delete_account_button"
+                android:textColor="@color/catchlog_error" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

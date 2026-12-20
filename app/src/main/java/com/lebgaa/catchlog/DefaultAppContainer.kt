@@ -1,6 +1,8 @@
 package com.lebgaa.catchlog
 
 import android.content.Context
+import com.lebgaa.catchlog.data.account.RoomAccountDataCleaner
+import com.lebgaa.catchlog.data.account.SupabaseAccountDeletionGateway
 import androidx.work.WorkManager
 import com.lebgaa.catchlog.data.auth.AuthMembershipProvider
 import com.lebgaa.catchlog.data.auth.PendingChangesRepository
@@ -19,6 +21,7 @@ import com.lebgaa.catchlog.data.sync.DataStoreSyncStatusStore
 import com.lebgaa.catchlog.data.sync.RoomSyncRepository
 import com.lebgaa.catchlog.data.sync.SupabaseSyncRemote
 import com.lebgaa.catchlog.data.sync.SyncCoordinator
+import com.lebgaa.catchlog.data.sync.SyncStatusStore
 import com.lebgaa.catchlog.data.sync.SyncRemote
 import com.lebgaa.catchlog.data.sync.UnconfiguredSyncRemote
 import com.lebgaa.catchlog.data.local.RoomTransactionRunner
@@ -34,7 +37,10 @@ import com.lebgaa.catchlog.domain.repository.SyncRepository
 import com.lebgaa.catchlog.domain.repository.TripEntryRepository
 import com.lebgaa.catchlog.domain.repository.TripRepository
 import com.lebgaa.catchlog.domain.repository.VesselRepository
+import com.lebgaa.catchlog.workers.SyncScheduler
 import com.lebgaa.catchlog.workers.WorkManagerSyncScheduler
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.android.Android
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -59,6 +65,16 @@ class DefaultAppContainer(context: Context) : AppContainer {
         RoomPendingChangesRepository(database)
     }
 
+    private val httpClient: HttpClient by lazy { HttpClient(Android) }
+
+    private val syncStatusStore: SyncStatusStore by lazy {
+        DataStoreSyncStatusStore(appContext)
+    }
+
+    private val syncScheduler: SyncScheduler by lazy {
+        WorkManagerSyncScheduler(WorkManager.getInstance(appContext))
+    }
+
     override val authRepository: AuthRepository by lazy {
         val client = supabaseProvider.client
         if (client != null) {
@@ -66,6 +82,18 @@ class DefaultAppContainer(context: Context) : AppContainer {
                 gateway = SupabaseAuthGateway(client),
                 profileDao = database.profileDao(),
                 businessDao = database.businessDao(),
+                accountDeletionGateway = SupabaseAccountDeletionGateway(
+                    client = client,
+                    httpClient = httpClient,
+                    baseUrl = BuildConfig.SUPABASE_URL,
+                    publishableKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY,
+                ),
+                accountDataCleaner = RoomAccountDataCleaner(
+                    database = database,
+                    transactionRunner = transactionRunner,
+                    statusStore = syncStatusStore,
+                    syncScheduler = syncScheduler,
+                ),
             )
         } else {
             UnconfiguredAuthRepository()
@@ -142,7 +170,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
             membershipProvider = membershipProvider,
             remote = remote,
             transactionRunner = transactionRunner,
-            statusStore = DataStoreSyncStatusStore(appContext),
+            statusStore = syncStatusStore,
         )
     }
 
@@ -155,7 +183,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
             localChanges = database.invalidationTracker
                 .createFlow(*SYNC_TABLES)
                 .map { },
-            scheduler = WorkManagerSyncScheduler(WorkManager.getInstance(appContext)),
+            scheduler = syncScheduler,
             scope = applicationScope,
         )
     }

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
 interface SyncStatusStore {
     val lastSuccessfulSyncAt: Flow<Long?>
     suspend fun setLastSuccessfulSyncAt(completedAt: Long)
+    suspend fun clearLastSuccessfulSyncAt()
 }
 
 private val Context.syncStatusPreferences: DataStore<Preferences> by preferencesDataStore(
@@ -35,6 +36,12 @@ class DataStoreSyncStatusStore(context: Context) : SyncStatusStore {
         }
     }
 
+    override suspend fun clearLastSuccessfulSyncAt() {
+        dataStore.edit { preferences ->
+            preferences.remove(KEY_LAST_SUCCESSFUL_SYNC_AT)
+        }
+    }
+
     private companion object {
         val KEY_LAST_SUCCESSFUL_SYNC_AT = longPreferencesKey("last_successful_sync_at")
     }
@@ -47,5 +54,9 @@ class InMemorySyncStatusStore(initial: Long? = null) : SyncStatusStore {
 
     override suspend fun setLastSuccessfulSyncAt(completedAt: Long) {
         state.value = completedAt
+    }
+
+    override suspend fun clearLastSuccessfulSyncAt() {
+        state.value = null
     }
 }

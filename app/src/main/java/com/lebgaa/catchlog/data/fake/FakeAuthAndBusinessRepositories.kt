@@ -211,6 +211,16 @@ class FakeAuthRepository(
         if (!input.confirmationEmail.trim().equals(email, ignoreCase = true)) {
             return validationFailure("confirmationEmail" to ValidationCode.INVALID_FORMAT)
         }
+        val profile = store.profile.value
+        if (profile?.role == UserRole.CAPTAIN) {
+            val hasOpenTrips = store.trips.value.any {
+                it.captainId == profile.id &&
+                    it.deletedAt == null &&
+                    (it.status == com.lebgaa.catchlog.domain.model.TripStatus.DRAFT ||
+                        it.status == com.lebgaa.catchlog.domain.model.TripStatus.ACTIVE)
+            }
+            if (hasOpenTrips) return failure(AppError.PermissionDenied)
+        }
         store.session.value = SessionState.Unauthenticated
         store.clearLocalData()
         return AppResult.Success(Unit)
