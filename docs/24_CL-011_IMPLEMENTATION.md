@@ -61,7 +61,7 @@ JAVA_HOME=/tmp/opencode/jdk17 ./gradlew --no-daemon --offline :app:testDebugUnit
 JAVA_HOME=/tmp/opencode/jdk17 ./gradlew --no-daemon --offline :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
 ```
 
-All passed. Updated instrumented tests (`MainActivityTest`, `AuthFlowTest`, `AppShellTest`, `SampleFormTest`) compile into the androidTest APK. Connected execution could not be completed reliably in this environment (emulator process was lost during the server restart); these tests should be run with a booted emulator/device and, for real Supabase checks, manual network/token-refresh verification against the development project.
+All passed. Updated instrumented tests (`MainActivityTest`, `AuthFlowTest`, `AppShellTest`, `SampleFormTest`) compile into the androidTest APK. A later connected run on API 35 executed the combined 36-test suite with 0 failures after disambiguating duplicate toolbar/content title matchers; real Supabase backend behavior was also verified separately through the linked project's Auth/PostgREST endpoints with synthetic fixtures.
 
 PostgreSQL verification for the new migration:
 

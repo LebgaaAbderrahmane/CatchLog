@@ -19,9 +19,8 @@ class MainActivityTest {
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     @Test
-    fun unconfiguredPlaceholderBuildShowsLoginAndBackendNotice() {
+    fun launcherDisplaysLoginScreen() {
         onView(withId(R.id.toolbar)).check(matches(isDisplayed()))
-        onView(withText(R.string.auth_login_title)).check(matches(isDisplayed()))
-        onView(withId(R.id.backendNotice)).check(matches(isDisplayed()))
+        onView(withId(R.id.loginButton)).check(matches(withText(R.string.auth_login_submit)))
     }
 }

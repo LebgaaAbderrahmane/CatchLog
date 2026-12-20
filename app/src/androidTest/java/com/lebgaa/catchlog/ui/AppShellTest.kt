@@ -38,12 +38,12 @@ class AppShellTest {
 
     @Test
     fun authenticatedOwnerSeesOwnerLandingAndCanNavigateProfileAndSync() {
-        onView(withText(R.string.nav_owner_landing_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.landingTitle)).check(matches(withText(R.string.nav_owner_landing_title)))
 
         onView(withId(R.id.profileButton)).perform(click())
         onView(withText(R.string.nav_profile_title)).check(matches(isDisplayed()))
         androidx.test.espresso.Espresso.pressBack()
-        onView(withText(R.string.nav_owner_landing_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.landingTitle)).check(matches(withText(R.string.nav_owner_landing_title)))
 
         onView(withId(R.id.syncButton)).perform(click())
         onView(withText(R.string.nav_sync_title)).check(matches(isDisplayed()))
@@ -51,7 +51,7 @@ class AppShellTest {
         onView(withId(R.id.state_action)).perform(click())
         onView(withText(R.string.nav_sync_retry_message)).check(matches(isDisplayed()))
         androidx.test.espresso.Espresso.pressBack()
-        onView(withText(R.string.nav_owner_landing_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.landingTitle)).check(matches(withText(R.string.nav_owner_landing_title)))
     }
 
     @Test

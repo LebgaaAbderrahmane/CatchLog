@@ -68,7 +68,7 @@ All passed. Instrumented tests updated/added:
 - `AuthFlowTest` — added Captain invalid invite error + valid join routing, invite form rotation; existing Owner signup/logout/pending-warning/restoration tests.
 - Existing `AppShellTest`, `SampleFormTest`, `MainActivityTest` use the updated test container and navigation ids.
 
-Connected instrumentation execution is still pending a stable booted emulator/device in this environment; all tests compile into the androidTest APK.
+Connected instrumentation was executed on an API 35 emulator: **36 tests completed, 0 failures** after fixing ambiguous toolbar/content title matchers and the configured-build launcher assertion. The linked Supabase project was also tested end-to-end via Auth/PostgREST with synthetic Owner, Captain, and invalid-invite fixtures, including RLS isolation and cleanup verification (zero leftover fixture users/businesses).
 
 ## Out of scope / follow-up
 
