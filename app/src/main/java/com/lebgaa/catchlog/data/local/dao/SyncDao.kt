@@ -184,4 +184,31 @@ interface SyncDao {
             "AND sync_state IN ('PENDING', 'ERROR', 'SYNCING')",
     )
     suspend fun markTripSaleConflicts(tripId: String, businessId: String): Int
+
+    @Query(
+        "SELECT * FROM catch_entries WHERE trip_id = :tripId AND sync_state = 'CONFLICT'",
+    )
+    suspend fun getConflictCatchEntriesForTrip(tripId: String): List<CatchEntryEntity>
+
+    @Query(
+        "SELECT * FROM expenses WHERE trip_id = :tripId AND sync_state = 'CONFLICT'",
+    )
+    suspend fun getConflictExpensesForTrip(tripId: String): List<ExpenseEntity>
+
+    @Query(
+        "SELECT * FROM sales WHERE trip_id = :tripId AND sync_state = 'CONFLICT'",
+    )
+    suspend fun getConflictSalesForTrip(tripId: String): List<SaleEntity>
+
+    @Query("DELETE FROM catch_entries WHERE trip_id = :tripId")
+    suspend fun deleteCatchEntriesForTrip(tripId: String): Int
+
+    @Query("DELETE FROM expenses WHERE trip_id = :tripId")
+    suspend fun deleteExpensesForTrip(tripId: String): Int
+
+    @Query("DELETE FROM sales WHERE trip_id = :tripId")
+    suspend fun deleteSalesForTrip(tripId: String): Int
+
+    @Query("DELETE FROM trips WHERE id = :tripId")
+    suspend fun deleteTripById(tripId: String): Int
 }

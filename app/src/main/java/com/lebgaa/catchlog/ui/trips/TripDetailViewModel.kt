@@ -7,11 +7,14 @@ import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.domain.common.ActiveMembership
 import com.lebgaa.catchlog.domain.common.MembershipProvider
+import com.lebgaa.catchlog.domain.model.ConflictResolution
 import com.lebgaa.catchlog.domain.model.Trip
 import com.lebgaa.catchlog.domain.model.TripFinancialSummary
+import com.lebgaa.catchlog.domain.model.SyncErrorCode
 import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.repository.ReportRepository
+import com.lebgaa.catchlog.domain.repository.SyncRepository
 import com.lebgaa.catchlog.domain.repository.TripRepository
 import com.lebgaa.catchlog.domain.repository.VesselRepository
 import com.lebgaa.catchlog.domain.result.AppError
@@ -24,6 +27,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
@@ -35,8 +40,11 @@ data class TripDetailUiState(
     val isLoading: Boolean = true,
     val isMutating: Boolean = false,
     val isExporting: Boolean = false,
+    val hasConflict: Boolean = false,
+    val isResolvingConflict: Boolean = false,
     @param:StringRes val errorRes: Int? = null,
     @param:StringRes val exportErrorRes: Int? = null,
+    @param:StringRes val conflictErrorRes: Int? = null,
 ) {
     val isAssignedCaptain: Boolean
         get() = membership?.role == UserRole.CAPTAIN &&
@@ -47,11 +55,15 @@ data class TripDetailUiState(
     val canDelete: Boolean get() = isAssignedCaptain && trip?.status == TripStatus.DRAFT
     val canStart: Boolean get() = isAssignedCaptain && trip?.status == TripStatus.DRAFT
     val canSubmit: Boolean get() = isAssignedCaptain && trip?.status == TripStatus.ACTIVE
+    val canKeepLocalConflict: Boolean
+        get() = hasConflict && isAssignedCaptain && trip?.status != TripStatus.SUBMITTED
+    val canUseServerConflict: Boolean get() = hasConflict && isAssignedCaptain
 }
 
 sealed interface TripDetailEvent {
     data object Deleted : TripDetailEvent
     data class ExportReady(val fileName: String) : TripDetailEvent
+    data class ConflictResolved(val resolution: ConflictResolution) : TripDetailEvent
 }
 
 class TripDetailViewModel(
@@ -61,6 +73,7 @@ class TripDetailViewModel(
     private val membershipProvider: MembershipProvider,
     private val tripId: String,
     private val workScope: CoroutineScope? = null,
+    private val syncRepository: SyncRepository? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TripDetailUiState())
@@ -73,14 +86,18 @@ class TripDetailViewModel(
 
     init {
         val scope = workScope ?: viewModelScope
+        val conflictFlow = syncRepository?.observeSyncStatus()
+            ?.map { status -> tripId in status.conflictTripIds }
+            ?: flowOf(false)
         scope.launch {
             combine(
                 tripRepository.observeTrip(tripId),
                 vesselRepository.observeVessels(),
                 reportRepository.observeTripSummary(tripId),
                 membershipProvider.observeMembership(),
-            ) { trip, vessels, summary, membership ->
-                TripDetailSnapshot(trip, vessels, summary, membership)
+                conflictFlow,
+            ) { trip, vessels, summary, membership, hasConflict ->
+                TripDetailSnapshot(trip, vessels, summary, membership, hasConflict)
             }.collect { snapshot ->
                 _state.value = _state.value.copy(
                     trip = snapshot.trip,
@@ -89,10 +106,78 @@ class TripDetailViewModel(
                     }?.name,
                     summary = snapshot.summary,
                     membership = snapshot.membership,
+                    hasConflict = snapshot.hasConflict,
                     isLoading = false,
                 )
             }
         }
+    }
+
+    fun keepLocalConflict() = resolveConflict(ConflictResolution.KEEP_LOCAL)
+
+    fun useServerConflict() = resolveConflict(ConflictResolution.USE_SERVER)
+
+    private fun resolveConflict(resolution: ConflictResolution) {
+        val current = _state.value
+        if (current.isResolvingConflict) return
+        val repository = syncRepository ?: return
+        val trip = current.trip ?: return
+        if (!current.isAssignedCaptain) {
+            _state.value = current.copy(
+                conflictErrorRes = R.string.trip_conflict_error_permission,
+            )
+            return
+        }
+        if (resolution == ConflictResolution.KEEP_LOCAL && trip.status == TripStatus.SUBMITTED) {
+            _state.value = current.copy(
+                conflictErrorRes = R.string.trip_conflict_keep_local_blocked_submitted,
+            )
+            return
+        }
+        _state.value = current.copy(
+            isResolvingConflict = true,
+            conflictErrorRes = null,
+        )
+        val scope = workScope ?: viewModelScope
+        scope.launch {
+            when (val result = repository.resolveTripConflict(tripId, resolution)) {
+                is AppResult.Success -> {
+                    _state.value = _state.value.copy(
+                        isResolvingConflict = false,
+                        conflictErrorRes = null,
+                    )
+                    _events.send(TripDetailEvent.ConflictResolved(resolution))
+                }
+
+                is AppResult.Failure -> {
+                    _state.value = _state.value.copy(
+                        isResolvingConflict = false,
+                        conflictErrorRes = conflictFailureRes(result.error),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun conflictFailureRes(error: AppError): Int = when (error) {
+        is AppError.InvalidTripState -> R.string.trip_conflict_keep_local_blocked
+        AppError.PermissionDenied,
+        AppError.AuthenticationRequired,
+        -> R.string.trip_conflict_error_permission
+
+        AppError.NotFound,
+        is AppError.Conflict,
+        -> R.string.trip_conflict_error_not_found
+
+        AppError.NetworkRequired -> R.string.auth_error_network_required
+        is AppError.Sync -> when (error.reason) {
+            SyncErrorCode.NETWORK -> R.string.auth_error_network_required
+            SyncErrorCode.AUTH -> R.string.auth_error_authentication_required
+            SyncErrorCode.FORBIDDEN -> R.string.auth_error_permission_denied
+            else -> R.string.trip_conflict_error_generic
+        }
+
+        else -> R.string.trip_conflict_error_generic
     }
 
     fun deleteTrip() = mutate(TripOperation.DELETE_TRIP) {
@@ -204,6 +289,7 @@ class TripDetailViewModel(
         val vessels: List<com.lebgaa.catchlog.domain.model.Vessel>,
         val summary: TripFinancialSummary?,
         val membership: ActiveMembership?,
+        val hasConflict: Boolean,
     )
 
     companion object {
@@ -213,6 +299,7 @@ class TripDetailViewModel(
             reportRepository: ReportRepository,
             membershipProvider: MembershipProvider,
             tripId: String,
+            syncRepository: SyncRepository? = null,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -223,6 +310,7 @@ class TripDetailViewModel(
                     reportRepository,
                     membershipProvider,
                     tripId,
+                    syncRepository = syncRepository,
                 ) as T
             }
         }

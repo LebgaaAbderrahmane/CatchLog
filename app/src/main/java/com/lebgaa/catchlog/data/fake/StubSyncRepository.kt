@@ -24,9 +24,14 @@ class StubSyncRepository(
         ),
     )
     var onSync: (suspend () -> AppResult<SyncSummary>)? = null
+    var onResolveConflict: (suspend (String, ConflictResolution) -> AppResult<Unit>)? = null
     var syncCalls: Int = 0
         private set
     var resolveCalls: Int = 0
+        private set
+    var lastResolvedTripId: String? = null
+        private set
+    var lastResolution: ConflictResolution? = null
         private set
 
     override fun observeSyncStatus(): Flow<SyncStatus> = status
@@ -41,6 +46,9 @@ class StubSyncRepository(
         resolution: ConflictResolution,
     ): AppResult<Unit> {
         resolveCalls += 1
-        return AppResult.Failure(AppError.Unexpected)
+        lastResolvedTripId = tripId
+        lastResolution = resolution
+        return onResolveConflict?.invoke(tripId, resolution)
+            ?: AppResult.Failure(AppError.Unexpected)
     }
 }

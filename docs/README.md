@@ -35,6 +35,7 @@ This documentation is organized so the team can understand the product before im
 29. [CL-027 Sync Engine](29_CL-027_SYNC_ENGINE.md) — dirty-flag push order, full authorized pull merge, conflicts, and status store.
 30–36. Role B workflow implementation records: profile/password, vessels, trips, search/filter, catches, expenses, sales.
 37. [CL-028 Sync Controls](37_CL-028_SYNC_CONTROLS.md) — WorkManager scheduling, manual sync action, visible status, and connectivity handling.
+38. [CL-029 Conflict Recovery](38_CL-029_CONFLICT_RECOVERY.md) — whole-trip Keep local / Use server recovery, or deleted local/remote state handling.
 
 ## Working documents
 

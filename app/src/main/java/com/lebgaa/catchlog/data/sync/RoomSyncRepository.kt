@@ -22,6 +22,7 @@ import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.domain.repository.SyncRepository
 import com.lebgaa.catchlog.domain.result.AppError
 import com.lebgaa.catchlog.domain.result.AppResult
+import com.lebgaa.catchlog.domain.result.TripOperation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -120,8 +121,209 @@ class RoomSyncRepository(
         tripId: String,
         resolution: com.lebgaa.catchlog.domain.model.ConflictResolution,
     ): AppResult<Unit> {
-        // Whole-trip conflict recovery is implemented in CL-029.
-        return AppResult.Failure(AppError.Unexpected)
+        return try {
+            val session = authRepository.observeSession().first()
+            if (session !is SessionState.Authenticated) {
+                return AppResult.Failure(AppError.AuthenticationRequired)
+            }
+            val membership = membershipProvider.currentMembership()
+            if (membership == null || membership.userId != session.userId) {
+                return AppResult.Failure(AppError.PermissionDenied)
+            }
+            if (membership.role != com.lebgaa.catchlog.domain.model.UserRole.CAPTAIN) {
+                return AppResult.Failure(AppError.PermissionDenied)
+            }
+            val businessId = membership.businessId
+            val localTrip = tripDao.getById(tripId)?.toDomain()
+            if (
+                localTrip == null ||
+                localTrip.businessId != businessId ||
+                localTrip.captainId != membership.userId
+            ) {
+                return AppResult.Failure(AppError.NotFound)
+            }
+            if (tripId !in syncDao.getConflictTripIds()) {
+                return AppResult.Failure(AppError.NotFound)
+            }
+            when (resolution) {
+                com.lebgaa.catchlog.domain.model.ConflictResolution.KEEP_LOCAL ->
+                    resolveKeepLocal(membership, localTrip)
+
+                com.lebgaa.catchlog.domain.model.ConflictResolution.USE_SERVER ->
+                    resolveUseServer(membership, tripId)
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            AppResult.Failure(AppError.Unexpected)
+        }
+    }
+
+    private suspend fun resolveKeepLocal(
+        membership: ActiveMembership,
+        localTrip: Trip,
+    ): AppResult<Unit> {
+        val snapshot = when (val result = remote.pullAll()) {
+            is AppResult.Failure -> return result
+            is AppResult.Success -> result.value
+        }
+        val remoteTrip = snapshot.trips.firstOrNull {
+            it.id == localTrip.id && it.businessId == membership.businessId
+        } ?: return AppResult.Failure(AppError.NotFound)
+        if (remoteTrip.captainId != membership.userId) {
+            return AppResult.Failure(AppError.PermissionDenied)
+        }
+        val operation = if (localTrip.deletedAt != null) {
+            TripOperation.DELETE_TRIP
+        } else {
+            TripOperation.EDIT_TRIP
+        }
+        if (remoteTrip.status == TripStatus.SUBMITTED) {
+            return AppResult.Failure(AppError.InvalidTripState(TripStatus.SUBMITTED, operation))
+        }
+        if (localTrip.deletedAt != null && remoteTrip.status != TripStatus.DRAFT) {
+            return AppResult.Failure(AppError.InvalidTripState(remoteTrip.status, operation))
+        }
+        if (remoteTrip.deletedAt != null && localTrip.deletedAt == null) {
+            return AppResult.Failure(AppError.Conflict(localTrip.id))
+        }
+
+        val remoteCatches = snapshot.catches
+            .filter { it.tripId == localTrip.id && it.businessId == membership.businessId }
+            .associateBy { it.id }
+        val remoteExpenses = snapshot.expenses
+            .filter { it.tripId == localTrip.id && it.businessId == membership.businessId }
+            .associateBy { it.id }
+        val remoteSales = snapshot.sales
+            .filter { it.tripId == localTrip.id && it.businessId == membership.businessId }
+            .associateBy { it.id }
+
+        transactionRunner.runInTransaction {
+            val now = clock()
+            val currentTrip = tripDao.getById(localTrip.id)?.toDomain()
+            if (currentTrip != null && currentTrip.syncState == SyncState.CONFLICT) {
+                val forwardStatus = if (
+                    currentTrip.deletedAt == null &&
+                    currentTrip.status == TripStatus.DRAFT &&
+                    remoteTrip.status == TripStatus.ACTIVE
+                ) {
+                    TripStatus.ACTIVE
+                } else {
+                    currentTrip.status
+                }
+                tripDao.upsert(
+                    currentTrip.copy(
+                        status = forwardStatus,
+                        remoteUpdatedAt = remoteTrip.remoteUpdatedAt ?: currentTrip.remoteUpdatedAt,
+                        localUpdatedAt = now,
+                        syncState = SyncState.PENDING,
+                        lastSyncError = null,
+                    ).toEntity(),
+                )
+            }
+            syncDao.getConflictCatchEntriesForTrip(localTrip.id).forEach { row ->
+                catchEntryDao.upsert(
+                    row.copy(
+                        remoteUpdatedAt = remoteCatches[row.id]?.remoteUpdatedAt ?: row.remoteUpdatedAt,
+                        localUpdatedAt = now,
+                        syncState = SyncState.PENDING,
+                        lastSyncError = null,
+                    ),
+                )
+            }
+            syncDao.getConflictExpensesForTrip(localTrip.id).forEach { row ->
+                expenseDao.upsert(
+                    row.copy(
+                        remoteUpdatedAt = remoteExpenses[row.id]?.remoteUpdatedAt ?: row.remoteUpdatedAt,
+                        localUpdatedAt = now,
+                        syncState = SyncState.PENDING,
+                        lastSyncError = null,
+                    ),
+                )
+            }
+            syncDao.getConflictSalesForTrip(localTrip.id).forEach { row ->
+                saleDao.upsert(
+                    row.copy(
+                        remoteUpdatedAt = remoteSales[row.id]?.remoteUpdatedAt ?: row.remoteUpdatedAt,
+                        localUpdatedAt = now,
+                        syncState = SyncState.PENDING,
+                        lastSyncError = null,
+                    ),
+                )
+            }
+        }
+        return AppResult.Success(Unit)
+    }
+
+    private suspend fun resolveUseServer(
+        membership: ActiveMembership,
+        tripId: String,
+    ): AppResult<Unit> {
+        val snapshot = when (val result = remote.pullAll()) {
+            is AppResult.Failure -> return result
+            is AppResult.Success -> result.value
+        }
+        val remoteTrip = snapshot.trips.firstOrNull {
+            it.id == tripId && it.businessId == membership.businessId
+        } ?: return AppResult.Failure(AppError.NotFound)
+        if (remoteTrip.captainId != membership.userId) {
+            return AppResult.Failure(AppError.PermissionDenied)
+        }
+        val remoteCatches = snapshot.catches.filter {
+            it.tripId == tripId && it.businessId == membership.businessId
+        }
+        val remoteExpenses = snapshot.expenses.filter {
+            it.tripId == tripId && it.businessId == membership.businessId
+        }
+        val remoteSales = snapshot.sales.filter {
+            it.tripId == tripId && it.businessId == membership.businessId
+        }
+        transactionRunner.runInTransaction {
+            val now = clock()
+            syncDao.deleteCatchEntriesForTrip(tripId)
+            syncDao.deleteExpensesForTrip(tripId)
+            syncDao.deleteSalesForTrip(tripId)
+            syncDao.deleteTripById(tripId)
+            tripDao.upsert(
+                remoteTrip.copy(
+                    syncState = SyncState.CLEAN,
+                    lastSyncError = null,
+                    localUpdatedAt = now,
+                    remoteUpdatedAt = remoteTrip.remoteUpdatedAt ?: now,
+                ).toEntity(),
+            )
+            remoteCatches.forEach { entry ->
+                catchEntryDao.upsert(
+                    entry.copy(
+                        syncState = SyncState.CLEAN,
+                        lastSyncError = null,
+                        localUpdatedAt = now,
+                        remoteUpdatedAt = entry.remoteUpdatedAt ?: now,
+                    ).toEntity(),
+                )
+            }
+            remoteExpenses.forEach { entry ->
+                expenseDao.upsert(
+                    entry.copy(
+                        syncState = SyncState.CLEAN,
+                        lastSyncError = null,
+                        localUpdatedAt = now,
+                        remoteUpdatedAt = entry.remoteUpdatedAt ?: now,
+                    ).toEntity(),
+                )
+            }
+            remoteSales.forEach { entry ->
+                saleDao.upsert(
+                    entry.copy(
+                        syncState = SyncState.CLEAN,
+                        lastSyncError = null,
+                        localUpdatedAt = now,
+                        remoteUpdatedAt = entry.remoteUpdatedAt ?: now,
+                    ).toEntity(),
+                )
+            }
+        }
+        return AppResult.Success(Unit)
     }
 
     private suspend fun executePass(membership: ActiveMembership): AppResult<SyncSummary> {

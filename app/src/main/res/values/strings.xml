@@ -335,4 +335,23 @@
     <string name="sync_landing_pending">%1$d change(s) waiting to sync</string>
     <string name="sync_landing_clean">Synced · %1$s</string>
     <string name="sync_landing_not_synced">Not synced yet</string>
+
+    <!-- Trip conflict recovery (CL-029) -->
+    <string name="trip_conflict_title">Sync conflict on this trip</string>
+    <string name="trip_conflict_message">The server trip changed after the saved base version (%2$s) while local changes were made at %1$s. Choose which version to keep for this trip only.</string>
+    <string name="trip_conflict_no_server_base">not synced yet</string>
+    <string name="trip_conflict_owner_notice">Only the assigned Captain can resolve this trip conflict.</string>
+    <string name="trip_conflict_keep_local">Keep local changes</string>
+    <string name="trip_conflict_use_server">Use server version</string>
+    <string name="trip_conflict_resolving">Applying conflict choice…</string>
+    <string name="trip_conflict_use_server_title">Use server version?</string>
+    <string name="trip_conflict_use_server_message">Discard pending local changes for this trip and replace them with the server version? Other trips are not affected.</string>
+    <string name="trip_conflict_use_server_confirm">Use server</string>
+    <string name="trip_conflict_resolved_local">Local changes kept; sync will retry them.</string>
+    <string name="trip_conflict_resolved_server">Server version restored for this trip.</string>
+    <string name="trip_conflict_keep_local_blocked">The server trip is submitted or no longer editable. Use the server version instead.</string>
+    <string name="trip_conflict_keep_local_blocked_submitted">Submitted trips are read-only and cannot keep local changes.</string>
+    <string name="trip_conflict_error_permission">This account can no longer resolve the conflict for this trip.</string>
+    <string name="trip_conflict_error_not_found">This trip conflict is no longer available.</string>
+    <string name="trip_conflict_error_generic">Could not resolve the conflict. The conflict was kept safely; try again.</string>
 </resources>
