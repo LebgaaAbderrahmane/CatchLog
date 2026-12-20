@@ -1,0 +1,77 @@
+package com.lebgaa.catchlog.ui
+
+import com.lebgaa.catchlog.AppContainer
+import com.lebgaa.catchlog.AppGraphProvider
+import com.lebgaa.catchlog.data.auth.PendingChangesRepository
+import com.lebgaa.catchlog.data.fake.FakeAuthRepository
+import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
+import com.lebgaa.catchlog.domain.model.Business
+import com.lebgaa.catchlog.domain.model.SessionState
+import com.lebgaa.catchlog.domain.model.SyncState
+import com.lebgaa.catchlog.domain.model.UserProfile
+import com.lebgaa.catchlog.domain.model.UserRole
+import com.lebgaa.catchlog.domain.repository.AuthRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+
+class TestPendingChangesRepository(initialCount: Int = 0) : PendingChangesRepository {
+    val count = MutableStateFlow(initialCount)
+    override fun observePendingCount(): Flow<Int> = count
+}
+
+class TestAppContainer(
+    override val backendConfigured: Boolean,
+    override val authRepository: AuthRepository,
+    override val pendingChangesRepository: PendingChangesRepository,
+) : AppContainer
+
+fun installTestContainer(
+    authRepository: AuthRepository,
+    pendingChangesRepository: PendingChangesRepository = TestPendingChangesRepository(),
+    backendConfigured: Boolean = true,
+) {
+    AppGraphProvider.installForTests {
+        TestAppContainer(
+            backendConfigured = backendConfigured,
+            authRepository = authRepository,
+            pendingChangesRepository = pendingChangesRepository,
+        )
+    }
+}
+
+fun authenticatedStore(
+    role: UserRole = UserRole.OWNER,
+): FakeCatchLogStore {
+    val userId = if (role == UserRole.OWNER) "owner-1" else "captain-1"
+    val profile = UserProfile(
+        id = userId,
+        fullName = if (role == UserRole.OWNER) "Owner One" else "Captain One",
+        phone = null,
+        businessId = "business-1",
+        role = role,
+        createdAt = 1_000L,
+        localUpdatedAt = 1_000L,
+        remoteUpdatedAt = 1_000L,
+        syncState = SyncState.CLEAN,
+        lastSyncError = null,
+    )
+    val business = Business(
+        id = "business-1",
+        ownerId = "owner-1",
+        name = "Business One",
+        currencyCode = "DZD",
+        createdAt = 1_000L,
+        localUpdatedAt = 1_000L,
+        remoteUpdatedAt = 1_000L,
+        syncState = SyncState.CLEAN,
+        lastSyncError = null,
+    )
+    return FakeCatchLogStore(
+        clock = { 2_000L },
+        initialSession = SessionState.Authenticated(userId, "$userId@example.test"),
+        initialProfile = profile,
+        initialBusiness = business,
+    )
+}
+
+fun fakeAuth(store: FakeCatchLogStore): FakeAuthRepository = FakeAuthRepository(store)

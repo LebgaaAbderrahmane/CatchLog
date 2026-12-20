@@ -35,7 +35,7 @@ class MainPlaceholderFragment : Fragment() {
         )
 
         binding.profileButton.setOnClickListener {
-            findNavController().navigateSingleTop(R.id.profilePlaceholderFragment)
+            findNavController().navigateSingleTop(R.id.profileFragment)
         }
         binding.syncButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.syncPlaceholderFragment)

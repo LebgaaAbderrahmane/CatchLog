@@ -8,6 +8,7 @@ import androidx.room.TypeConverters
 import com.lebgaa.catchlog.data.local.dao.BusinessDao
 import com.lebgaa.catchlog.data.local.dao.CatchEntryDao
 import com.lebgaa.catchlog.data.local.dao.ExpenseDao
+import com.lebgaa.catchlog.data.local.dao.PendingChangesDao
 import com.lebgaa.catchlog.data.local.dao.ProfileDao
 import com.lebgaa.catchlog.data.local.dao.SaleDao
 import com.lebgaa.catchlog.data.local.dao.TripDao
@@ -42,6 +43,7 @@ abstract class CatchLogDatabase : RoomDatabase() {
     abstract fun catchEntryDao(): CatchEntryDao
     abstract fun expenseDao(): ExpenseDao
     abstract fun saleDao(): SaleDao
+    abstract fun pendingChangesDao(): PendingChangesDao
 
     companion object {
         const val DATABASE_NAME = "catchlog.db"

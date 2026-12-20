@@ -12,7 +12,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min"
-        app:title="@string/nav_auth_title" />
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/nav_profile_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -26,63 +27,71 @@
             android:orientation="vertical"
             android:padding="@dimen/spacing_large">
 
-            <ImageView
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:layout_gravity="center_horizontal"
-                android:contentDescription="@string/catchlog_logo_description"
-                android:src="@drawable/ic_catchlog" />
-
             <TextView
+                android:id="@+id/profileName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:text="@string/catchlog_tagline"
+                android:textColor="@color/catchlog_text_primary"
+                android:textSize="@dimen/text_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/profileEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
                 android:textColor="@color/catchlog_text_secondary"
                 android:textSize="@dimen/text_body" />
 
             <TextView
+                android:id="@+id/profileRole"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_large"
-                android:text="@string/nav_auth_message"
+                android:layout_marginTop="@dimen/spacing_small"
                 android:textColor="@color/catchlog_text_primary"
                 android:textSize="@dimen/text_body" />
 
+            <TextView
+                android:id="@+id/unassignedNotice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:background="@drawable/bg_foundation_status"
+                android:padding="@dimen/spacing_medium"
+                android:text="@string/profile_unassigned_notice"
+                android:textColor="@color/catchlog_text_primary"
+                android:textSize="@dimen/text_caption"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/profileError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/catchlog_error"
+                android:textSize="@dimen/text_body"
+                android:visibility="gone" />
+
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/ownerLandingButton"
+                android:id="@+id/logoutButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_large"
                 android:minHeight="@dimen/touch_target_min"
-                android:text="@string/nav_owner_landing_button" />
+                android:text="@string/profile_logout" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/captainLandingButton"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
+            <ProgressBar
+                android:id="@+id/logoutProgress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/spacing_small"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/nav_captain_landing_button" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/businessSetupButton"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_small"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/nav_business_setup_button" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/sampleFormButton"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_small"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/nav_sample_form_button" />
+                android:contentDescription="@string/profile_logging_out"
+                android:indeterminate="true"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

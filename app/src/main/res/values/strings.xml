@@ -17,6 +17,7 @@
     <string name="nav_sample_form_button">Sample form</string>
     <string name="nav_business_setup_title">Business setup</string>
     <string name="nav_business_setup_message">Owner business creation and Captain invite/join are implemented in CL-012.</string>
+    <string name="nav_business_setup_pending_message">Business setup is completed in CL-012.</string>
     <string name="nav_continue_to_main">Continue to landing</string>
     <string name="nav_back">Back</string>
     <string name="nav_owner_landing_title">Owner landing</string>
@@ -54,7 +55,7 @@
     <string name="validation_too_long">This value is too long</string>
     <string name="validation_out_of_range">Enter a value in the allowed range</string>
     <string name="validation_invalid_format">Enter a valid value</string>
-    <string name="validation_duplicate_name">This name is already in use</string>
+    <string name="validation_duplicate_name">This value is already in use</string>
     <string name="validation_invalid_date_range">Enter a valid date range</string>
     <string name="validation_invalid_invite">The invite code is not valid</string>
 
@@ -69,4 +70,41 @@
     <string name="state_retry">Retry</string>
 
     <string name="action_cancel">Cancel</string>
+
+    <!-- Identity screens -->
+    <string name="auth_backend_not_configured_notice">Development backend is not configured. Add supabase.url and supabase.publishableKey to local.properties for connected features.</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_full_name_label">Full name</string>
+    <string name="auth_business_name_label">Business name</string>
+    <string name="auth_currency_label">Currency code (three uppercase letters)</string>
+    <string name="auth_invite_code_label">Captain invite code</string>
+    <string name="auth_login_title">Sign in</string>
+    <string name="auth_login_submit">Sign in</string>
+    <string name="auth_login_submitting">Signing in…</string>
+    <string name="auth_login_create_owner">Create Owner account</string>
+    <string name="auth_login_join_captain">Join as Captain</string>
+    <string name="auth_signup_owner_title">Create Owner account</string>
+    <string name="auth_signup_captain_title">Join as Captain</string>
+    <string name="auth_signup_owner_submit">Create business</string>
+    <string name="auth_signup_captain_submit">Join business</string>
+    <string name="auth_signup_submitting">Creating account…</string>
+    <string name="auth_check_email_title">Check your email</string>
+    <string name="auth_check_email_message">We sent a confirmation link to %1$s. Confirm your email, then return to sign in.</string>
+    <string name="auth_check_email_back">Back to sign in</string>
+    <string name="auth_error_invalid_credentials">Email or password is incorrect.</string>
+    <string name="auth_error_network_required">Connectivity is required for this action. Check your connection and try again.</string>
+    <string name="auth_error_authentication_required">Your session is no longer valid. Sign in again.</string>
+    <string name="auth_error_permission_denied">This action is not available for this account.</string>
+    <string name="auth_error_unexpected">Something went wrong. Try again.</string>
+
+    <!-- Profile and logout -->
+    <string name="profile_role_label">Role: %1$s</string>
+    <string name="profile_role_unassigned">Unassigned</string>
+    <string name="profile_unassigned_notice">Your account is not currently assigned to a business. You can sign out or wait for an Owner invitation.</string>
+    <string name="profile_logout">Log out</string>
+    <string name="profile_logging_out">Logging out…</string>
+    <string name="profile_logout_pending_title">Unsynced changes</string>
+    <string name="profile_logout_pending_message">There are %1$d unsynced local changes. Logging out keeps them on this device, but they cannot sync until you sign in again.</string>
+    <string name="profile_logout_confirm">Log out anyway</string>
 </resources>

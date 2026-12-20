@@ -19,8 +19,9 @@ class MainActivityTest {
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     @Test
-    fun launcherDisplaysAuthShell() {
+    fun unconfiguredPlaceholderBuildShowsLoginAndBackendNotice() {
         onView(withId(R.id.toolbar)).check(matches(isDisplayed()))
-        onView(withText(R.string.nav_auth_title)).check(matches(isDisplayed()))
+        onView(withText(R.string.auth_login_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.backendNotice)).check(matches(isDisplayed()))
     }
 }

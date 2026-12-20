@@ -2,31 +2,49 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/authPlaceholderFragment">
+    app:startDestination="@id/sessionGateFragment">
 
     <fragment
-        android:id="@+id/authPlaceholderFragment"
-        android:name="com.lebgaa.catchlog.ui.auth.AuthPlaceholderFragment"
-        android:label="@string/nav_auth_title">
+        android:id="@+id/sessionGateFragment"
+        android:name="com.lebgaa.catchlog.ui.session.SessionGateFragment"
+        android:label="@string/app_name" />
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.lebgaa.catchlog.ui.auth.LoginFragment"
+        android:label="@string/auth_login_title">
         <action
-            android:id="@+id/action_auth_to_business_setup"
-            app:destination="@id/businessSetupPlaceholderFragment" />
+            android:id="@+id/action_login_to_signup_owner"
+            app:destination="@id/signupOwnerFragment" />
         <action
-            android:id="@+id/action_auth_to_main"
-            app:destination="@id/mainPlaceholderFragment" />
-        <action
-            android:id="@+id/action_auth_to_sample_form"
-            app:destination="@id/sampleFormFragment" />
+            android:id="@+id/action_login_to_signup_captain"
+            app:destination="@id/signupCaptainFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/signupOwnerFragment"
+        android:name="com.lebgaa.catchlog.ui.auth.SignupFragment"
+        android:label="@string/auth_signup_owner_title">
+        <argument
+            android:name="mode"
+            android:defaultValue="OWNER"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/signupCaptainFragment"
+        android:name="com.lebgaa.catchlog.ui.auth.SignupFragment"
+        android:label="@string/auth_signup_captain_title">
+        <argument
+            android:name="mode"
+            android:defaultValue="CAPTAIN"
+            app:argType="string" />
     </fragment>
 
     <fragment
         android:id="@+id/businessSetupPlaceholderFragment"
         android:name="com.lebgaa.catchlog.ui.business.BusinessSetupPlaceholderFragment"
-        android:label="@string/nav_business_setup_title">
-        <action
-            android:id="@+id/action_business_setup_to_main"
-            app:destination="@id/mainPlaceholderFragment" />
-    </fragment>
+        android:label="@string/nav_business_setup_title" />
 
     <fragment
         android:id="@+id/mainPlaceholderFragment"
@@ -38,20 +56,16 @@
             app:argType="string" />
         <action
             android:id="@+id/action_main_to_profile"
-            app:destination="@id/profilePlaceholderFragment" />
+            app:destination="@id/profileFragment" />
         <action
             android:id="@+id/action_main_to_sync"
             app:destination="@id/syncPlaceholderFragment" />
     </fragment>
 
     <fragment
-        android:id="@+id/profilePlaceholderFragment"
-        android:name="com.lebgaa.catchlog.ui.profile.ProfilePlaceholderFragment"
-        android:label="@string/nav_profile_title">
-        <action
-            android:id="@+id/action_profile_to_sync"
-            app:destination="@id/syncPlaceholderFragment" />
-    </fragment>
+        android:id="@+id/profileFragment"
+        android:name="com.lebgaa.catchlog.ui.profile.ProfileFragment"
+        android:label="@string/nav_profile_title" />
 
     <fragment
         android:id="@+id/syncPlaceholderFragment"

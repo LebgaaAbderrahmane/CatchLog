@@ -1,0 +1,102 @@
+package com.lebgaa.catchlog.ui.profile
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
+import com.lebgaa.catchlog.CatchLogApplication
+import com.lebgaa.catchlog.R
+import com.lebgaa.catchlog.databinding.FragmentProfileBinding
+import com.lebgaa.catchlog.domain.model.UserRole
+import com.lebgaa.catchlog.ui.common.ConfirmationDialog
+import kotlinx.coroutines.launch
+
+class ProfileFragment : Fragment() {
+
+    private var _binding: FragmentProfileBinding? = null
+    private val binding get() = requireNotNull(_binding)
+
+    private val viewModel: ProfileViewModel by viewModels {
+        val container = (requireContext().applicationContext as CatchLogApplication).container
+        ProfileViewModel.factory(
+            authRepository = container.authRepository,
+            pendingChangesRepository = container.pendingChangesRepository,
+        )
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        _binding = FragmentProfileBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.logoutButton.setOnClickListener { viewModel.onLogoutRequested() }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { viewModel.state.collect(::render) }
+                launch {
+                    viewModel.events.collect { event ->
+                        when (event) {
+                            is ProfileEvent.ShowLogoutWarning -> showLogoutWarning(event.pendingCount)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun render(state: ProfileUiState) {
+        binding.profileName.text = state.fullName
+        binding.profileEmail.text = state.email
+        binding.profileRole.text = getString(
+            R.string.profile_role_label,
+            getString(
+                when (state.role) {
+                    UserRole.OWNER -> R.string.nav_role_label_owner
+                    UserRole.CAPTAIN -> R.string.nav_role_label_captain
+                    null -> R.string.profile_role_unassigned
+                },
+            ),
+        )
+        binding.unassignedNotice.isVisible = state.role == null && state.businessId == null
+
+        binding.profileError.isVisible = state.errorRes != null
+        state.errorRes?.let { binding.profileError.setText(it) }
+
+        binding.logoutButton.isEnabled = !state.isLoggingOut
+        binding.logoutProgress.isVisible = state.isLoggingOut
+        binding.logoutButton.setText(
+            if (state.isLoggingOut) R.string.profile_logging_out else R.string.profile_logout,
+        )
+    }
+
+    private fun showLogoutWarning(pendingCount: Int) {
+        ConfirmationDialog.show(
+            context = requireContext(),
+            titleRes = R.string.profile_logout_pending_title,
+            messageRes = R.string.profile_logout_pending_message,
+            confirmRes = R.string.profile_logout_confirm,
+            onConfirm = { viewModel.onLogoutConfirmed() },
+            messageArgs = arrayOf(pendingCount),
+        )
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}

@@ -2,6 +2,8 @@ package com.lebgaa.catchlog.ui
 
 import android.os.SystemClock
 import androidx.annotation.StringRes
+import androidx.navigation.fragment.NavHostFragment
+import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
@@ -12,25 +14,42 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
-import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.lebgaa.catchlog.AppGraphProvider
 import com.lebgaa.catchlog.R
+import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
 import com.lebgaa.catchlog.ui.main.MainActivity
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
+import org.junit.After
 import org.junit.Assert.fail
-import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SampleFormTest {
 
-    @get:Rule
-    val activityRule = ActivityScenarioRule(MainActivity::class.java)
+    private var scenario: ActivityScenario<MainActivity>? = null
+
+    @Before
+    fun setUp() {
+        installTestContainer(fakeAuth(FakeCatchLogStore()))
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+    }
+
+    @After
+    fun tearDown() {
+        scenario?.close()
+        AppGraphProvider.reset()
+    }
 
     private fun openSampleForm() {
-        onView(withId(R.id.sampleFormButton)).perform(click())
+        scenario?.onActivity { activity ->
+            val navHost = activity.supportFragmentManager
+                .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+            navHost.navController.navigate(R.id.sampleFormFragment)
+        }
         onView(withText(R.string.sample_form_title)).check(matches(isDisplayed()))
     }
 
@@ -95,7 +114,7 @@ class SampleFormTest {
         onView(withId(R.id.quantityEdit)).perform(replaceText("12"))
         onView(withId(R.id.dateEdit)).perform(replaceText("2026-12-20"))
 
-        activityRule.scenario.recreate()
+        scenario?.recreate()
 
         onView(withText(R.string.sample_form_title)).check(matches(isDisplayed()))
         onView(withId(R.id.nameEdit)).check(matches(withText("Sample vessel")))
