@@ -112,6 +112,9 @@ class MainActivity : AppCompatActivity() {
             R.id.vesselListFragment,
             R.id.vesselDetailFragment,
             R.id.vesselEditorFragment,
+            R.id.tripListFragment,
+            R.id.tripDetailFragment,
+            R.id.tripEditorFragment,
             R.id.syncPlaceholderFragment,
             -> return
 

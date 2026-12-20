@@ -4,6 +4,9 @@ import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
+import com.lebgaa.catchlog.domain.repository.ReportRepository
+import com.lebgaa.catchlog.domain.repository.TripEntryRepository
+import com.lebgaa.catchlog.domain.repository.TripRepository
 import com.lebgaa.catchlog.domain.repository.VesselRepository
 
 /**
@@ -15,6 +18,9 @@ interface AppContainer {
     val authRepository: AuthRepository
     val businessRepository: BusinessRepository
     val vesselRepository: VesselRepository
+    val tripRepository: TripRepository
+    val tripEntryRepository: TripEntryRepository
+    val reportRepository: ReportRepository
     val membershipProvider: MembershipProvider
     val pendingChangesRepository: PendingChangesRepository
 
