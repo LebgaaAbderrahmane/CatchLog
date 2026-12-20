@@ -1,35 +1,35 @@
 # Supabase Backend
 
-This directory is reserved for reproducible CatchLog backend migrations and server-side functions. **The initial foundation does not create or configure a remote Supabase project.**
+This directory contains the reproducible CatchLog database migrations, development Auth configuration, and server-side function area. The repository itself never creates or configures a hosted Supabase project and never stores remote credentials.
 
-## Planned components
+## Implemented baseline
 
-- Postgres tables for businesses, profiles, Captain invites, vessels, trips, catches, expenses, and sales.
-- Trusted registration/invitation functions.
-- RLS policies implementing the matrix in `docs/04_DATA_AND_SYNC.md`.
-- A `delete-account` Edge Function using a verified caller JWT and server-only admin credentials.
+- `config.jsonc` — local development Supabase CLI configuration with email/password Auth, minimum password length 8, and development-only email confirmation disabled.
+- `migrations/20261220090000_initial_catchlog_schema.sql` — all eight tables, constraints, indices, `updated_at` triggers, RLS baseline, and narrow own-profile/business/Owner-invite policies.
+- `migrations/20261220091000_membership_rpcs.sql` — `register_owner`, `register_captain`, and `create_captain_invite` security-definer RPCs.
+- `functions/` — reserved for the secured `delete-account` Edge Function in `CL-014`.
+
+`CL-026` adds operational RLS policies/grants and the direct PostgREST cross-business authorization matrix.
 
 ## Migration workflow
 
-1. Create a **development** Supabase project through the dashboard.
-2. Install/use Supabase CLI as described in `docs/07_SETUP.md`.
-3. Link the CLI to the development project.
-4. Add forward-only SQL files under `migrations/` through their assigned issues.
-5. Review migrations and RLS tests before `db push`.
-6. Never edit an already-shared applied migration without coordinating a corrective migration.
-
-Example commands, only after the files and credentials exist:
+1. Create or open the **development** Supabase project in the dashboard.
+2. Enable email/password Auth. Disable email confirmation only in the development project for the MVP demo; production must enable it and handle check-email state.
+3. Copy the project URL and publishable/anon key into untracked `local.properties` only.
+4. Link the CLI and push the ordered migration files:
 
 ```bash
-npx supabase@latest login
 npx supabase@latest link --project-ref YOUR_PROJECT_REF
 npx supabase@latest db push
 ```
 
+5. Never edit an already-applied shared migration silently. Add a new forward migration and coordinate timestamps with the other owner.
+6. Never deploy or embed the service-role key in Android. Function secrets belong only in Supabase function secrets.
+
 ## Development settings
 
-Email confirmation may be disabled only in the development project to simplify the four-week demo. This must be visibly documented and reversed with an appropriate confirmation flow before production. Do not weaken RLS or use the service-role key in Android to simplify development.
+Email confirmation may be disabled only in the development project to simplify the four-week demo. This is documented in `docs/22_CL-009_IMPLEMENTATION.md` and must be reversed with an appropriate confirmation flow before production. Do not weaken RLS or use the service-role key in Android to simplify development.
 
 ## Verification
 
-Apply migrations from a clean development database and execute the anonymous/Owner/Captain/cross-business tests in `docs/08_TESTING.md`. Database implementation is not considered complete merely because tables appear in the dashboard.
+Apply migrations from a clean database and verify unauthenticated denial plus Owner/Captain/cross-business behavior. `docs/22_CL-009_IMPLEMENTATION.md` records local PostgreSQL 17 verification for the baseline; `CL-026` and `CL-031` record the direct PostgREST RLS matrix evidence.
