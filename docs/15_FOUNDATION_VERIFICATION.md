@@ -36,10 +36,10 @@ AGP 8.13 is within the supported range of this Android Studio installation. No A
 |---|---|---|
 | `gradle wrapper --gradle-version 8.13` | Passed | Official Gradle 8.13 distribution generated the wrapper. |
 | `:app:assembleDebug` | **Passed** | `app-debug.apk` generated successfully. |
-| `:app:testDebugUnitTest` | **Passed (NO-SOURCE)** | No product JVM tests exist yet; CL-007 still requires its sample JVM test. |
+| `:app:testDebugUnitTest` | **Passed (NO-SOURCE at initial import)** | Sample JVM test added and verified in [CL-007 Implementation Record](21_CL-007_IMPLEMENTATION.md). |
 | `:app:lintDebug` | **Passed** | HTML report generated successfully. |
 | `:app:assembleDebugAndroidTest` | **Passed** | Launcher instrumented test and test APK compiled successfully. |
-| `:app:connectedDebugAndroidTest` | Stopped after prolonged hang | After user-authorized removal of the conflicting installation, the test started one case but did not complete. It was stopped; no assertion failure was reported. CL-007 remains open for baseline test completion. |
+| `:app:connectedDebugAndroidTest` | Stopped after prolonged hang | After user-authorized removal of the conflicting installation, the test started one case but did not complete. It was stopped; no assertion failure was reported. The launcher test and baseline completion are recorded in [CL-007 Implementation Record](21_CL-007_IMPLEMENTATION.md). |
 | Manual `MainActivity` launch on phone | **Passed** | The app installed and launched on the physical Android 11/API 30 device; the CatchLog placeholder screen was visually verified. |
 
 Final command:
