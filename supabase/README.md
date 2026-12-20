@@ -37,3 +37,7 @@ Email confirmation may be disabled only in the development project to simplify t
 ## Verification
 
 Apply migrations from a clean database and verify unauthenticated denial plus Owner/Captain/cross-business behavior. `docs/22_CL-009_IMPLEMENTATION.md` records local PostgreSQL 17 verification for the baseline; `docs/27_CL-026_OPERATIONAL_RLS.md` and `tests/cl026/` record the local PostgreSQL and PostgREST RLS matrix evidence; `CL-031` will repeat it against the configured development project.
+
+## Synthetic development seed
+
+`seeds/seed_dev.py` creates clearly marked synthetic demo fixtures (two businesses, Owners/Captains, vessels, Draft/Active/Submitted trips, catches, expenses, sales) using the Admin API and PostgREST service-role access. It is development/demo-only and requires `SUPABASE_URL` plus server-only `SUPABASE_SERVICE_ROLE_KEY` environment variables; no key is stored in the repository or Android. See `seeds/README.md` for the demo accounts and usage.
