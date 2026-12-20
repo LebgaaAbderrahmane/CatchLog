@@ -1,9 +1,11 @@
 package com.lebgaa.catchlog.ui.trips
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -23,9 +25,11 @@ import com.lebgaa.catchlog.ui.common.ConfirmationDialog
 import com.lebgaa.catchlog.ui.common.DisplayFormat
 import com.lebgaa.catchlog.ui.common.FormParsers
 import com.lebgaa.catchlog.ui.common.ScreenState
+import com.lebgaa.catchlog.report.ReportCsvWriter
 import com.lebgaa.catchlog.ui.entries.EntryListFragment
 import com.lebgaa.catchlog.ui.entries.EntryType
 import com.lebgaa.catchlog.ui.navigation.navigateSingleTop
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class TripDetailFragment : Fragment() {
@@ -33,6 +37,10 @@ class TripDetailFragment : Fragment() {
     private var _binding: FragmentTripDetailBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val tripId: String get() = requireArguments().getString(ARG_TRIP_ID).orEmpty()
+
+    private val exportLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri -> handleExportUri(uri) }
 
     private val viewModel: TripDetailViewModel by viewModels {
         val container = (requireContext().applicationContext as CatchLogApplication).container
@@ -66,6 +74,7 @@ class TripDetailFragment : Fragment() {
         binding.deleteButton.setOnClickListener { confirmDelete() }
         binding.startButton.setOnClickListener { viewModel.startTrip() }
         binding.submitButton.setOnClickListener { viewModel.submitTrip() }
+        binding.exportButton.setOnClickListener { viewModel.createExport() }
         binding.catchesButton.setOnClickListener {
             findNavController().navigateSingleTop(
                 R.id.entryListFragment,
@@ -98,7 +107,10 @@ class TripDetailFragment : Fragment() {
                 launch { viewModel.state.collect(::render) }
                 launch {
                     viewModel.events.collect { event ->
-                        if (event == TripDetailEvent.Deleted) findNavController().navigateUp()
+                        when (event) {
+                            TripDetailEvent.Deleted -> findNavController().navigateUp()
+                            is TripDetailEvent.ExportReady -> exportLauncher.launch(event.fileName)
+                        }
                     }
                 }
             }
@@ -171,6 +183,14 @@ class TripDetailFragment : Fragment() {
 
         binding.detailError.isVisible = state.errorRes != null
         state.errorRes?.let { binding.detailError.setText(it) }
+
+        binding.exportButton.isEnabled = !state.isExporting && !state.isMutating
+        binding.exportButton.setText(
+            if (state.isExporting) R.string.trip_exporting else R.string.trip_export_csv,
+        )
+        binding.exportProgress.isVisible = state.isExporting
+        binding.exportError.isVisible = state.exportErrorRes != null
+        state.exportErrorRes?.let { binding.exportError.setText(it) }
     }
 
     private fun renderSummary(summary: TripFinancialSummary?) {
@@ -198,6 +218,33 @@ class TripDetailFragment : Fragment() {
         binding.catchesButton.text = getString(R.string.trip_catches_button, summary.catchCount)
         binding.expensesButton.text = getString(R.string.trip_expenses_button, summary.expenseCount)
         binding.salesButton.text = getString(R.string.trip_sales_button, summary.saleCount)
+    }
+
+    private fun handleExportUri(uri: Uri?) {
+        if (uri == null) {
+            viewModel.clearPendingExport()
+            viewLifecycleOwner.lifecycleScope.launch {
+                Snackbar.make(binding.root, R.string.trip_export_cancelled, Snackbar.LENGTH_SHORT).show()
+            }
+            return
+        }
+        val csv = viewModel.pendingExportCsv()
+        if (csv == null) {
+            viewModel.onExportWriteFinished(false)
+            return
+        }
+        val resolver = requireContext().applicationContext.contentResolver
+        viewModel.setExporting(true)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ok = ReportCsvWriter.write(csv) { resolver.openOutputStream(uri) }
+            viewModel.clearPendingExport()
+            viewModel.onExportWriteFinished(ok)
+            Snackbar.make(
+                binding.root,
+                if (ok) R.string.trip_export_success else R.string.trip_export_failed,
+                Snackbar.LENGTH_SHORT,
+            ).show()
+        }
     }
 
     private fun confirmDelete() {
