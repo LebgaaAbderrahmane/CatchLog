@@ -95,6 +95,16 @@
                 android:layout_marginTop="@dimen/spacing_small"
                 android:minHeight="@dimen/touch_target_min"
                 android:text="@string/nav_sync_controls" />
+
+            <TextView
+                android:id="@+id/syncSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/sync_landing_not_synced"
+                android:textColor="@color/catchlog_text_secondary"
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -6,15 +6,31 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentMainPlaceholderBinding
 import com.lebgaa.catchlog.ui.navigation.navigateSingleTop
+import com.lebgaa.catchlog.ui.sync.SyncText
+import com.lebgaa.catchlog.ui.sync.SyncViewModel
+import kotlinx.coroutines.launch
 
 class MainPlaceholderFragment : Fragment() {
 
     private var _binding: FragmentMainPlaceholderBinding? = null
     private val binding get() = requireNotNull(_binding)
+
+    private val syncViewModel: SyncViewModel by viewModels {
+        val container = (requireContext().applicationContext as CatchLogApplication).container
+        SyncViewModel.factory(
+            syncRepository = container.syncRepository,
+            connectivityMonitor = container.connectivityMonitor,
+        )
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,6 +66,14 @@ class MainPlaceholderFragment : Fragment() {
         }
         binding.syncButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.syncPlaceholderFragment)
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                syncViewModel.state.collect { state ->
+                    binding.syncSummary.text = SyncText.landingSummary(requireContext(), state)
+                }
+            }
         }
     }
 

@@ -48,9 +48,8 @@ class AppShellTest {
 
         onView(withId(R.id.syncButton)).perform(click())
         onView(withText(R.string.nav_sync_title)).check(matches(isDisplayed()))
-        onView(withText(R.string.state_offline)).check(matches(isDisplayed()))
-        onView(withId(R.id.state_action)).perform(click())
-        onView(withText(R.string.nav_sync_retry_message)).check(matches(isDisplayed()))
+        onView(withId(R.id.syncNowButton)).check(matches(isDisplayed()))
+        onView(withText(R.string.sync_state_not_synced)).check(matches(isDisplayed()))
         androidx.test.espresso.Espresso.pressBack()
         onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
     }
@@ -76,6 +75,6 @@ class AppShellTest {
         scenario?.recreate()
 
         onView(withText(R.string.nav_sync_title)).check(matches(isDisplayed()))
-        onView(withText(R.string.state_offline)).check(matches(isDisplayed()))
+        onView(withId(R.id.syncNowButton)).check(matches(isDisplayed()))
     }
 }

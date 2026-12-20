@@ -17,6 +17,7 @@ import androidx.navigation.fragment.findNavController
 import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentTripDetailBinding
+import com.lebgaa.catchlog.domain.model.ConflictResolution
 import com.lebgaa.catchlog.domain.model.Trip
 import com.lebgaa.catchlog.domain.model.TripFinancialSummary
 import com.lebgaa.catchlog.domain.model.TripStatus
@@ -50,6 +51,7 @@ class TripDetailFragment : Fragment() {
             container.reportRepository,
             container.membershipProvider,
             tripId,
+            syncRepository = container.syncRepository,
         )
     }
 
@@ -75,6 +77,8 @@ class TripDetailFragment : Fragment() {
         binding.startButton.setOnClickListener { viewModel.startTrip() }
         binding.submitButton.setOnClickListener { viewModel.submitTrip() }
         binding.exportButton.setOnClickListener { viewModel.createExport() }
+        binding.keepLocalButton.setOnClickListener { viewModel.keepLocalConflict() }
+        binding.useServerButton.setOnClickListener { confirmUseServer() }
         binding.catchesButton.setOnClickListener {
             findNavController().navigateSingleTop(
                 R.id.entryListFragment,
@@ -110,6 +114,15 @@ class TripDetailFragment : Fragment() {
                         when (event) {
                             TripDetailEvent.Deleted -> findNavController().navigateUp()
                             is TripDetailEvent.ExportReady -> exportLauncher.launch(event.fileName)
+                            is TripDetailEvent.ConflictResolved -> Snackbar.make(
+                                binding.root,
+                                if (event.resolution == ConflictResolution.KEEP_LOCAL) {
+                                    R.string.trip_conflict_resolved_local
+                                } else {
+                                    R.string.trip_conflict_resolved_server
+                                },
+                                Snackbar.LENGTH_LONG,
+                            ).show()
                         }
                     }
                 }
@@ -129,7 +142,31 @@ class TripDetailFragment : Fragment() {
         binding.tripContent.isVisible = trip != null && !state.isLoading
         if (trip == null) return
         renderTrip(trip, state)
+        renderConflict(trip, state)
         renderSummary(state.summary)
+    }
+
+    private fun renderConflict(trip: Trip, state: TripDetailUiState) {
+        binding.conflictSection.isVisible = state.hasConflict
+        if (!state.hasConflict) return
+
+        val localEdit = FormParsers.formatUtcDateTime(trip.localUpdatedAt)
+        val serverBase = trip.remoteUpdatedAt?.let { FormParsers.formatUtcDateTime(it) }
+            ?: getString(R.string.trip_conflict_no_server_base)
+        binding.conflictMessage.text = getString(
+            R.string.trip_conflict_message,
+            localEdit,
+            serverBase,
+        )
+        binding.conflictOwnerNotice.isVisible = !state.isAssignedCaptain
+        binding.conflictActions.isVisible = state.isAssignedCaptain
+        binding.keepLocalButton.isEnabled =
+            state.canKeepLocalConflict && !state.isResolvingConflict
+        binding.useServerButton.isEnabled =
+            state.canUseServerConflict && !state.isResolvingConflict
+        binding.conflictProgress.isVisible = state.isResolvingConflict
+        binding.conflictError.isVisible = state.conflictErrorRes != null
+        state.conflictErrorRes?.let { binding.conflictError.setText(it) }
     }
 
     private fun renderTrip(trip: Trip, state: TripDetailUiState) {
@@ -166,10 +203,10 @@ class TripDetailFragment : Fragment() {
         binding.deleteButton.isVisible = state.canDelete
         binding.startButton.isVisible = state.canStart
         binding.submitButton.isVisible = state.canSubmit
-        binding.editButton.isEnabled = !state.isMutating
-        binding.deleteButton.isEnabled = !state.isMutating
-        binding.startButton.isEnabled = !state.isMutating
-        binding.submitButton.isEnabled = !state.isMutating
+        binding.editButton.isEnabled = !state.isMutating && !state.isResolvingConflict
+        binding.deleteButton.isEnabled = !state.isMutating && !state.isResolvingConflict
+        binding.startButton.isEnabled = !state.isMutating && !state.isResolvingConflict
+        binding.submitButton.isEnabled = !state.isMutating && !state.isResolvingConflict
         binding.actionProgress.isVisible = state.isMutating
         binding.startButton.setText(
             if (state.isMutating && state.canStart) R.string.trip_starting else R.string.trip_start,
@@ -245,6 +282,16 @@ class TripDetailFragment : Fragment() {
                 Snackbar.LENGTH_SHORT,
             ).show()
         }
+    }
+
+    private fun confirmUseServer() {
+        ConfirmationDialog.show(
+            context = requireContext(),
+            titleRes = R.string.trip_conflict_use_server_title,
+            messageRes = R.string.trip_conflict_use_server_message,
+            confirmRes = R.string.trip_conflict_use_server_confirm,
+            onConfirm = { viewModel.useServerConflict() },
+        )
     }
 
     private fun confirmDelete() {

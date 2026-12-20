@@ -14,6 +14,7 @@ import com.lebgaa.catchlog.data.local.toEntity
 import com.lebgaa.catchlog.domain.common.ActiveMembership
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.Business
+import com.lebgaa.catchlog.domain.model.ConflictResolution
 import com.lebgaa.catchlog.domain.model.CatchEntry
 import com.lebgaa.catchlog.domain.model.Expense
 import com.lebgaa.catchlog.domain.model.ExpenseCategory
@@ -30,6 +31,7 @@ import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.model.Vessel
 import com.lebgaa.catchlog.domain.result.AppError
 import com.lebgaa.catchlog.domain.result.AppResult
+import com.lebgaa.catchlog.domain.result.TripOperation
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -1090,6 +1092,327 @@ class RoomSyncRepositoryTest {
             assertEquals(0, finished.pendingCount)
             assertEquals(80_000L, finished.lastSuccessfulSyncAt)
             assertNull(finished.lastError)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun keepLocalConflictUpdatesBaseTimestampAndRetriesToOverwriteRemote() = runBlocking {
+        val db = openMemoryDatabase()
+        try {
+            val remote = FakeSyncRemote()
+            seedCommon(db, remote)
+            val localTrip = trip(
+                id = "trip-conflict",
+                notes = "local edit",
+                syncState = SyncState.PENDING,
+                remoteUpdatedAt = 1_000L,
+            )
+            val localCatch = catchEntry(
+                id = "catch-conflict",
+                tripId = "trip-conflict",
+                notes = "local catch edit",
+                syncState = SyncState.PENDING,
+                remoteUpdatedAt = 1_000L,
+            )
+            db.tripDao().upsert(localTrip.toEntity())
+            db.catchEntryDao().upsert(localCatch.toEntity())
+            remote.trips["trip-conflict"] = remoteCopy(
+                trip(
+                    id = "trip-conflict",
+                    notes = "remote newer",
+                    syncState = SyncState.CLEAN,
+                ),
+                remoteUpdatedAt = 2_000L,
+            )
+            remote.catches["catch-conflict"] = remoteCopy(
+                catchEntry(
+                    id = "catch-conflict",
+                    tripId = "trip-conflict",
+                    notes = "remote catch edit",
+                    syncState = SyncState.CLEAN,
+                ),
+                remoteUpdatedAt = 2_000L,
+            )
+            val repo = repository(db, membership(), remote, clock = { 90_000L })
+
+            val conflictPass = repo.syncNow() as AppResult.Success
+            assertEquals(setOf("trip-conflict"), conflictPass.value.conflictTripIds)
+            assertEquals(
+                SyncState.CONFLICT,
+                db.tripDao().getById("trip-conflict")!!.toDomain().syncState,
+            )
+
+            val resolved = repo.resolveTripConflict(
+                "trip-conflict",
+                ConflictResolution.KEEP_LOCAL,
+            )
+            assertTrue(resolved is AppResult.Success)
+            val retryTrip = db.tripDao().getById("trip-conflict")!!.toDomain()
+            val retryCatch = db.catchEntryDao().getById("catch-conflict")!!.toDomain()
+            assertEquals(SyncState.PENDING, retryTrip.syncState)
+            assertEquals(2_000L, retryTrip.remoteUpdatedAt)
+            assertEquals("local edit", retryTrip.notes)
+            assertEquals(SyncState.PENDING, retryCatch.syncState)
+            assertEquals(2_000L, retryCatch.remoteUpdatedAt)
+            assertEquals("local catch edit", retryCatch.notes)
+
+            val retried = repo.syncNow() as AppResult.Success
+            assertEquals(0, retried.value.pendingCount)
+            assertTrue(retried.value.conflictTripIds.isEmpty())
+            assertEquals("local edit", remote.trips["trip-conflict"]?.notes)
+            assertEquals("local catch edit", remote.catches["catch-conflict"]?.notes)
+            assertEquals(
+                SyncState.CLEAN,
+                db.tripDao().getById("trip-conflict")!!.toDomain().syncState,
+            )
+            assertEquals(
+                SyncState.CLEAN,
+                db.catchEntryDao().getById("catch-conflict")!!.toDomain().syncState,
+            )
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun useServerReplacesOnlySelectedTripAndChildrenAndDiscardsLocalOnlyRows() = runBlocking {
+        val db = openMemoryDatabase()
+        try {
+            val remote = FakeSyncRemote()
+            seedCommon(db, remote)
+            db.tripDao().upsert(
+                trip(
+                    id = "trip-conflict",
+                    notes = "local edit",
+                    syncState = SyncState.CONFLICT,
+                    remoteUpdatedAt = 1_000L,
+                ).toEntity(),
+            )
+            db.catchEntryDao().upsert(
+                catchEntry(
+                    id = "catch-conflict",
+                    tripId = "trip-conflict",
+                    notes = "local catch edit",
+                    syncState = SyncState.CONFLICT,
+                    remoteUpdatedAt = 1_000L,
+                ).toEntity(),
+            )
+            db.catchEntryDao().upsert(
+                catchEntry(
+                    id = "catch-local-only",
+                    tripId = "trip-conflict",
+                    notes = "local only",
+                    syncState = SyncState.CONFLICT,
+                    remoteUpdatedAt = null,
+                ).toEntity(),
+            )
+            val otherTrip = trip(
+                id = "trip-other",
+                notes = "other trip",
+                syncState = SyncState.CLEAN,
+            )
+            val otherCatch = catchEntry(
+                id = "catch-other",
+                tripId = "trip-other",
+                notes = "other catch",
+                syncState = SyncState.CLEAN,
+            )
+            db.tripDao().upsert(otherTrip.toEntity())
+            db.catchEntryDao().upsert(otherCatch.toEntity())
+            remote.trips["trip-conflict"] = remoteCopy(
+                trip(
+                    id = "trip-conflict",
+                    notes = "remote newer",
+                    syncState = SyncState.CLEAN,
+                ),
+                2_000L,
+            )
+            remote.catches["catch-conflict"] = remoteCopy(
+                catchEntry(
+                    id = "catch-conflict",
+                    tripId = "trip-conflict",
+                    notes = "remote catch edit",
+                    syncState = SyncState.CLEAN,
+                ),
+                2_000L,
+            )
+            remote.trips["trip-other"] = remoteCopy(otherTrip, 1_000L)
+            remote.catches["catch-other"] = remoteCopy(otherCatch, 1_000L)
+
+            val repo = repository(db, membership(), remote, clock = { 95_000L })
+            val result = repo.resolveTripConflict("trip-conflict", ConflictResolution.USE_SERVER)
+            assertTrue(result is AppResult.Success)
+
+            val replacedTrip = db.tripDao().getById("trip-conflict")!!.toDomain()
+            assertEquals("remote newer", replacedTrip.notes)
+            assertEquals(SyncState.CLEAN, replacedTrip.syncState)
+            assertEquals(2_000L, replacedTrip.remoteUpdatedAt)
+            val replacedCatch = db.catchEntryDao().getById("catch-conflict")!!.toDomain()
+            assertEquals("remote catch edit", replacedCatch.notes)
+            assertEquals(SyncState.CLEAN, replacedCatch.syncState)
+            assertNull(db.catchEntryDao().getById("catch-local-only"))
+            assertEquals("other trip", db.tripDao().getById("trip-other")?.notes)
+            assertEquals("other catch", db.catchEntryDao().getById("catch-other")?.notes)
+            assertEquals(
+                SyncState.CLEAN,
+                db.tripDao().getById("trip-other")!!.toDomain().syncState,
+            )
+            assertTrue(repo.observeSyncStatus().first().conflictTripIds.isEmpty())
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun keepLocalIsBlockedForSubmittedServerOrRevokedPermissionWhileUseServerRestoresSubmitted() =
+        runBlocking {
+            val db = openMemoryDatabase()
+            try {
+                val remote = FakeSyncRemote()
+                seedCommon(db, remote)
+                val localConflict = trip(
+                    id = "trip-conflict",
+                    notes = "local edit",
+                    syncState = SyncState.CONFLICT,
+                    remoteUpdatedAt = 1_000L,
+                )
+                db.tripDao().upsert(localConflict.toEntity())
+                remote.trips["trip-conflict"] = remoteCopy(
+                    trip(
+                        id = "trip-conflict",
+                        notes = "remote submitted",
+                        status = TripStatus.SUBMITTED,
+                        submittedAt = 2_000L,
+                        syncState = SyncState.CLEAN,
+                    ),
+                    remoteUpdatedAt = 2_000L,
+                )
+                val repo = repository(db, membership(), remote, clock = { 96_000L })
+
+                assertEquals(
+                    AppError.InvalidTripState(TripStatus.SUBMITTED, TripOperation.EDIT_TRIP),
+                    (repo.resolveTripConflict("trip-conflict", ConflictResolution.KEEP_LOCAL)
+                        as AppResult.Failure).error,
+                )
+                val stillConflict = db.tripDao().getById("trip-conflict")!!.toDomain()
+                assertEquals(SyncState.CONFLICT, stillConflict.syncState)
+                assertEquals("local edit", stillConflict.notes)
+
+                assertTrue(
+                    repo.resolveTripConflict("trip-conflict", ConflictResolution.USE_SERVER)
+                        is AppResult.Success,
+                )
+                val restored = db.tripDao().getById("trip-conflict")!!.toDomain()
+                assertEquals(TripStatus.SUBMITTED, restored.status)
+                assertEquals("remote submitted", restored.notes)
+                assertEquals(SyncState.CLEAN, restored.syncState)
+                assertTrue(repo.observeSyncStatus().first().conflictTripIds.isEmpty())
+
+                // Server permission revoked: neither Keep local nor Use server may import/overwrite.
+                db.tripDao().upsert(
+                    restored.copy(
+                        notes = "local again",
+                        syncState = SyncState.CONFLICT,
+                        remoteUpdatedAt = 2_000L,
+                    ).toEntity(),
+                )
+                remote.trips["trip-conflict"] = remoteCopy(
+                    trip(
+                        id = "trip-conflict",
+                        captainId = "captain-2",
+                        notes = "other captain now",
+                        syncState = SyncState.CLEAN,
+                    ),
+                    remoteUpdatedAt = 3_000L,
+                )
+                assertEquals(
+                    AppError.PermissionDenied,
+                    (repo.resolveTripConflict("trip-conflict", ConflictResolution.KEEP_LOCAL)
+                        as AppResult.Failure).error,
+                )
+                assertEquals(
+                    AppError.PermissionDenied,
+                    (repo.resolveTripConflict("trip-conflict", ConflictResolution.USE_SERVER)
+                        as AppResult.Failure).error,
+                )
+                val stillLocal = db.tripDao().getById("trip-conflict")!!.toDomain()
+                assertEquals("local again", stillLocal.notes)
+                assertEquals(SyncState.CONFLICT, stillLocal.syncState)
+            } finally {
+                db.close()
+            }
+        }
+
+    @Test
+    fun resolveRequiresAssignedCaptainExistingConflictAndPullFailurePreservesState() = runBlocking {
+        val db = openMemoryDatabase()
+        try {
+            val remote = FakeSyncRemote()
+            seedCommon(db, remote)
+            val localConflict = trip(
+                id = "trip-conflict",
+                notes = "local edit",
+                syncState = SyncState.CONFLICT,
+                remoteUpdatedAt = 1_000L,
+            )
+            db.tripDao().upsert(localConflict.toEntity())
+            remote.trips["trip-conflict"] = remoteCopy(
+                trip(
+                    id = "trip-conflict",
+                    notes = "remote newer",
+                    syncState = SyncState.CLEAN,
+                ),
+                2_000L,
+            )
+
+            val ownerRepo = repository(
+                db,
+                membership(role = UserRole.OWNER, userId = "owner-1"),
+                remote,
+            )
+            assertEquals(
+                AppError.PermissionDenied,
+                (ownerRepo.resolveTripConflict("trip-conflict", ConflictResolution.KEEP_LOCAL)
+                    as AppResult.Failure).error,
+            )
+            val otherCaptainRepo = repository(
+                db,
+                membership(userId = "captain-2"),
+                remote,
+            )
+            assertEquals(
+                AppError.NotFound,
+                (otherCaptainRepo.resolveTripConflict("trip-conflict", ConflictResolution.KEEP_LOCAL)
+                    as AppResult.Failure).error,
+            )
+
+            val repo = repository(db, membership(), remote)
+            val cleanTrip = trip(id = "trip-clean", syncState = SyncState.CLEAN)
+            db.tripDao().upsert(cleanTrip.toEntity())
+            remote.trips[cleanTrip.id] = remoteCopy(cleanTrip, 1_000L)
+            assertEquals(
+                AppError.NotFound,
+                (repo.resolveTripConflict("trip-clean", ConflictResolution.KEEP_LOCAL)
+                    as AppResult.Failure).error,
+            )
+
+            remote.pullFailure = AppError.Sync(SyncErrorCode.FORBIDDEN)
+            assertEquals(
+                AppError.Sync(SyncErrorCode.FORBIDDEN),
+                (repo.resolveTripConflict("trip-conflict", ConflictResolution.KEEP_LOCAL)
+                    as AppResult.Failure).error,
+            )
+            assertEquals(
+                AppError.Sync(SyncErrorCode.FORBIDDEN),
+                (repo.resolveTripConflict("trip-conflict", ConflictResolution.USE_SERVER)
+                    as AppResult.Failure).error,
+            )
+            val untouched = db.tripDao().getById("trip-conflict")!!.toDomain()
+            assertEquals("local edit", untouched.notes)
+            assertEquals(SyncState.CONFLICT, untouched.syncState)
+            assertEquals(1_000L, untouched.remoteUpdatedAt)
         } finally {
             db.close()
         }

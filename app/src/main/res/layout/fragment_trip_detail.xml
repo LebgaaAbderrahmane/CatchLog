@@ -59,6 +59,90 @@
                     android:textSize="@dimen/text_caption"
                     android:textStyle="bold" />
 
+                <LinearLayout
+                    android:id="@+id/conflictSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:background="@drawable/bg_foundation_status"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_medium"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/conflictTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/trip_conflict_title"
+                        android:textColor="@color/catchlog_error"
+                        android:textSize="@dimen/text_section"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/conflictMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:accessibilityLiveRegion="polite"
+                        android:textColor="@color/catchlog_text_primary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:id="@+id/conflictOwnerNotice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:text="@string/trip_conflict_owner_notice"
+                        android:textColor="@color/catchlog_text_secondary"
+                        android:textSize="@dimen/text_caption"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/conflictActions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_medium"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/keepLocalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="@string/trip_conflict_keep_local" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/useServerButton"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="@string/trip_conflict_use_server" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/conflictProgress"
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:contentDescription="@string/trip_conflict_resolving"
+                        android:indeterminate="true"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/conflictError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:accessibilityLiveRegion="polite"
+                        android:textColor="@color/catchlog_error"
+                        android:textSize="@dimen/text_body"
+                        android:visibility="gone" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/tripReadOnlyNotice"
                     android:layout_width="match_parent"
