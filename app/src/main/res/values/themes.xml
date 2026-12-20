@@ -2,7 +2,14 @@
 <resources>
     <style name="Theme.CatchLog" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/catchlog_primary</item>
+        <item name="colorOnPrimary">@color/catchlog_on_primary</item>
         <item name="colorSecondary">@color/catchlog_secondary</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/catchlog_text_primary</item>
+        <item name="colorSurfaceVariant">@color/catchlog_surface</item>
+        <item name="colorOnSurfaceVariant">@color/catchlog_text_secondary</item>
+        <item name="colorOutline">@color/catchlog_outline</item>
+        <item name="colorError">@color/catchlog_error</item>
         <item name="android:colorBackground">@color/catchlog_background</item>
         <item name="android:statusBarColor">@color/catchlog_background</item>
         <item name="android:windowLightStatusBar">true</item>

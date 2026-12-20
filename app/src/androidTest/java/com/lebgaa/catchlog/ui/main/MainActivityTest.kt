@@ -3,6 +3,7 @@ package com.lebgaa.catchlog.ui.main
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,7 +19,8 @@ class MainActivityTest {
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     @Test
-    fun launcherDisplaysCatchLogTitle() {
-        onView(withText(R.string.app_name)).check(matches(isDisplayed()))
+    fun launcherDisplaysAuthShell() {
+        onView(withId(R.id.toolbar)).check(matches(isDisplayed()))
+        onView(withText(R.string.nav_auth_title)).check(matches(isDisplayed()))
     }
 }

@@ -4,6 +4,11 @@
     <color name="catchlog_secondary">#087F8C</color>
     <color name="catchlog_background">#F7FAFC</color>
     <color name="catchlog_surface">#EAF5F6</color>
+    <color name="catchlog_surface_variant">#DCE8EA</color>
+    <color name="catchlog_text_primary">#102A3A</color>
     <color name="catchlog_text_secondary">#526075</color>
+    <color name="catchlog_outline">#6B7A8C</color>
+    <color name="catchlog_error">#B3261E</color>
+    <color name="catchlog_on_primary">#FFFFFF</color>
     <color name="white">#FFFFFF</color>
 </resources>
