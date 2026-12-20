@@ -4,6 +4,8 @@
 
 The demonstration should prove a coherent offline business workflow and the assignment requirements—not merely show attractive screens. Target approximately 15–20 minutes, with time for questions.
 
+> For the finalized rehearsal/runbook, fixture reset commands, recovery steps, and production-hardening checklist, use [CL-032 Demo and Production Hardening](42_CL-032_DEMO_AND_PRODUCTION_HARDENING.md). This document remains the presentation narrative and Q&A reference.
+
 ## 2. Preparation
 
 - Use two synthetic businesses and at least Owner A/Captain A test accounts.

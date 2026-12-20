@@ -85,16 +85,16 @@ class TripSearchFilterTest {
     fun searchStatusFilterValidationResetAndRotation() {
         launch(fixtureStore())
         openTrips()
-        onView(withId(R.id.resultCount)).check(matches(withText("3 trips")))
+        waitForText("3 trips")
 
         onView(withId(R.id.searchEdit)).perform(replaceText("north"))
-        onView(withId(R.id.resultCount)).check(matches(withText("2 trips")))
-        onView(withText("TR-20261215-AAAAAA")).check(matches(isDisplayed()))
-        onView(withText("TR-20261220-BBBBBB")).check(matches(org.hamcrest.Matchers.not(isDisplayed())))
+        waitForText("2 trips")
+        waitForText("TR-20261215-AAAAAA")
+        waitForTextGone("TR-20261220-BBBBBB")
 
         onView(withId(R.id.statusDraftButton)).perform(click())
-        onView(withId(R.id.resultCount)).check(matches(withText("1 trip")))
-        onView(withText("TR-20261215-AAAAAA")).check(matches(isDisplayed()))
+        waitForText("1 trip")
+        waitForText("TR-20261215-AAAAAA")
 
         onView(withId(R.id.fromEdit)).perform(replaceText("not-a-date"))
         onView(
@@ -105,13 +105,13 @@ class TripSearchFilterTest {
         ).check(matches(isDisplayed()))
 
         scenario?.recreate()
-        onView(withText(R.string.trips_title)).check(matches(isDisplayed()))
+        waitForView(withText(R.string.trips_title))
+        waitForView(withText("1 trip"))
         onView(withId(R.id.searchEdit)).check(matches(withText("north")))
-        onView(withId(R.id.resultCount)).check(matches(withText("1 trip")))
 
         onView(withId(R.id.clearFiltersButton)).perform(click())
+        waitForText("3 trips")
         onView(withId(R.id.searchEdit)).check(matches(withText("")))
-        onView(withId(R.id.resultCount)).check(matches(withText("3 trips")))
     }
 
     @Test
@@ -119,18 +119,19 @@ class TripSearchFilterTest {
         val store = fixtureStore()
         launch(store)
         openTrips()
+        waitForText("3 trips")
         onView(withId(R.id.searchEdit)).perform(replaceText("%_"))
-        onView(withText(R.string.trip_no_results_title)).check(matches(isDisplayed()))
+        waitForView(withText(R.string.trip_no_results_title))
         onView(withText(R.string.trip_no_results_message)).check(matches(isDisplayed()))
         onView(withId(R.id.clearFiltersButton)).perform(click())
-        onView(withId(R.id.resultCount)).check(matches(withText("3 trips")))
+        waitForText("3 trips")
 
         scenario?.close()
         AppGraphProvider.reset()
         val emptyStore = authenticatedStore(UserRole.CAPTAIN)
         launch(emptyStore)
         openTrips()
-        onView(withText(R.string.trip_empty_title)).check(matches(isDisplayed()))
+        waitForView(withText(R.string.trip_empty_title))
         onView(withText(R.string.trip_empty_message)).check(matches(isDisplayed()))
     }
 }

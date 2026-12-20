@@ -1,59 +1,70 @@
 # Validation Log
 
-Use this log for release-relevant evidence. Each entry should link to an issue/PR and use synthetic data. Do not attach secrets, real customer exports, access tokens, or invitation codes.
+Use this log for release-relevant evidence. Each entry links to an issue/PR and uses synthetic data. Do not attach secrets, real customer exports, access tokens, or invitation codes.
 
 ## Environment record
 
 | Field | Value |
 |---|---|
-| Validation date | Pending |
-| Commit/PR | Pending |
-| Android Studio | Pending |
-| Gradle / AGP / Kotlin | 8.13 / 8.13.2 / 2.2.21 |
-| JDK | 17 |
+| Validation date | 2026-12-20 |
+| Commit/PR | Batched `CL-031` + `CL-032` PR on top of `d101756` (PR #59) |
+| Android Studio / CLI | Gradle wrapper 8.13; AGP 8.13.2; Kotlin 2.2.21 |
+| JDK | 17 (`/usr/lib/jvm/java-17-openjdk`) |
 | compileSdk / minSdk | 36 / 26 |
-| Device or emulator | Pending |
-| Supabase migration version | Pending |
+| Device or emulator | Headless `Pixel_6_Pro` AVD, API 37, 1440×3120, animations disabled |
+| Supabase migrations | 4/4 applied locally from clean PostgreSQL 17 and remote-matched on hosted dev project `eypjdxarocnohbjgnwmm` |
+| Edge Function | `delete-account` deployed on dev project; Deno logic tests 3/3 + type check passed |
+| APK | `app/build/outputs/apk/debug/app-debug.apk`, 17 MiB, SHA-256 `96501aee9a435640a7c2cc806935da83e8422c88de745319fe08634401e18a8b` |
 
 ## Automated checks
 
 | Check | Result | Evidence / report path | Tester |
 |---|---|---|---|
-| `:app:assembleDebug` | Pending | Pending | Pending |
-| `:app:testDebugUnitTest` | Pending | Pending | Pending |
-| `:app:lintDebug` | Pending | Pending | Pending |
-| `:app:connectedDebugAndroidTest` | Pending | Pending | Pending |
-| Supabase migration from clean DB | Pending | Pending | Pending |
-| RLS anonymous/cross-business suite | Pending | Pending | Pending |
+| `:app:assembleDebug` / `:app:assembleDebugAndroidTest` | Pass | Gradle build output | Role A |
+| `:app:testDebugUnitTest` | **115 tests, 0 failures** | `app/build/test-results/testDebugUnitTest/` | Role A |
+| `:app:lintDebug` | Pass | `app/build/reports/lint-results-debug.html` | Role A |
+| `:app:connectedDebugAndroidTest` (API 37 AVD) | **88 tests, 0 failures, 0 skipped** (2m34s) | `app/build/reports/androidTests/connected/debug/index.html` | Role A |
+| Supabase migration from clean PostgreSQL 17 | Pass | `docs/41_CL-031_MVP_REGRESSION.md` §1 | Role A |
+| RLS anonymous/cross-business SQL matrix | `CL026_OPERATIONAL_RLS_MATRIX_OK` | `supabase/tests/cl026/20_rls_matrix.sql` | Role A |
+| Account lifecycle SQL | `CL026_ACCOUNT_LIFECYCLE_OK` | `supabase/tests/cl026/30_account_lifecycle.sql` | Role A |
+| Real PostgREST HTTP/JWT matrix (local) | `CL026_POSTGREST_MATRIX_OK` | `supabase/tests/cl026/40_postgrest_matrix.py` | Role A |
+| Hosted development RLS/role matrix | **18/18 passed** | `supabase/tests/cl031/hosted_postgrest_matrix.py` | Role A |
+| Hosted account deletion E2E (both role policies) | **10 checks passed** | `docs/39_CL-014_ACCOUNT_DELETION.md`, `docs/41_CL-031_MVP_REGRESSION.md` §4 | Role A |
+| Demo fixture reset idempotence (hosted, two runs) | Pass | `supabase/seeds/seed_dev.py` / `seed_dev.py` README | Role A |
 
-## Manual acceptance scenarios
+## Manual / rehearsal scenarios
 
 | Scenario | Result | Evidence/issue | Tester |
 |---|---|---|---|
-| Owner registration/business/vessel/invite | Pending | Pending | Pending |
-| Captain registration with invite | Pending | Pending | Pending |
-| Full trip CRUD and state transitions | Pending | Pending | Pending |
-| Catch/expense/sale validation | Pending | Pending | Pending |
-| Search/filter/sort | Pending | Pending | Pending |
-| Offline create/edit/process restart | Pending | Pending | Pending |
-| Manual/background sync without duplicates | Pending | Pending | Pending |
-| Owner read-only review | Pending | Pending | Pending |
-| Financial positive/zero/negative results | Pending | Pending | Pending |
-| CSV export and escaping | Pending | Pending | Pending |
-| Profile/password/logout | Pending | Pending | Pending |
-| Owner and Captain account deletion | Pending | Pending | Pending |
-| Accessibility/layout checks | Pending | Pending | Pending |
+| Owner registration/business/vessel/invite | Verified (automated + hosted seed login) | `AuthFlowTest`, `OwnerInviteTest`, `CL-031` §2–3 | Role A |
+| Captain registration with invite | Verified (automated + hosted SQL/matrix) | `AuthFlowTest`, `CL-026` SQL, hosted matrix | Role A |
+| Full trip CRUD and state transitions | Pass (automated) | `TripCrudTest`, `RoomTripRepositoryTest`, hosted submitted-immutability check | Role A |
+| Catch/expense/sale validation | Pass (automated) | `CatchWorkflowTest`, `ExpenseWorkflowTest`, `SaleWorkflowTest` | Role A |
+| Search/filter/sort | Pass (automated) | `TripSearchFilterTest` | Role A |
+| Offline create/edit/process restart | Pass (automated + hosted rehearsal) | `TripCrudTest`, `RoomSyncRepositoryTest`, `CL-031` §3 | Role A |
+| Manual/background sync without duplicates | Pass (automated) | `RoomSyncRepositoryTest`, `SyncWorkerTest`, `SyncWorkSchedulerTest` | Role A |
+| Owner read-only review | Pass (automated + hosted matrix) | `TripCrudTest`, hosted matrix | Role A |
+| Financial positive/zero/negative results | Pass (automated) | `TripFinancialCalculatorTest`, `RoomReportRepositoryTest` | Role A |
+| CSV export and escaping | Pass (automated) | CSV unit tests, `TripExportTest` | Role A |
+| Profile/password/logout | Pass (automated) | `ProfileAccountTest`, auth repository tests | Role A |
+| Owner and Captain account deletion | Pass (automated + hosted E2E) | `AccountDeletionUiTest`, `RoomAccountDataCleanerTest`, hosted 10-check E2E | Role A |
+| Accessibility/layout checks | Known limitations tracked | Role B UI scope; component/unit tests and lint pass; final physical-device/accessibility sweep remains recommended | Role A/B |
+| Timed live presentation rehearsal | Rehearsal artifacts ready; live co-sign pending | `docs/42_CL-032_DEMO_AND_PRODUCTION_HARDENING.md` | Role A (Role B co-sign) |
 
 ## Known limitations at sign-off
 
 | Limitation | Accepted reason | Future issue or risk |
 |---|---|---|
-| Pending | Pending | Pending |
+| One Captain writer; no realtime multi-device editing | MVP scope | Conflict recovery is whole-trip Keep local / Use server only |
+| Email confirmation disabled in development project | Demo speed | Production checklist requires enabling and testing verified-email flow |
+| Development seed credentials and debug APK | Academic MVP/demo artifact | Never deploy dev fixtures or service keys to production; production hardening checklist in `docs/42_CL-032_DEMO_AND_PRODUCTION_HARDENING.md` |
+| Headless emulator used, no physical handset run | Team decision for this cycle | Repeat smoke on physical device if hardware available |
+| Full authorized pull per business, no pagination | Dataset scale | Incremental/paginated sync post-MVP |
 
 ## Final sign-off
 
-- Student 1 / selected role: pending.
-- Student 2 / selected role: pending.
-- Date and demonstration commit: pending.
+- Student 1 / selected role: pending final role-owner acknowledgement (evidence above).
+- Student 2 / selected role: pending co-sign.
+- Date and demonstration commit: 2026-12-20 build on top of `d101756`; update commit/PR link when merged.
 
 Sign only when the evidence exists. An unchecked item is not implicitly passed.

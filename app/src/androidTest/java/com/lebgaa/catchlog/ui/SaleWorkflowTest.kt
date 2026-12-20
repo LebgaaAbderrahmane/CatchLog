@@ -74,9 +74,11 @@ class SaleWorkflowTest {
 
     private fun openSales() {
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trip_status_draft)).perform(click())
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withId(R.id.salesButton))
         onView(withId(R.id.salesButton)).perform(click())
-        onView(withText(R.string.entries_sales_title)).check(matches(isDisplayed()))
+        waitForView(withText(R.string.entries_sales_title))
     }
 
     @Test
@@ -150,7 +152,9 @@ class SaleWorkflowTest {
         val submittedStore = captainStore(TripStatus.SUBMITTED, listOf(sale()))
         launch(submittedStore)
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trip_status_submitted)).perform(click())
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withId(R.id.salesButton))
         onView(withId(R.id.salesButton)).perform(click())
         onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
         onView(withText("Mackerel · 150.50 DZD")).perform(click())

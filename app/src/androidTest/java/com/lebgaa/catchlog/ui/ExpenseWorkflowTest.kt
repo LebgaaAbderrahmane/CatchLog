@@ -1,6 +1,8 @@
 package com.lebgaa.catchlog.ui
 
+import android.content.Context
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
@@ -31,6 +33,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ExpenseWorkflowTest {
 
+    private val context: Context = ApplicationProvider.getApplicationContext()
     private var scenario: ActivityScenario<MainActivity>? = null
 
     private fun vessel() = Vessel(
@@ -75,9 +78,11 @@ class ExpenseWorkflowTest {
 
     private fun openExpenses() {
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trip_status_draft)).perform(click())
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withId(R.id.expensesButton))
         onView(withId(R.id.expensesButton)).perform(click())
-        onView(withText(R.string.entries_expenses_title)).check(matches(isDisplayed()))
+        waitForView(withText(R.string.entries_expenses_title))
     }
 
     @Test
@@ -114,7 +119,7 @@ class ExpenseWorkflowTest {
         ).check(matches(isDisplayed()))
 
         onView(withId(R.id.categoryDropdown)).perform(click())
-        onView(withText(R.string.entry_category_bait)).perform(click())
+        selectPopupItem(context.getString(R.string.entry_category_bait))
         onView(withId(R.id.amountEdit)).perform(replaceText("45.50"))
         onView(withId(R.id.expenseDateEdit)).perform(replaceText("2026-12-20 09:00"))
         onView(withId(R.id.expenseNoteEdit)).perform(replaceText("Bait restock"))
@@ -160,7 +165,9 @@ class ExpenseWorkflowTest {
         val submittedStore = captainStore(TripStatus.SUBMITTED, listOf(expense()))
         launch(submittedStore)
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trip_status_submitted)).perform(click())
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withId(R.id.expensesButton))
         onView(withId(R.id.expensesButton)).perform(click())
         onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
         onView(withText("BAIT · 45.50 DZD")).perform(click())
