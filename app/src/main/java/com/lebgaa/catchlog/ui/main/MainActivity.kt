@@ -2,15 +2,105 @@ package com.lebgaa.catchlog.ui.main
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.bundleOf
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavController
+import androidx.navigation.fragment.NavHostFragment
+import com.lebgaa.catchlog.AppContainer
+import com.lebgaa.catchlog.CatchLogApplication
+import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.ActivityMainBinding
+import com.lebgaa.catchlog.ui.session.AppSessionRoute
+import com.lebgaa.catchlog.ui.session.AppSessionViewModel
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var navController: NavController
+    private lateinit var sessionViewModel: AppSessionViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        val container: AppContainer = (application as CatchLogApplication).container
+        sessionViewModel = androidx.lifecycle.ViewModelProvider(
+            this,
+            AppSessionViewModel.factory(container.authRepository),
+        )[AppSessionViewModel::class.java]
+
+        val navHost = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        navController = navHost.navController
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                sessionViewModel.observeRoute().collect(::applyRoute)
+            }
+        }
+    }
+
+    private fun applyRoute(route: AppSessionRoute) {
+        val currentId = navController.currentDestination?.id
+        when (route) {
+            AppSessionRoute.Loading -> Unit
+            AppSessionRoute.Auth -> {
+                if (currentId in AUTH_DESTINATIONS) return
+                navigateAsRoot(R.id.loginFragment)
+            }
+
+            AppSessionRoute.OwnerHome -> routeToLanding(MainPlaceholderFragment.ROLE_OWNER)
+            AppSessionRoute.CaptainHome -> routeToLanding(MainPlaceholderFragment.ROLE_CAPTAIN)
+            AppSessionRoute.MembershipSetup -> {
+                if (currentId == R.id.businessSetupPlaceholderFragment) return
+                navigateAsRoot(R.id.businessSetupPlaceholderFragment)
+            }
+
+            AppSessionRoute.Unassigned -> {
+                if (currentId == R.id.profileFragment) return
+                navigateAsRoot(R.id.profileFragment)
+            }
+        }
+    }
+
+    private fun routeToLanding(role: String) {
+        val current = navController.currentDestination
+        when (current?.id) {
+            R.id.mainPlaceholderFragment -> {
+                val currentRole = navController.currentBackStackEntry?.arguments
+                    ?.getString(MainPlaceholderFragment.ARG_ROLE)
+                val normalizedCurrent = currentRole ?: MainPlaceholderFragment.ROLE_OWNER
+                if (normalizedCurrent == role) return
+            }
+
+            R.id.profileFragment,
+            R.id.syncPlaceholderFragment,
+            -> return
+
+            else -> Unit
+        }
+        navigateAsRoot(
+            R.id.mainPlaceholderFragment,
+            bundleOf(MainPlaceholderFragment.ARG_ROLE to role),
+        )
+    }
+
+    private fun navigateAsRoot(destinationId: Int, args: Bundle? = null) {
+        while (navController.popBackStack()) {
+            // Clear all authenticated/auth destinations so back cannot re-enter a stale screen.
+        }
+        navController.navigate(destinationId, args)
+    }
+
+    companion object {
+        private val AUTH_DESTINATIONS = setOf(
+            R.id.loginFragment,
+            R.id.signupOwnerFragment,
+            R.id.signupCaptainFragment,
+            R.id.sampleFormFragment,
+        )
     }
 }

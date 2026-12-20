@@ -16,11 +16,17 @@ object ConfirmationDialog {
         @StringRes messageRes: Int,
         @StringRes confirmRes: Int,
         @StringRes cancelRes: Int = com.lebgaa.catchlog.R.string.action_cancel,
+        messageArgs: Array<out Any>? = null,
         onConfirm: () -> Unit,
     ): AlertDialog {
+        val message = if (messageArgs == null) {
+            context.getString(messageRes)
+        } else {
+            context.getString(messageRes, *messageArgs)
+        }
         return MaterialAlertDialogBuilder(context)
             .setTitle(titleRes)
-            .setMessage(messageRes)
+            .setMessage(message)
             .setNegativeButton(cancelRes, null)
             .setPositiveButton(confirmRes) { _, _ -> onConfirm() }
             .show()

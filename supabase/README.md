@@ -7,6 +7,7 @@ This directory contains the reproducible CatchLog database migrations, developme
 - `config.jsonc` — local development Supabase CLI configuration with email/password Auth, minimum password length 8, and development-only email confirmation disabled.
 - `migrations/20261220090000_initial_catchlog_schema.sql` — all eight tables, constraints, indices, `updated_at` triggers, RLS baseline, and narrow own-profile/business/Owner-invite policies.
 - `migrations/20261220091000_membership_rpcs.sql` — `register_owner`, `register_captain`, and `create_captain_invite` security-definer RPCs.
+- `migrations/20261220100000_membership_rpc_business_owner.sql` — forward response field for the complete Business cache mapping (`CL-011`).
 - `functions/` — reserved for the secured `delete-account` Edge Function in `CL-014`.
 
 `CL-026` adds operational RLS policies/grants and the direct PostgREST cross-business authorization matrix.
