@@ -195,6 +195,15 @@
                     android:textColor="@color/catchlog_text_secondary"
                     android:textSize="@dimen/text_body" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/catchesButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/entries_catches_title" />
+
                 <LinearLayout
                     android:id="@+id/financeSection"
                     android:layout_width="match_parent"

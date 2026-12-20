@@ -23,6 +23,8 @@ import com.lebgaa.catchlog.ui.common.ConfirmationDialog
 import com.lebgaa.catchlog.ui.common.DisplayFormat
 import com.lebgaa.catchlog.ui.common.FormParsers
 import com.lebgaa.catchlog.ui.common.ScreenState
+import com.lebgaa.catchlog.ui.entries.EntryListFragment
+import com.lebgaa.catchlog.ui.entries.EntryType
 import com.lebgaa.catchlog.ui.navigation.navigateSingleTop
 import kotlinx.coroutines.launch
 
@@ -64,6 +66,15 @@ class TripDetailFragment : Fragment() {
         binding.deleteButton.setOnClickListener { confirmDelete() }
         binding.startButton.setOnClickListener { viewModel.startTrip() }
         binding.submitButton.setOnClickListener { viewModel.submitTrip() }
+        binding.catchesButton.setOnClickListener {
+            findNavController().navigateSingleTop(
+                R.id.entryListFragment,
+                bundleOf(
+                    EntryListFragment.ARG_TRIP_ID to tripId,
+                    EntryListFragment.ARG_ENTRY_TYPE to EntryType.CATCH.name,
+                ),
+            )
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.state.collect(::render) }
@@ -166,6 +177,7 @@ class TripDetailFragment : Fragment() {
             summary.saleCount,
             DisplayFormat.formatWeightKilograms(summary.totalCatchWeightGrams),
         )
+        binding.catchesButton.text = getString(R.string.trip_catches_button, summary.catchCount)
     }
 
     private fun confirmDelete() {

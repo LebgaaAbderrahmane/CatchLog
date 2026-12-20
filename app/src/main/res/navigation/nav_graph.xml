@@ -76,6 +76,34 @@
     </fragment>
 
     <fragment
+        android:id="@+id/entryListFragment"
+        android:name="com.lebgaa.catchlog.ui.entries.EntryListFragment"
+        android:label="@string/entries_catches_title">
+        <argument
+            android:name="tripId"
+            app:argType="string" />
+        <argument
+            android:name="entryType"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/entryEditorFragment"
+        android:name="com.lebgaa.catchlog.ui.entries.EntryEditorFragment"
+        android:label="@string/entry_catch_new_title">
+        <argument
+            android:name="tripId"
+            app:argType="string" />
+        <argument
+            android:name="entryType"
+            app:argType="string" />
+        <argument
+            android:name="entryId"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
+
+    <fragment
         android:id="@+id/vesselListFragment"
         android:name="com.lebgaa.catchlog.ui.vessels.VesselListFragment"
         android:label="@string/vessels_title" />
