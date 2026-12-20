@@ -124,10 +124,12 @@ The initial repository has no product-feature tests; this command becomes meanin
 
 ### Create and connect a project
 
+The repository now includes the `CL-009` schema migrations and `supabase/config.jsonc` development Auth baseline. See [CL-009 Implementation Record](22_CL-009_IMPLEMENTATION.md).
+
 1. Create a development Supabase project in the dashboard.
-2. Enable email/password Auth.
+2. Enable email/password Auth and set minimum password length 8.
 3. For the university development environment only, email confirmation may be disabled to simplify registration. Production requires a deliberate confirmation flow.
-4. Copy the project URL and publishable/anon key into untracked `local.properties`.
+4. Copy only the project URL and publishable/anon key into untracked `local.properties`.
 5. Do not copy the service-role key into Android.
 
 With Node.js available, Supabase CLI can be used without a global package installation:
@@ -154,7 +156,7 @@ Function secrets are configured through Supabase's secret-management interface. 
 
 ### Current backend boundary
 
-The foundation contains backend documentation only. Running `db push` or function deployment before those issues exist does not create a working product and is not required for Android Studio sync.
+`CL-009` adds the ordered migrations for tables, RLS baseline, registration/invite RPCs, and the development Auth config. `CL-026` adds the full operational RLS policies and cross-business matrix; `CL-014` adds the account-deletion Edge Function. Until those land, do not claim the connected MVP or account deletion is implemented.
 
 ## 9. Git repository workflow
 
