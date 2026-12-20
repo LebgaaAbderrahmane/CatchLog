@@ -1,6 +1,8 @@
 package com.lebgaa.catchlog.ui
 
+import android.content.Context
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
@@ -30,6 +32,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class TripCrudTest {
 
+    private val context: Context = ApplicationProvider.getApplicationContext()
     private var scenario: ActivityScenario<MainActivity>? = null
 
     private fun vessel(id: String = "v1", name: String = "Amira") = Vessel(
@@ -106,7 +109,7 @@ class TripCrudTest {
         ).check(matches(isDisplayed()))
 
         onView(withId(R.id.vesselDropdown)).perform(click())
-        onView(withText("Amira")).perform(click())
+        selectPopupItem("Amira")
         onView(withId(R.id.departureEdit)).perform(replaceText("2026-12-20 08:00"))
         onView(withId(R.id.returnEdit)).perform(replaceText("2026-12-20 06:00"))
         onView(withId(R.id.saveButton)).perform(click())
@@ -125,9 +128,13 @@ class TripCrudTest {
         onView(withId(R.id.departureEdit)).check(matches(withText("2026-12-20 08:00")))
 
         onView(withId(R.id.saveButton)).perform(click())
-        onView(withText(R.string.trips_title)).check(matches(isDisplayed()))
-        onView(withText(R.string.trip_status_draft)).perform(click())
-        onView(withText(R.string.trip_detail_title)).check(matches(isDisplayed()))
+        val createdDeadline = android.os.SystemClock.uptimeMillis() + 5_000L
+        while (store.trips.value.isEmpty() && android.os.SystemClock.uptimeMillis() < createdDeadline) {
+            android.os.SystemClock.sleep(50L)
+        }
+        val createdReference = store.trips.value.single().tripReference
+        onView(withText(createdReference)).perform(click()) 
+        waitForView(withText(R.string.trip_detail_title))
         onView(withId(R.id.editButton)).check(matches(isDisplayed()))
 
         onView(withId(R.id.editButton)).perform(click())
@@ -167,8 +174,9 @@ class TripCrudTest {
         store.trips.value = listOf(trip(captainId = "captain-1"))
         launch(store)
         openTrips()
-        onView(withText(R.string.trip_status_draft)).perform(click())
-        onView(withText(R.string.trip_detail_title)).check(matches(isDisplayed()))
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withText(R.string.trip_detail_title))
         onView(withText(R.string.trip_read_only_owner)).check(matches(isDisplayed()))
         onView(withId(R.id.editButton)).check(matches(not(isDisplayed())))
         onView(withId(R.id.deleteButton)).check(matches(not(isDisplayed())))
@@ -182,7 +190,7 @@ class TripCrudTest {
         store.trips.value = listOf(trip(captainId = "captain-other"))
         launch(store)
         openTrips()
-        onView(withText(R.string.state_empty)).check(matches(isDisplayed()))
+        waitForView(withText(R.string.trip_empty_title))
     }
 
     @Test
@@ -200,10 +208,12 @@ class TripCrudTest {
         )
         launch(store)
         openTrips()
-        onView(withText(R.string.trip_status_draft)).perform(click())
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withId(R.id.deleteButton))
         onView(withId(R.id.deleteButton)).perform(click())
         onView(withText(R.string.trip_delete_confirm)).perform(click())
-        onView(withText(R.string.state_empty)).check(matches(isDisplayed()))
+        waitForText(context.getString(R.string.trip_empty_title))
         org.junit.Assert.assertNotNull(store.trips.value.single().deletedAt)
         org.junit.Assert.assertNotNull(store.catches.value.single().deletedAt)
     }

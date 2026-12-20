@@ -76,7 +76,7 @@ class ProfileAccountTest {
         launch(authenticatedStore())
         openProfile()
         onView(withId(R.id.changePasswordButton)).perform(click())
-        onView(withText(R.string.profile_password_title)).check(matches(isDisplayed()))
+        waitForView(withId(R.id.currentPasswordEdit))
 
         onView(withId(R.id.currentPasswordEdit)).perform(replaceText("password1"))
         onView(withId(R.id.newPasswordEdit)).perform(replaceText("newpassword1"))

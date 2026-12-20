@@ -120,6 +120,14 @@ def select(path):
 
 
 def delete_demo_users():
+    # Delete fixed demo businesses first so their cascades remove trips and
+    # entries before Auth users are removed. Deleting a Captain Auth user while
+    # assigned DRAFT/ACTIVE trips exist is correctly rejected by the CL-026
+    # captain_id lifecycle guard; fixture reset must not bypass that policy.
+    request(
+        "DELETE",
+        f"/rest/v1/businesses?id=in.({BUSINESS_A_ID},{BUSINESS_B_ID})",
+    )
     _, data = request("GET", "/auth/v1/admin/users?per_page=1000")
     users = data.get("users", data if isinstance(data, list) else [])
     demo_emails = {a["email"].lower() for a in ACCOUNTS}
@@ -132,11 +140,6 @@ def delete_demo_users():
             if status not in (200, 204, 404):
                 raise RuntimeError(f"delete demo user failed: {status}")
             removed += 1
-    # Defensive cleanup if a previous partial seed left fixed business ids.
-    request(
-        "DELETE",
-        f"/rest/v1/businesses?id=in.({BUSINESS_A_ID},{BUSINESS_B_ID})",
-    )
     return removed
 
 

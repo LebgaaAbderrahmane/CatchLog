@@ -25,6 +25,8 @@ python3 supabase/seeds/seed_dev.py
 
 The script removes/recreates only the fixed synthetic demo accounts and businesses by their demo emails/ids. It prints the synthetic demo login credentials; do not use these credentials against any real deployment.
 
+Reset order matters: the script deletes the fixed demo businesses first so cascades remove their trips/entries before Auth users are deleted. This preserves the CL-026 lifecycle guard that blocks deleting a Captain while assigned DRAFT/ACTIVE trips exist, while keeping fixture reset idempotent even on an already-seeded project. Verified twice consecutively against the hosted development project on 2026-12-20.
+
 ## Demo credentials
 
 - Owner A: `owner.a@catchlog.test` / `CatchLogDemo123!`

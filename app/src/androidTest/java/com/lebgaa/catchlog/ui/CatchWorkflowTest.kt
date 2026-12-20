@@ -67,10 +67,11 @@ class CatchWorkflowTest {
 
     private fun openCatches() {
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trip_status_draft)).check(matches(isDisplayed()))
-        onView(withText(R.string.trip_status_draft)).perform(click())
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withId(R.id.catchesButton))
         onView(withId(R.id.catchesButton)).perform(click())
-        onView(withText(R.string.entries_catches_title)).check(matches(isDisplayed()))
+        waitForView(withText(R.string.entries_catches_title))
     }
 
     private fun captainStore(status: TripStatus = TripStatus.DRAFT, catches: List<CatchEntry> = emptyList()): FakeCatchLogStore =
@@ -141,7 +142,9 @@ class CatchWorkflowTest {
         }
         launch(store)
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trip_status_draft)).perform(click())
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withId(R.id.catchesButton))
         onView(withId(R.id.catchesButton)).perform(click())
         onView(withText("Sardine")).check(matches(isDisplayed()))
         onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
@@ -157,7 +160,9 @@ class CatchWorkflowTest {
         val store = captainStore(TripStatus.SUBMITTED, listOf(catchEntry()))
         launch(store)
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trip_status_submitted)).perform(click())
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withId(R.id.catchesButton))
         onView(withId(R.id.catchesButton)).perform(click())
         onView(withText("Sardine")).check(matches(isDisplayed()))
         onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))

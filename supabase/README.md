@@ -8,12 +8,14 @@ This directory contains the reproducible CatchLog database migrations, developme
 - `migrations/20261220090000_initial_catchlog_schema.sql` — all eight tables, constraints, indices, `updated_at` triggers, RLS baseline, and narrow own-profile/business/Owner-invite policies.
 - `migrations/20261220091000_membership_rpcs.sql` — `register_owner`, `register_captain`, and `create_captain_invite` security-definer RPCs.
 - `migrations/20261220100000_membership_rpc_business_owner.sql` — forward response field for the complete Business cache mapping (`CL-011`).
-- `functions/` — reserved for the secured `delete-account` Edge Function in `CL-014`.
+- `functions/delete-account/` — secured `CL-014` account-deletion Edge Function (JWT verification, Owner cascade/unassign, Captain open-trip block, submitted-history preservation); deployed on the development project by the project owner. See `functions/delete-account/README.md`.
 
 - `migrations/20261220110000_operational_rls_and_lifecycle.sql` — `CL-026` operational grants/RLS policies, lifecycle/immutability triggers, and tombstone/vessel guards.
 - `tests/cl026/` — reproducible local PostgreSQL 17 RLS matrix and PostgREST HTTP/JWT authorization matrix.
 
 `CL-026` operational policies are implemented; the committed tests under `tests/cl026/` document the two-business Owner/Captain/cross-business matrix.
+
+`tests/cl031/hosted_postgrest_matrix.py` is a development-only hosted check (reads untracked `local.properties` publishable URL/key, uses seeded synthetic demo accounts, prints no keys/tokens) that verifies anonymous/unassigned denial and cross-business/role write rejection against the deployed project and deletes its disposable unassigned account via the secured function.
 
 ## Migration workflow
 
@@ -36,7 +38,7 @@ Email confirmation may be disabled only in the development project to simplify t
 
 ## Verification
 
-Apply migrations from a clean database and verify unauthenticated denial plus Owner/Captain/cross-business behavior. `docs/22_CL-009_IMPLEMENTATION.md` records local PostgreSQL 17 verification for the baseline; `docs/27_CL-026_OPERATIONAL_RLS.md` and `tests/cl026/` record the local PostgreSQL and PostgREST RLS matrix evidence; `CL-031` will repeat it against the configured development project.
+Apply migrations from a clean database and verify unauthenticated denial plus Owner/Captain/cross-business behavior. `docs/22_CL-009_IMPLEMENTATION.md` records local PostgreSQL 17 verification for the baseline; `docs/27_CL-026_OPERATIONAL_RLS.md` and `tests/cl026/` record the local PostgreSQL and PostgREST RLS matrix evidence; `CL-031` repeated the local matrices and ran hosted development checks; see `docs/41_CL-031_MVP_REGRESSION.md` and `tests/cl031/`.
 
 ## Synthetic development seed
 

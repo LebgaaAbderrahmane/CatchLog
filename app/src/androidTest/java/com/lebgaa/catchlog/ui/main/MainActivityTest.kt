@@ -8,7 +8,12 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.lebgaa.catchlog.AppGraphProvider
 import com.lebgaa.catchlog.R
+import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
+import com.lebgaa.catchlog.ui.installTestContainer
+import org.junit.After
+import org.junit.Before
 import org.hamcrest.Matcher
 import org.junit.Rule
 import org.junit.Test
@@ -19,6 +24,16 @@ class MainActivityTest {
 
     @get:Rule
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
+
+    @Before
+    fun setUp() {
+        installTestContainer(FakeCatchLogStore())
+    }
+
+    @After
+    fun tearDown() {
+        AppGraphProvider.reset()
+    }
 
     @Test
     fun launcherDisplaysLoginScreen() {

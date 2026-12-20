@@ -38,6 +38,8 @@ This documentation is organized so the team can understand the product before im
 38. [CL-029 Conflict Recovery](38_CL-029_CONFLICT_RECOVERY.md) — whole-trip Keep local / Use server recovery, or deleted local/remote state handling.
 39. [CL-014 Account Deletion](39_CL-014_ACCOUNT_DELETION.md) — secured Edge Function, local cleanup, and online confirmation flow.
 40. [CL-020 / CL-024 Verification](40_CL-020_CL_024_VERIFICATION.md) — lifecycle guards, sync-state honesty, and financial estimate closure.
+41. [CL-031 MVP Regression](41_CL-031_MVP_REGRESSION.md) — end-to-end/offline/security matrix, hosted RLS evidence, and go/no-go.
+42. [CL-032 Demo & Production Hardening](42_CL-032_DEMO_AND_PRODUCTION_HARDENING.md) — timed demo script, reset/recovery steps, API 37 rehearsal evidence, known limitations, and production checklist.
 
 ## Working documents
 

@@ -3,6 +3,7 @@ package com.lebgaa.catchlog.ui
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
@@ -58,13 +59,9 @@ class TripExportTest {
 
     private fun openDetail(status: TripStatus) {
         onView(withId(R.id.tripsButton)).perform(click())
-        val statusRes = when (status) {
-            TripStatus.DRAFT -> R.string.trip_status_draft
-            TripStatus.ACTIVE -> R.string.trip_status_active
-            TripStatus.SUBMITTED -> R.string.trip_status_submitted
-        }
-        onView(withText(statusRes)).perform(click())
-        onView(withText(R.string.trip_detail_title)).check(matches(isDisplayed()))
+        waitForText("TR-20261220-ABC123")
+        onView(withText("TR-20261220-ABC123")).perform(click())
+        waitForView(withText(R.string.trip_detail_title))
     }
 
     @Test
@@ -79,7 +76,7 @@ class TripExportTest {
         AppGraphProvider.reset()
         launch(UserRole.CAPTAIN, TripStatus.SUBMITTED)
         openDetail(TripStatus.SUBMITTED)
-        onView(withId(R.id.exportButton)).check(matches(isDisplayed()))
+        onView(withId(R.id.exportButton)).perform(scrollTo()).check(matches(isDisplayed()))
         onView(withId(R.id.exportButton)).check(matches(isEnabled()))
     }
 }
