@@ -7,4 +7,66 @@
     <string name="foundation_backend_configured">Development backend settings are configured</string>
     <string name="foundation_backend_placeholder">Development backend settings are not configured; placeholder build only</string>
     <string name="foundation_explanation">This launcher verifies the Gradle setup. Product features are tracked in the project backlog and are not implemented yet.</string>
+
+    <!-- Navigation shell -->
+    <string name="nav_auth_title">Sign in</string>
+    <string name="nav_auth_message">Authentication screens arrive in CL-011. Use these placeholder routes to explore the shell.</string>
+    <string name="nav_owner_landing_button">Owner landing</string>
+    <string name="nav_captain_landing_button">Captain landing</string>
+    <string name="nav_business_setup_button">Business setup</string>
+    <string name="nav_sample_form_button">Sample form</string>
+    <string name="nav_business_setup_title">Business setup</string>
+    <string name="nav_business_setup_message">Owner business creation and Captain invite/join are implemented in CL-012.</string>
+    <string name="nav_continue_to_main">Continue to landing</string>
+    <string name="nav_back">Back</string>
+    <string name="nav_owner_landing_title">Owner landing</string>
+    <string name="nav_owner_landing_message">Read-only business overview placeholder: review vessels, trips, and reports. Operational actions arrive in later issues.</string>
+    <string name="nav_captain_landing_title">Captain landing</string>
+    <string name="nav_captain_landing_message">Captain workspace placeholder: manage assigned trips, catches, expenses, and sales.</string>
+    <string name="nav_role_label_owner">Owner</string>
+    <string name="nav_role_label_captain">Captain</string>
+    <string name="nav_open_profile">Open profile</string>
+    <string name="nav_sync_controls">Sync controls</string>
+    <string name="nav_profile_title">Profile</string>
+    <string name="nav_profile_message">Profile and account actions arrive in CL-013. This placeholder uses ViewBinding and preserves navigation state.</string>
+    <string name="nav_profile_confirmation_button">Preview confirmation dialog</string>
+    <string name="nav_profile_confirmation_title">Confirm placeholder action</string>
+    <string name="nav_profile_confirmation_message">This demonstrates the reusable accessible confirmation dialog pattern. No account data changes.</string>
+    <string name="nav_profile_confirmation_confirm">Confirm</string>
+    <string name="nav_profile_confirmation_done">Placeholder confirmation acknowledged</string>
+    <string name="nav_sync_title">Sync controls</string>
+    <string name="nav_sync_message">Manual and background synchronization controls arrive in CL-028. Offline and retry states use the reusable state panel.</string>
+    <string name="nav_sync_retry_message">Sync controls are not implemented yet (CL-028).</string>
+
+    <!-- Sample validated form -->
+    <string name="sample_form_title">Sample validated form</string>
+    <string name="sample_form_intro">Demonstrates inline validation, date and number parsing, disabled progress, and one-time success events.</string>
+    <string name="sample_form_name_label">Name</string>
+    <string name="sample_form_quantity_label">Positive whole number</string>
+    <string name="sample_form_date_label">UTC date (YYYY-MM-DD)</string>
+    <string name="sample_form_submit">Save sample</string>
+    <string name="sample_form_submitting">Saving…</string>
+    <string name="sample_form_success">Sample form saved</string>
+    <string name="sample_form_submit_error">Could not save the sample form. Try again.</string>
+
+    <!-- Validation messages -->
+    <string name="validation_required">This field is required</string>
+    <string name="validation_too_long">This value is too long</string>
+    <string name="validation_out_of_range">Enter a value in the allowed range</string>
+    <string name="validation_invalid_format">Enter a valid value</string>
+    <string name="validation_duplicate_name">This name is already in use</string>
+    <string name="validation_invalid_date_range">Enter a valid date range</string>
+    <string name="validation_invalid_invite">The invite code is not valid</string>
+
+    <!-- Reusable screen states -->
+    <string name="state_loading">Loading</string>
+    <string name="state_loading_message">Loading data…</string>
+    <string name="state_empty">Nothing here yet</string>
+    <string name="state_empty_message">New records will appear here.</string>
+    <string name="state_offline">You are offline</string>
+    <string name="state_offline_message">Connect to the internet and try again.</string>
+    <string name="state_error">Something went wrong</string>
+    <string name="state_retry">Retry</string>
+
+    <string name="action_cancel">Cancel</string>
 </resources>

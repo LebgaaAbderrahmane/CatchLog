@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/authPlaceholderFragment">
+
+    <fragment
+        android:id="@+id/authPlaceholderFragment"
+        android:name="com.lebgaa.catchlog.ui.auth.AuthPlaceholderFragment"
+        android:label="@string/nav_auth_title">
+        <action
+            android:id="@+id/action_auth_to_business_setup"
+            app:destination="@id/businessSetupPlaceholderFragment" />
+        <action
+            android:id="@+id/action_auth_to_main"
+            app:destination="@id/mainPlaceholderFragment" />
+        <action
+            android:id="@+id/action_auth_to_sample_form"
+            app:destination="@id/sampleFormFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/businessSetupPlaceholderFragment"
+        android:name="com.lebgaa.catchlog.ui.business.BusinessSetupPlaceholderFragment"
+        android:label="@string/nav_business_setup_title">
+        <action
+            android:id="@+id/action_business_setup_to_main"
+            app:destination="@id/mainPlaceholderFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/mainPlaceholderFragment"
+        android:name="com.lebgaa.catchlog.ui.main.MainPlaceholderFragment"
+        android:label="@string/app_name">
+        <argument
+            android:name="role"
+            android:defaultValue="OWNER"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_main_to_profile"
+            app:destination="@id/profilePlaceholderFragment" />
+        <action
+            android:id="@+id/action_main_to_sync"
+            app:destination="@id/syncPlaceholderFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/profilePlaceholderFragment"
+        android:name="com.lebgaa.catchlog.ui.profile.ProfilePlaceholderFragment"
+        android:label="@string/nav_profile_title">
+        <action
+            android:id="@+id/action_profile_to_sync"
+            app:destination="@id/syncPlaceholderFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/syncPlaceholderFragment"
+        android:name="com.lebgaa.catchlog.ui.sync.SyncPlaceholderFragment"
+        android:label="@string/nav_sync_title" />
+
+    <fragment
+        android:id="@+id/sampleFormFragment"
+        android:name="com.lebgaa.catchlog.ui.patterns.SampleFormFragment"
+        android:label="@string/sample_form_title" />
+</navigation>
