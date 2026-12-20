@@ -49,4 +49,4 @@
 
 ## Verification boundary
 
-Connected manual sync against the hosted Supabase project is not yet verified because untracked `local.properties` / environment credentials are not present in this workspace; the user will add Supabase variables and CL-031 records the connected integration evidence. Existing unrelated Role B UI tests still have 13 pre-existing connected failures documented separately.
+Connected hosted verification with the user's untracked `local.properties` values passed for the pull/login path: synthetic Owner Auth token request returned 200; installed debug APK showed the configured login screen (no placeholder notice), logged in as the seeded Owner, landing showed `Synced` with the server timestamp, and the Trips screen displayed the 3 seeded remote trips/vessels after WorkManager auto-sync pull. Full two-client push/conflict regression remains under CL-031. Existing unrelated Role B UI tests still have 13 pre-existing connected failures documented separately.
