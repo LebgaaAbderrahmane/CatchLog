@@ -5,6 +5,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lebgaa.catchlog.R
@@ -20,11 +21,10 @@ class MainActivityTest {
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     @Test
-    fun unconfiguredPlaceholderBuildShowsLoginAndBackendNotice() {
-        waitForView(withId(R.id.toolbar))
+    fun launcherDisplaysLoginScreen() {
+        waitForView(withId(R.id.loginButton))
         onView(withId(R.id.toolbar)).check(matches(isDisplayed()))
-        onView(withId(R.id.backendNotice)).check(matches(isDisplayed()))
-        onView(withId(R.id.loginButton)).check(matches(isDisplayed()))
+        onView(withId(R.id.loginButton)).check(matches(withText(R.string.auth_login_submit)))
     }
 
     private fun waitForView(matcher: Matcher<View>) {
