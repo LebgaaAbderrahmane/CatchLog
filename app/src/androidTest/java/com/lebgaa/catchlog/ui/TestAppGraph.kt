@@ -7,9 +7,12 @@ import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.data.fake.FakeAuthRepository
 import com.lebgaa.catchlog.data.fake.FakeBusinessRepository
 import com.lebgaa.catchlog.data.fake.FakeReportRepository
+import com.lebgaa.catchlog.data.fake.FakeSyncRepository
 import com.lebgaa.catchlog.data.fake.FakeTripEntryRepository
 import com.lebgaa.catchlog.data.fake.FakeTripRepository
 import com.lebgaa.catchlog.data.fake.FakeVesselRepository
+import com.lebgaa.catchlog.data.sync.ConnectivityMonitor
+import com.lebgaa.catchlog.data.sync.MutableConnectivityMonitor
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.Business
@@ -20,6 +23,7 @@ import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
 import com.lebgaa.catchlog.domain.repository.ReportRepository
+import com.lebgaa.catchlog.domain.repository.SyncRepository
 import com.lebgaa.catchlog.domain.repository.TripEntryRepository
 import com.lebgaa.catchlog.domain.repository.TripRepository
 import com.lebgaa.catchlog.domain.repository.VesselRepository
@@ -41,6 +45,8 @@ class TestAppContainer(
     override val reportRepository: ReportRepository,
     override val membershipProvider: MembershipProvider,
     override val pendingChangesRepository: PendingChangesRepository,
+    override val syncRepository: SyncRepository,
+    override val connectivityMonitor: ConnectivityMonitor,
     override val splashMinimumDurationMillis: Long = 0L,
 ) : AppContainer
 
@@ -48,6 +54,8 @@ fun installTestContainer(
     store: FakeCatchLogStore,
     pendingChangesRepository: PendingChangesRepository = TestPendingChangesRepository(),
     backendConfigured: Boolean = true,
+    syncRepository: SyncRepository = FakeSyncRepository(store),
+    connectivityMonitor: ConnectivityMonitor = MutableConnectivityMonitor(true),
 ) {
     val authRepository = FakeAuthRepository(store)
     AppGraphProvider.installForTests {
@@ -61,6 +69,8 @@ fun installTestContainer(
             reportRepository = FakeReportRepository(store),
             membershipProvider = AuthMembershipProvider(authRepository),
             pendingChangesRepository = pendingChangesRepository,
+            syncRepository = syncRepository,
+            connectivityMonitor = connectivityMonitor,
         )
     }
 }

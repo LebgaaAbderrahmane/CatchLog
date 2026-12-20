@@ -160,7 +160,7 @@
 
     <fragment
         android:id="@+id/syncPlaceholderFragment"
-        android:name="com.lebgaa.catchlog.ui.sync.SyncPlaceholderFragment"
+        android:name="com.lebgaa.catchlog.ui.sync.SyncFragment"
         android:label="@string/nav_sync_title" />
 
     <fragment

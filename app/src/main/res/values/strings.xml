@@ -295,4 +295,44 @@
     <string name="trip_export_success">Trip report exported</string>
     <string name="trip_export_failed">Could not save the trip report. Try again.</string>
     <string name="trip_export_cancelled">Export cancelled.</string>
+
+    <!-- Sync controls and status -->
+    <string name="sync_now_button">Sync now</string>
+    <string name="sync_button_syncing">Syncing…</string>
+    <string name="sync_state_syncing">Syncing…</string>
+    <string name="sync_state_error">Sync needs attention</string>
+    <string name="sync_state_conflicts">Trip conflicts need review</string>
+    <string name="sync_state_pending">Changes waiting to sync</string>
+    <string name="sync_state_clean">Everything is synced</string>
+    <string name="sync_state_not_synced">Not synced yet</string>
+    <string name="sync_detail_syncing">Keep the app open while local changes upload and business data refreshes.</string>
+    <string name="sync_detail_conflicts">%1$d trip(s) changed before pending local edits were uploaded. Conflicts are kept safely for review.</string>
+    <string name="sync_detail_pending">%1$d local change(s) are saved on this device and will upload after reconnecting.</string>
+    <string name="sync_detail_clean">All local changes are synchronized with the business account.</string>
+    <string name="sync_detail_not_synced">Use Sync now while online to upload local changes and refresh business data.</string>
+    <string name="sync_error_network">You appear to be offline. Local work is safe and will sync after reconnecting.</string>
+    <string name="sync_error_auth">Your session expired. Sign in again to resume syncing.</string>
+    <string name="sync_error_forbidden">This account cannot sync the requested data. Check membership or permissions.</string>
+    <string name="sync_error_validation">Some pending changes could not be accepted by the server. Review the flagged records.</string>
+    <string name="sync_error_conflict">Trip conflicts need review before those changes can sync.</string>
+    <string name="sync_error_unknown">Sync could not finish safely. Local data is unchanged; try again.</string>
+    <string name="sync_offline_tap_message">You are offline. Sync will run automatically when connected.</string>
+    <string name="sync_offline_message">You are offline. Local changes stay on this device and sync automatically when connectivity returns.</string>
+    <string name="sync_already_running">Sync is already running.</string>
+    <string name="sync_pending_label">Waiting to sync</string>
+    <string name="sync_pending_value">%1$d change(s)</string>
+    <string name="sync_last_success_label">Last successful sync</string>
+    <string name="sync_last_success_value">%1$s</string>
+    <string name="sync_never_synced">Never</string>
+    <string name="sync_conflicts_label">Trips needing review</string>
+    <string name="sync_conflicts_value">%1$s</string>
+    <string name="sync_summary_success">Sync complete: %1$d uploaded, %2$d downloaded.</string>
+    <string name="sync_summary_partial">Sync finished with %1$d uploaded and %2$d downloaded; %3$d change(s) still pending.</string>
+    <string name="sync_summary_conflicts">Sync finished with %1$d uploaded and %2$d downloaded; %3$d trip(s) need conflict review.</string>
+    <string name="sync_landing_syncing">Syncing… · %1$d waiting</string>
+    <string name="sync_landing_error">Sync needs attention · %1$d waiting</string>
+    <string name="sync_landing_conflicts">%1$d trip conflict(s) · %2$d waiting</string>
+    <string name="sync_landing_pending">%1$d change(s) waiting to sync</string>
+    <string name="sync_landing_clean">Synced · %1$s</string>
+    <string name="sync_landing_not_synced">Not synced yet</string>
 </resources>
