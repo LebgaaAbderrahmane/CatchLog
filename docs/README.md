@@ -23,6 +23,7 @@ This documentation is organized so the team can understand the product before im
 17. [CL-008 Room Foundation](17_CL-008_IMPLEMENTATION.md) — contract implementation, schema summary, fakes, and verified tests.
 18. [CL-015 Vessel Repository](18_CL-015_IMPLEMENTATION.md) — Room vessel repository, validation, membership boundary, and verified tests.
 19. [CL-017 Trip Repository](19_CL-017_IMPLEMENTATION.md) — Room trip repository, query rules, transition validation, and verified tests.
+20. [CL-024 Financial Summary](20_CL-024_FINANCIAL_SUMMARY.md) — pure trip calculator, Room aggregates, report repository, and verified tests.
 
 ## Working documents
 

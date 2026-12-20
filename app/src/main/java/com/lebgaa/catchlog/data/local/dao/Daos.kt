@@ -10,6 +10,9 @@ import com.lebgaa.catchlog.data.local.entity.ProfileEntity
 import com.lebgaa.catchlog.data.local.entity.SaleEntity
 import com.lebgaa.catchlog.data.local.entity.TripEntity
 import com.lebgaa.catchlog.data.local.entity.VesselEntity
+import com.lebgaa.catchlog.data.local.query.CatchAggregate
+import com.lebgaa.catchlog.data.local.query.ExpenseAggregate
+import com.lebgaa.catchlog.data.local.query.SaleAggregate
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -157,6 +160,16 @@ interface CatchEntryDao {
     )
     suspend fun getActiveByTrip(tripId: String): List<CatchEntryEntity>
 
+    @Query(
+        """
+        SELECT COUNT(*) AS catch_count,
+               COALESCE(SUM(weight_grams), 0) AS total_weight_grams
+        FROM catch_entries
+        WHERE trip_id = :tripId AND deleted_at IS NULL
+        """,
+    )
+    fun observeAggregate(tripId: String): Flow<CatchAggregate>
+
     @Query("SELECT * FROM catch_entries WHERE id = :entryId LIMIT 1")
     suspend fun getById(entryId: String): CatchEntryEntity?
 
@@ -187,6 +200,16 @@ interface ExpenseDao {
     )
     suspend fun getActiveByTrip(tripId: String): List<ExpenseEntity>
 
+    @Query(
+        """
+        SELECT COUNT(*) AS expense_count,
+               COALESCE(SUM(amount_minor), 0) AS total_amount_minor
+        FROM expenses
+        WHERE trip_id = :tripId AND deleted_at IS NULL
+        """,
+    )
+    fun observeAggregate(tripId: String): Flow<ExpenseAggregate>
+
     @Query("SELECT * FROM expenses WHERE id = :entryId LIMIT 1")
     suspend fun getById(entryId: String): ExpenseEntity?
 
@@ -216,6 +239,16 @@ interface SaleDao {
         """,
     )
     suspend fun getActiveByTrip(tripId: String): List<SaleEntity>
+
+    @Query(
+        """
+        SELECT COUNT(*) AS sale_count,
+               COALESCE(SUM(total_amount_minor), 0) AS total_amount_minor
+        FROM sales
+        WHERE trip_id = :tripId AND deleted_at IS NULL
+        """,
+    )
+    fun observeAggregate(tripId: String): Flow<SaleAggregate>
 
     @Query("SELECT * FROM sales WHERE id = :entryId LIMIT 1")
     suspend fun getById(entryId: String): SaleEntity?
