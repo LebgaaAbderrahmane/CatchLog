@@ -16,6 +16,7 @@ import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentProfileBinding
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.ui.common.ConfirmationDialog
+import com.lebgaa.catchlog.ui.navigation.navigateSingleTop
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
@@ -27,6 +28,7 @@ class ProfileFragment : Fragment() {
         val container = (requireContext().applicationContext as CatchLogApplication).container
         ProfileViewModel.factory(
             authRepository = container.authRepository,
+            businessRepository = container.businessRepository,
             pendingChangesRepository = container.pendingChangesRepository,
         )
     }
@@ -43,6 +45,12 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.editProfileButton.setOnClickListener {
+            findNavController().navigateSingleTop(R.id.profileEditFragment)
+        }
+        binding.changePasswordButton.setOnClickListener {
+            findNavController().navigateSingleTop(R.id.changePasswordFragment)
+        }
         binding.logoutButton.setOnClickListener { viewModel.onLogoutRequested() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -72,11 +80,21 @@ class ProfileFragment : Fragment() {
                 },
             ),
         )
+        binding.profileBusiness.isVisible = state.businessName.isNotBlank()
+        if (state.businessName.isNotBlank()) {
+            binding.profileBusiness.text = getString(
+                R.string.profile_business_label,
+                state.businessName,
+                state.currencyCode,
+            )
+        }
         binding.unassignedNotice.isVisible = state.role == null && state.businessId == null
 
         binding.profileError.isVisible = state.errorRes != null
         state.errorRes?.let { binding.profileError.setText(it) }
 
+        binding.editProfileButton.isEnabled = !state.isLoggingOut
+        binding.changePasswordButton.isEnabled = !state.isLoggingOut
         binding.logoutButton.isEnabled = !state.isLoggingOut
         binding.logoutProgress.isVisible = state.isLoggingOut
         binding.logoutButton.setText(

@@ -106,6 +106,8 @@ class MainActivity : AppCompatActivity() {
             }
 
             R.id.profileFragment,
+            R.id.profileEditFragment,
+            R.id.changePasswordFragment,
             R.id.ownerInviteFragment,
             R.id.syncPlaceholderFragment,
             -> return

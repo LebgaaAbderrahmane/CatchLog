@@ -114,6 +114,12 @@ interface AuthGateway {
 
     suspend fun fetchAccount(userId: String): AppResult<RemoteAccount?>
 
+    suspend fun updateProfile(
+        userId: String,
+        fullName: String,
+        phone: String?,
+    ): AppResult<RemoteProfile?>
+
     suspend fun updatePassword(
         email: String,
         currentPassword: String,

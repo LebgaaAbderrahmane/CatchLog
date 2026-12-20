@@ -7,6 +7,7 @@ import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.domain.model.SessionState
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.repository.AuthRepository
+import com.lebgaa.catchlog.domain.repository.BusinessRepository
 import com.lebgaa.catchlog.domain.result.AppResult
 import com.lebgaa.catchlog.ui.auth.screenMessageRes
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +24,8 @@ data class ProfileUiState(
     val email: String = "",
     val role: UserRole? = null,
     val businessId: String? = null,
+    val businessName: String = "",
+    val currencyCode: String = "",
     val pendingCount: Int = 0,
     val isLoggingOut: Boolean = false,
     val errorRes: Int? = null,
@@ -34,6 +37,7 @@ sealed interface ProfileEvent {
 
 class ProfileViewModel(
     private val authRepository: AuthRepository,
+    private val businessRepository: BusinessRepository,
     private val pendingChangesRepository: PendingChangesRepository,
     private val workScope: CoroutineScope? = null,
 ) : ViewModel() {
@@ -51,16 +55,19 @@ class ProfileViewModel(
                 authRepository.observeSession(),
                 authRepository.observeProfile(),
                 pendingChangesRepository.observePendingCount(),
-            ) { session, profile, pendingCount ->
-                Triple(session, profile, pendingCount)
-            }.collect { (session, profile, pendingCount) ->
-                val email = (session as? SessionState.Authenticated)?.email.orEmpty()
+                businessRepository.observeBusiness(),
+            ) { session, profile, pendingCount, business ->
+                ProfileSnapshot(session, profile, pendingCount, business)
+            }.collect { snapshot ->
+                val email = (snapshot.session as? SessionState.Authenticated)?.email.orEmpty()
                 _state.value = _state.value.copy(
-                    fullName = profile?.fullName.orEmpty(),
+                    fullName = snapshot.profile?.fullName.orEmpty(),
                     email = email,
-                    role = profile?.role,
-                    businessId = profile?.businessId,
-                    pendingCount = pendingCount,
+                    role = snapshot.profile?.role,
+                    businessId = snapshot.profile?.businessId,
+                    businessName = snapshot.business?.name.orEmpty(),
+                    currencyCode = snapshot.business?.currencyCode.orEmpty(),
+                    pendingCount = snapshot.pendingCount,
                 )
             }
         }
@@ -101,9 +108,17 @@ class ProfileViewModel(
         }
     }
 
+    private data class ProfileSnapshot(
+        val session: SessionState,
+        val profile: com.lebgaa.catchlog.domain.model.UserProfile?,
+        val pendingCount: Int,
+        val business: com.lebgaa.catchlog.domain.model.Business?,
+    )
+
     companion object {
         fun factory(
             authRepository: AuthRepository,
+            businessRepository: BusinessRepository,
             pendingChangesRepository: PendingChangesRepository,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -111,7 +126,11 @@ class ProfileViewModel(
                 require(modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
                     "Unknown ViewModel class: ${modelClass.name}"
                 }
-                return ProfileViewModel(authRepository, pendingChangesRepository) as T
+                return ProfileViewModel(
+                    authRepository = authRepository,
+                    businessRepository = businessRepository,
+                    pendingChangesRepository = pendingChangesRepository,
+                ) as T
             }
         }
     }
