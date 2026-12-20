@@ -12,9 +12,12 @@ import com.lebgaa.catchlog.data.business.SupabaseBusinessRepository
 import com.lebgaa.catchlog.data.business.SupabaseInviteGateway
 import com.lebgaa.catchlog.data.business.UnconfiguredInviteGateway
 import com.lebgaa.catchlog.data.local.CatchLogDatabase
+import com.lebgaa.catchlog.data.local.RoomTransactionRunner
+import com.lebgaa.catchlog.data.repository.RoomVesselRepository
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
+import com.lebgaa.catchlog.domain.repository.VesselRepository
 
 class DefaultAppContainer(context: Context) : AppContainer {
     private val appContext = context.applicationContext
@@ -63,5 +66,17 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val membershipProvider: MembershipProvider by lazy {
         AuthMembershipProvider(authRepository)
+    }
+
+    private val transactionRunner: RoomTransactionRunner by lazy {
+        RoomTransactionRunner(database)
+    }
+
+    override val vesselRepository: VesselRepository by lazy {
+        RoomVesselRepository(
+            database = database,
+            membershipProvider = membershipProvider,
+            transactionRunner = transactionRunner,
+        )
     }
 }

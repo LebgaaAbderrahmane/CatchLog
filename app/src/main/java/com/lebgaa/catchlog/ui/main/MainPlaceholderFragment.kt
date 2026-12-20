@@ -35,6 +35,9 @@ class MainPlaceholderFragment : Fragment() {
             if (isCaptain) R.string.nav_captain_landing_title else R.string.nav_owner_landing_title,
         )
 
+        binding.vesselsButton.setOnClickListener {
+            findNavController().navigateSingleTop(R.id.vesselListFragment)
+        }
         binding.inviteCaptainButton.isVisible = !isCaptain
         binding.inviteCaptainButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.ownerInviteFragment)

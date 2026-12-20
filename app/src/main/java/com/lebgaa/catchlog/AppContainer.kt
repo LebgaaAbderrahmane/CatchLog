@@ -4,6 +4,7 @@ import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
+import com.lebgaa.catchlog.domain.repository.VesselRepository
 
 /**
  * Small manual dependency container. Feature screens receive repositories through it rather
@@ -13,6 +14,7 @@ interface AppContainer {
     val backendConfigured: Boolean
     val authRepository: AuthRepository
     val businessRepository: BusinessRepository
+    val vesselRepository: VesselRepository
     val membershipProvider: MembershipProvider
     val pendingChangesRepository: PendingChangesRepository
 

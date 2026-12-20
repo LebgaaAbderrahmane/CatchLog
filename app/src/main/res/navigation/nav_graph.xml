@@ -52,6 +52,30 @@
         android:label="@string/invite_title" />
 
     <fragment
+        android:id="@+id/vesselListFragment"
+        android:name="com.lebgaa.catchlog.ui.vessels.VesselListFragment"
+        android:label="@string/vessels_title" />
+
+    <fragment
+        android:id="@+id/vesselDetailFragment"
+        android:name="com.lebgaa.catchlog.ui.vessels.VesselDetailFragment"
+        android:label="@string/vessel_detail_title">
+        <argument
+            android:name="vesselId"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/vesselEditorFragment"
+        android:name="com.lebgaa.catchlog.ui.vessels.VesselEditorFragment"
+        android:label="@string/vessel_new_title">
+        <argument
+            android:name="vesselId"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
+
+    <fragment
         android:id="@+id/mainPlaceholderFragment"
         android:name="com.lebgaa.catchlog.ui.main.MainPlaceholderFragment"
         android:label="@string/app_name">

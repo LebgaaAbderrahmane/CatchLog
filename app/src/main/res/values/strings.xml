@@ -144,4 +144,32 @@
     <string name="profile_password_changed">Password changed</string>
     <string name="profile_current_password_incorrect">Current password is incorrect.</string>
     <string name="validation_password_mismatch">Passwords do not match</string>
+
+    <!-- Vessels -->
+    <string name="vessels_title">Vessels</string>
+    <string name="vessels_add">Add vessel</string>
+    <string name="vessel_detail_title">Vessel details</string>
+    <string name="vessel_edit_title">Edit vessel</string>
+    <string name="vessel_new_title">New vessel</string>
+    <string name="vessel_name_label">Vessel name</string>
+    <string name="vessel_registration_label">Registration number (optional)</string>
+    <string name="vessel_notes_label">Notes (optional)</string>
+    <string name="vessel_save">Save vessel</string>
+    <string name="vessel_saving">Saving…</string>
+    <string name="vessel_edit">Edit vessel</string>
+    <string name="vessel_delete">Delete vessel</string>
+    <string name="vessel_deleting">Deleting…</string>
+    <string name="vessel_delete_title">Delete vessel?</string>
+    <string name="vessel_delete_message">Delete "%1$s"? This removes it from active vessel choices. Vessels used by a trip cannot be deleted.</string>
+    <string name="vessel_delete_confirm">Delete</string>
+    <string name="vessel_error_in_use">This vessel is used by a trip and cannot be deleted.</string>
+    <string name="vessel_error_not_found">This vessel is not available.</string>
+    <string name="vessel_saved">Vessel saved</string>
+    <string name="vessel_no_registration">No registration number</string>
+    <string name="vessel_no_notes">No notes</string>
+    <string name="vessel_open">Open vessel %1$s</string>
+    <string name="common_error_not_found">This record is not available.</string>
+    <string name="common_error_invalid_trip_state">This action is not allowed in the current trip state.</string>
+    <string name="common_error_conflict">This trip has a sync conflict that must be resolved first.</string>
+    <string name="common_error_sync">Synchronization could not be completed. Try again.</string>
 </resources>

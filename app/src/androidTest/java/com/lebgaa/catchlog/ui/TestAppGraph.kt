@@ -6,6 +6,7 @@ import com.lebgaa.catchlog.data.auth.AuthMembershipProvider
 import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.data.fake.FakeAuthRepository
 import com.lebgaa.catchlog.data.fake.FakeBusinessRepository
+import com.lebgaa.catchlog.data.fake.FakeVesselRepository
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.Business
@@ -15,6 +16,7 @@ import com.lebgaa.catchlog.domain.model.UserProfile
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
+import com.lebgaa.catchlog.domain.repository.VesselRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -27,6 +29,7 @@ class TestAppContainer(
     override val backendConfigured: Boolean,
     override val authRepository: AuthRepository,
     override val businessRepository: BusinessRepository,
+    override val vesselRepository: VesselRepository,
     override val membershipProvider: MembershipProvider,
     override val pendingChangesRepository: PendingChangesRepository,
     override val splashMinimumDurationMillis: Long = 0L,
@@ -43,6 +46,7 @@ fun installTestContainer(
             backendConfigured = backendConfigured,
             authRepository = authRepository,
             businessRepository = FakeBusinessRepository(store),
+            vesselRepository = FakeVesselRepository(store),
             membershipProvider = AuthMembershipProvider(authRepository),
             pendingChangesRepository = pendingChangesRepository,
         )

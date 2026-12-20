@@ -109,6 +109,9 @@ class MainActivity : AppCompatActivity() {
             R.id.profileEditFragment,
             R.id.changePasswordFragment,
             R.id.ownerInviteFragment,
+            R.id.vesselListFragment,
+            R.id.vesselDetailFragment,
+            R.id.vesselEditorFragment,
             R.id.syncPlaceholderFragment,
             -> return
 
