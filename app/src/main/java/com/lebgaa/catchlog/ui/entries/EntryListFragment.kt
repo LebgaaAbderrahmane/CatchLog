@@ -33,6 +33,7 @@ class EntryListFragment : Fragment() {
         EntryListViewModel.factory(
             container.tripEntryRepository,
             container.tripRepository,
+            container.businessRepository,
             container.membershipProvider,
             tripId,
             type,
