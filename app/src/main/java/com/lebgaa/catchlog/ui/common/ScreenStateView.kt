@@ -32,6 +32,8 @@ class ScreenStateView @JvmOverloads constructor(
     fun render(
         state: ScreenState<*>,
         onRetry: (() -> Unit)? = null,
+        emptyTitleRes: Int = R.string.state_empty,
+        emptyMessageRes: Int = R.string.state_empty_message,
     ) {
         when (state) {
             is ScreenState.Content -> {
@@ -46,8 +48,8 @@ class ScreenStateView @JvmOverloads constructor(
             )
 
             ScreenState.Empty -> show(
-                titleRes = R.string.state_empty,
-                messageRes = R.string.state_empty_message,
+                titleRes = emptyTitleRes,
+                messageRes = emptyMessageRes,
                 showProgress = false,
                 onRetry = null,
             )
