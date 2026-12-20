@@ -1,4 +1,5 @@
 package com.lebgaa.catchlog.ui
+import androidx.test.espresso.action.ViewActions.scrollTo
 
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ActivityScenario
@@ -76,7 +77,7 @@ class AuthFlowTest {
         onView(withId(R.id.passwordEdit)).perform(replaceText("password1"))
         onView(withId(R.id.businessNameEdit)).perform(replaceText("Business One"))
         onView(withId(R.id.currencyEdit)).perform(replaceText("DZD"))
-        onView(withId(R.id.submitButton)).perform(click())
+        onView(withId(R.id.submitButton)).perform(scrollTo(), click())
 
         onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
         assertTrue(store.session.value is SessionState.Authenticated)
@@ -105,7 +106,7 @@ class AuthFlowTest {
         onView(withId(R.id.emailEdit)).perform(replaceText("captain@example.test"))
         onView(withId(R.id.passwordEdit)).perform(replaceText("password1"))
         onView(withId(R.id.inviteCodeEdit)).perform(replaceText("BAD-CODE"))
-        onView(withId(R.id.submitButton)).perform(click())
+        onView(withId(R.id.submitButton)).perform(scrollTo(), click())
 
         onView(
             allOf(
@@ -116,7 +117,7 @@ class AuthFlowTest {
         assertEquals(SessionState.Unauthenticated, store.session.value)
 
         onView(withId(R.id.inviteCodeEdit)).perform(replaceText("INV-DEMO1234"))
-        onView(withId(R.id.submitButton)).perform(click())
+        onView(withId(R.id.submitButton)).perform(scrollTo(), click())
         onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_captain_landing_title))).check(matches(isDisplayed()))
         assertTrue(store.session.value is SessionState.Authenticated)
         assertEquals("CAPTAIN", store.currentRole()?.name)

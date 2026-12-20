@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -135,16 +136,16 @@ class TripCrudTest {
         val createdReference = store.trips.value.single().tripReference
         onView(withText(createdReference)).perform(click()) 
         waitForView(withText(R.string.trip_detail_title))
-        onView(withId(R.id.editButton)).check(matches(isDisplayed()))
+        onView(withId(R.id.editButton)).perform(scrollTo()).check(matches(isDisplayed()))
 
-        onView(withId(R.id.editButton)).perform(click())
+        onView(withId(R.id.editButton)).perform(scrollTo(), click())
         onView(withText(R.string.trip_editor_edit_title)).check(matches(isDisplayed()))
         onView(withId(R.id.areaEdit)).perform(replaceText("South Ridge"))
         onView(withId(R.id.saveButton)).perform(click())
         onView(withText(R.string.trip_detail_title)).check(matches(isDisplayed()))
         onView(withText("General area: South Ridge")).check(matches(isDisplayed()))
 
-        onView(withId(R.id.startButton)).perform(click())
+        onView(withId(R.id.startButton)).perform(scrollTo(), click())
         onView(withId(R.id.tripStatus)).check(matches(withText(R.string.trip_status_active)))
         val tripId = store.trips.value.single().id
         store.catches.value = store.catches.value + CatchEntry(
@@ -160,9 +161,9 @@ class TripCrudTest {
             syncState = SyncState.PENDING, lastSyncError = null, deletedAt = null,
         )
         store.touch()
-        onView(withId(R.id.submitButton)).perform(click())
+        onView(withId(R.id.submitButton)).perform(scrollTo(), click())
         onView(withId(R.id.tripStatus)).check(matches(withText(R.string.trip_status_submitted)))
-        onView(withText(R.string.trip_read_only_submitted)).check(matches(isDisplayed()))
+        onView(withText(R.string.trip_read_only_submitted)).perform(scrollTo()).check(matches(isDisplayed()))
         onView(withId(R.id.editButton)).check(matches(not(isDisplayed())))
         onView(withId(R.id.deleteButton)).check(matches(not(isDisplayed())))
     }
@@ -210,6 +211,7 @@ class TripCrudTest {
         openTrips()
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
+        onView(withId(R.id.deleteButton)).perform(scrollTo())
         waitForView(withId(R.id.deleteButton))
         onView(withId(R.id.deleteButton)).perform(click())
         onView(withText(R.string.trip_delete_confirm)).perform(click())

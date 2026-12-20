@@ -73,6 +73,7 @@ class ProfileFragment : Fragment() {
     private fun render(state: ProfileUiState) {
         binding.profileName.text = state.fullName
         binding.profileEmail.text = state.email
+        binding.profileAvatar.text = initials(state.fullName)
         binding.profileRole.text = getString(
             R.string.profile_role_label,
             getString(
@@ -105,6 +106,14 @@ class ProfileFragment : Fragment() {
             if (state.isLoggingOut) R.string.profile_logging_out else R.string.profile_logout,
         )
     }
+
+    private fun initials(fullName: String): String = fullName
+        .trim()
+        .split(Regex("\\s+"))
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
+        .ifBlank { "?" }
 
     private fun showLogoutWarning(pendingCount: Int) {
         ConfirmationDialog.show(

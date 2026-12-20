@@ -1,4 +1,5 @@
 package com.lebgaa.catchlog.ui
+import androidx.test.espresso.action.ViewActions.scrollTo
 
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
@@ -69,8 +70,9 @@ class CatchWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
+        onView(withId(R.id.catchesButton)).perform(scrollTo())
         waitForView(withId(R.id.catchesButton))
-        onView(withId(R.id.catchesButton)).perform(click())
+        onView(withId(R.id.catchesButton)).perform(scrollTo(), click())
         waitForView(withText(R.string.entries_catches_title))
     }
 
@@ -144,8 +146,9 @@ class CatchWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
+        onView(withId(R.id.catchesButton)).perform(scrollTo())
         waitForView(withId(R.id.catchesButton))
-        onView(withId(R.id.catchesButton)).perform(click())
+        onView(withId(R.id.catchesButton)).perform(scrollTo(), click())
         onView(withText("Sardine")).check(matches(isDisplayed()))
         onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
         onView(withText("Sardine")).perform(click())
@@ -162,8 +165,9 @@ class CatchWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
+        onView(withId(R.id.catchesButton)).perform(scrollTo())
         waitForView(withId(R.id.catchesButton))
-        onView(withId(R.id.catchesButton)).perform(click())
+        onView(withId(R.id.catchesButton)).perform(scrollTo(), click())
         onView(withText("Sardine")).check(matches(isDisplayed()))
         onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
         onView(withText("Sardine")).perform(click())

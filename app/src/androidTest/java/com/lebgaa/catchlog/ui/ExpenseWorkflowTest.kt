@@ -1,4 +1,5 @@
 package com.lebgaa.catchlog.ui
+import androidx.test.espresso.action.ViewActions.scrollTo
 
 import android.content.Context
 import androidx.test.core.app.ActivityScenario
@@ -80,8 +81,9 @@ class ExpenseWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
+        onView(withId(R.id.expensesButton)).perform(scrollTo())
         waitForView(withId(R.id.expensesButton))
-        onView(withId(R.id.expensesButton)).perform(click())
+        onView(withId(R.id.expensesButton)).perform(scrollTo(), click())
         waitForView(withText(R.string.entries_expenses_title))
     }
 
@@ -167,8 +169,9 @@ class ExpenseWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
+        onView(withId(R.id.expensesButton)).perform(scrollTo())
         waitForView(withId(R.id.expensesButton))
-        onView(withId(R.id.expensesButton)).perform(click())
+        onView(withId(R.id.expensesButton)).perform(scrollTo(), click())
         onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
         onView(withText("BAIT · 45.50 DZD")).perform(click())
         onView(withText(R.string.entry_read_only)).check(matches(isDisplayed()))

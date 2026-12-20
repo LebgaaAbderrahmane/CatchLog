@@ -38,3 +38,6 @@ The splash uses no network, custom fonts, raster decoding, looping animation, or
 - Connected suite on the API 37 emulator: **42/42 tests passed**; test-only containers use a zero splash hold, and stale ambiguous-title matchers were stabilized.
 - Smoke-tested the installed debug APK on a Xiaomi API 30 phone; it advances into the existing login screen when the backend is unconfigured.
 - Before release, inspect launcher mask appearance on light/dark home screens and check the Android 13+ monochrome icon on a themed launcher.
+
+
+> **UI palette update:** The Harbor Ledger redesign (`docs/44_HARBOR_LEDGER_UI_REDESIGN.md`) extends this brand palette with Deep Harbor Ink `#092536`, Salt Mist `#F4F8F6`, Working Teal `#097A78`, Signal Amber `#F2B544`, and Alert Coral `#B83A2A`. The fish mark and splash behavior above remain in place.

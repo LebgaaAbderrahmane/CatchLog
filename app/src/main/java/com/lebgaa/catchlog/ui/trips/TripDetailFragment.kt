@@ -242,9 +242,9 @@ class TripDetailFragment : Fragment() {
             R.string.trip_finance_costs,
             DisplayFormat.formatMoneyMinor(summary.totalOperatingCostMinor, summary.currencyCode),
         )
-        binding.financeResult.text = getString(
-            R.string.trip_finance_result,
-            DisplayFormat.formatMoneyMinor(summary.estimatedResultMinor, summary.currencyCode),
+        binding.financeResult.text = DisplayFormat.formatMoneyMinor(
+            summary.estimatedResultMinor,
+            summary.currencyCode,
         )
         binding.financeCounts.text = getString(
             R.string.trip_finance_counts,

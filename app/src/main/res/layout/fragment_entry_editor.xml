@@ -9,11 +9,12 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.CatchLog.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationContentDescription="@string/navigate_up"
+        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="@string/entry_catch_new_title" />
 
     <ScrollView
@@ -26,7 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_large">
+            android:padding="@dimen/spacing_medium">
 
             <ProgressBar
                 android:id="@+id/loadingProgress"
@@ -36,6 +37,7 @@
                 android:layout_gravity="center_horizontal"
                 android:contentDescription="@string/state_loading"
                 android:indeterminate="true"
+                android:indeterminateTint="@color/catchlog_teal"
                 android:visibility="gone" />
 
             <TextView
@@ -46,7 +48,7 @@
                 android:background="@drawable/bg_foundation_status"
                 android:padding="@dimen/spacing_medium"
                 android:text="@string/entry_read_only"
-                android:textColor="@color/catchlog_text_primary"
+                android:textColor="@color/catchlog_ink"
                 android:textSize="@dimen/text_caption"
                 android:visibility="gone" />
 
@@ -54,14 +56,23 @@
                 android:id="@+id/saleFields"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
                 android:orientation="vertical"
+                android:padding="@dimen/spacing_large"
                 android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/form_section_sale"
+                    android:textAppearance="@style/TextAppearance.CatchLog.Section" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/saleSpeciesLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
                     android:hint="@string/entry_species_label">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -75,7 +86,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/saleWeightLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -92,7 +103,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/saleAmountLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -109,7 +120,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/saleDateLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -126,7 +137,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/saleBuyerLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -146,14 +157,23 @@
                 android:id="@+id/expenseFields"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
                 android:orientation="vertical"
+                android:padding="@dimen/spacing_large"
                 android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/form_section_expense"
+                    android:textAppearance="@style/TextAppearance.CatchLog.Section" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/categoryLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    style="@style/Widget.CatchLog.TextInputLayout.Dropdown"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
                     android:hint="@string/entry_category_label">
 
                     <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -166,7 +186,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/amountLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -183,7 +203,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/expenseDateLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -200,7 +220,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/expenseNoteLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -221,13 +241,22 @@
                 android:id="@+id/catchFields"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/form_section_catch"
+                    android:textAppearance="@style/TextAppearance.CatchLog.Section" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/speciesLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
                     android:hint="@string/entry_species_label">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -241,7 +270,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/weightLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -258,7 +287,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/qualityLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -275,7 +304,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/notesLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
@@ -298,16 +327,18 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
                 android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_error_card"
+                android:padding="@dimen/spacing_medium"
                 android:textColor="@color/catchlog_error"
                 android:textSize="@dimen/text_body"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
+                style="@style/Widget.CatchLog.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_large"
-                android:minHeight="@dimen/touch_target_min"
                 android:text="@string/entry_save" />
 
             <ProgressBar
@@ -319,17 +350,18 @@
                 android:layout_marginTop="@dimen/spacing_small"
                 android:contentDescription="@string/entry_saving"
                 android:indeterminate="true"
+                android:indeterminateTint="@color/catchlog_teal"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/deleteButton"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.CatchLog.Button.DangerOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
-                android:minHeight="@dimen/touch_target_min"
                 android:text="@string/entry_delete"
-                android:visibility="gone" />
+                android:visibility="gone"
+                app:icon="@drawable/ic_delete" />
 
             <ProgressBar
                 android:id="@+id/deleteProgress"
@@ -340,6 +372,7 @@
                 android:layout_marginTop="@dimen/spacing_small"
                 android:contentDescription="@string/entry_deleting"
                 android:indeterminate="true"
+                android:indeterminateTint="@color/catchlog_error"
                 android:visibility="gone" />
         </LinearLayout>
     </ScrollView>

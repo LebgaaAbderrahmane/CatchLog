@@ -9,11 +9,12 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.CatchLog.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationContentDescription="@string/navigate_up"
+        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="@string/delete_account_title" />
 
     <ScrollView
@@ -26,16 +27,22 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_large">
+            android:padding="@dimen/spacing_medium">
 
-            <TextView
-                android:id="@+id/deleteWarning"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_foundation_status"
-                android:padding="@dimen/spacing_medium"
-                android:textColor="@color/catchlog_text_primary"
-                android:textSize="@dimen/text_body" />
+                android:background="@drawable/bg_error_card"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
+
+                <TextView
+                    android:id="@+id/deleteWarning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/catchlog_ink"
+                    android:textSize="@dimen/text_body" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/deletePendingWarning"
@@ -43,7 +50,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
                 android:accessibilityLiveRegion="polite"
-                android:textColor="@color/catchlog_error"
+                android:background="@drawable/bg_notice_amber"
+                android:padding="@dimen/spacing_medium"
+                android:textColor="@color/catchlog_ink"
                 android:textSize="@dimen/text_body"
                 android:visibility="gone" />
 
@@ -53,38 +62,49 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
                 android:accessibilityLiveRegion="polite"
-                android:background="@drawable/bg_foundation_status"
+                android:background="@drawable/bg_notice_amber"
                 android:padding="@dimen/spacing_medium"
                 android:text="@string/delete_account_offline_notice"
-                android:textColor="@color/catchlog_text_primary"
+                android:textColor="@color/catchlog_ink"
                 android:textSize="@dimen/text_caption"
                 android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/deleteAccountEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_large"
-                android:textColor="@color/catchlog_text_primary"
-                android:textSize="@dimen/text_body" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/confirmationEmailLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
-                android:hint="@string/delete_account_email_label">
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/confirmationEmailEdit"
+                <TextView
+                    android:id="@+id/deleteAccountEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:autofillHints="emailAddress"
-                    android:imeOptions="actionDone"
-                    android:inputType="textEmailAddress"
-                    android:minHeight="@dimen/touch_target_min" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:fontFamily="@font/space_grotesk"
+                    android:textColor="@color/catchlog_ink"
+                    android:textSize="@dimen/text_section"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/confirmationEmailLayout"
+                    style="@style/Widget.CatchLog.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:hint="@string/delete_account_email_label">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/confirmationEmailEdit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autofillHints="emailAddress"
+                        android:imeOptions="actionDone"
+                        android:inputType="textEmailAddress"
+                        android:maxLines="1"
+                        android:minHeight="@dimen/touch_target_min" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/deleteError"
@@ -92,19 +112,20 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
                 android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_error_card"
+                android:padding="@dimen/spacing_medium"
                 android:textColor="@color/catchlog_error"
                 android:textSize="@dimen/text_body"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/deleteAccountConfirmButton"
+                style="@style/Widget.CatchLog.Button.Danger"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_large"
-                android:backgroundTint="@color/catchlog_error"
-                android:minHeight="@dimen/touch_target_min"
                 android:text="@string/delete_account_button"
-                android:textColor="@color/white" />
+                app:icon="@drawable/ic_delete" />
 
             <ProgressBar
                 android:id="@+id/deleteProgress"
@@ -115,6 +136,7 @@
                 android:layout_marginTop="@dimen/spacing_small"
                 android:contentDescription="@string/delete_account_deleting"
                 android:indeterminate="true"
+                android:indeterminateTint="@color/catchlog_error"
                 android:visibility="gone" />
         </LinearLayout>
     </ScrollView>

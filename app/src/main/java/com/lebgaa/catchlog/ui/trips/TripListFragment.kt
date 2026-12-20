@@ -73,29 +73,13 @@ class TripListFragment : Fragment() {
         binding.searchEdit.onImeSearch()
         binding.fromEdit.onImeNext()
         binding.toEdit.onImeNext()
-        binding.statusToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked && !syncingControls) {
-                viewModel.onStatusSelected(
-                    when (checkedId) {
-                        R.id.statusDraftButton -> TripStatus.DRAFT
-                        R.id.statusActiveButton -> TripStatus.ACTIVE
-                        R.id.statusSubmittedButton -> TripStatus.SUBMITTED
-                        else -> null
-                    },
-                )
-            }
-        }
-        binding.sortToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked && !syncingControls) {
-                viewModel.onSortSelected(
-                    when (checkedId) {
-                        R.id.sortOldestButton -> TripSort.DEPARTURE_OLDEST
-                        R.id.sortRecentButton -> TripSort.RECENTLY_UPDATED
-                        else -> TripSort.DEPARTURE_NEWEST
-                    },
-                )
-            }
-        }
+        binding.statusAllButton.setOnClickListener { viewModel.onStatusSelected(null) }
+        binding.statusDraftButton.setOnClickListener { viewModel.onStatusSelected(TripStatus.DRAFT) }
+        binding.statusActiveButton.setOnClickListener { viewModel.onStatusSelected(TripStatus.ACTIVE) }
+        binding.statusSubmittedButton.setOnClickListener { viewModel.onStatusSelected(TripStatus.SUBMITTED) }
+        binding.sortNewestButton.setOnClickListener { viewModel.onSortSelected(TripSort.DEPARTURE_NEWEST) }
+        binding.sortOldestButton.setOnClickListener { viewModel.onSortSelected(TripSort.DEPARTURE_OLDEST) }
+        binding.sortRecentButton.setOnClickListener { viewModel.onSortSelected(TripSort.RECENTLY_UPDATED) }
         binding.vesselFilterDropdown.setOnItemClickListener { _, _, position, _ ->
             if (!syncingControls) {
                 val vesselId = if (position == 0) {
@@ -130,23 +114,13 @@ class TripListFragment : Fragment() {
             binding.fromLayout.showFieldError(state.errors["departureFrom"])
             binding.toLayout.showFieldError(state.errors["departureTo"])
 
-            val statusButtonId = when (state.status) {
-                TripStatus.DRAFT -> R.id.statusDraftButton
-                TripStatus.ACTIVE -> R.id.statusActiveButton
-                TripStatus.SUBMITTED -> R.id.statusSubmittedButton
-                null -> R.id.statusAllButton
-            }
-            if (binding.statusToggleGroup.checkedButtonId != statusButtonId) {
-                binding.statusToggleGroup.check(statusButtonId)
-            }
-            val sortButtonId = when (state.sort) {
-                TripSort.DEPARTURE_OLDEST -> R.id.sortOldestButton
-                TripSort.RECENTLY_UPDATED -> R.id.sortRecentButton
-                TripSort.DEPARTURE_NEWEST -> R.id.sortNewestButton
-            }
-            if (binding.sortToggleGroup.checkedButtonId != sortButtonId) {
-                binding.sortToggleGroup.check(sortButtonId)
-            }
+            binding.statusAllButton.isChecked = state.status == null
+            binding.statusDraftButton.isChecked = state.status == TripStatus.DRAFT
+            binding.statusActiveButton.isChecked = state.status == TripStatus.ACTIVE
+            binding.statusSubmittedButton.isChecked = state.status == TripStatus.SUBMITTED
+            binding.sortNewestButton.isChecked = state.sort == TripSort.DEPARTURE_NEWEST
+            binding.sortOldestButton.isChecked = state.sort == TripSort.DEPARTURE_OLDEST
+            binding.sortRecentButton.isChecked = state.sort == TripSort.RECENTLY_UPDATED
 
             val filterOptions = listOf(getString(R.string.trip_filter_all_vessels)) +
                 state.vesselOptions.map { it.name }

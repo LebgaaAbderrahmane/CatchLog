@@ -41,6 +41,7 @@ This documentation is organized so the team can understand the product before im
 41. [CL-031 MVP Regression](41_CL-031_MVP_REGRESSION.md) — end-to-end/offline/security matrix, hosted RLS evidence, and go/no-go.
 42. [CL-032 Demo & Production Hardening](42_CL-032_DEMO_AND_PRODUCTION_HARDENING.md) — timed demo script, reset/recovery steps, API 37 rehearsal evidence, known limitations, and production checklist.
 43. [CL-030 UI Polish & Accessibility](43_CL-030_UI_POLISH_ACCESSIBILITY.md) — SavedState restoration without password persistence, error focus, keyboard actions, TalkBack labels, distinct empty states, and spot-check evidence.
+44. [Harbor Ledger UI Redesign](44_HARBOR_LEDGER_UI_REDESIGN.md) — Harbor Ledger visual system, bundled fonts, navy/sea-glass/teal theme, dashboard home, card lists and redesigned forms.
 
 ## Working documents
 

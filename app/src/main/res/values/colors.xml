@@ -1,14 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="catchlog_primary">#10324A</color>
-    <color name="catchlog_secondary">#087F8C</color>
-    <color name="catchlog_background">#F7FAFC</color>
-    <color name="catchlog_surface">#EAF5F6</color>
-    <color name="catchlog_surface_variant">#DCE8EA</color>
-    <color name="catchlog_text_primary">#102A3A</color>
-    <color name="catchlog_text_secondary">#526075</color>
-    <color name="catchlog_outline">#6B7A8C</color>
-    <color name="catchlog_error">#B3261E</color>
+    <!-- Harbor Ledger palette -->
+    <color name="catchlog_ink">#092536</color>
+    <color name="catchlog_ink_soft">#123B50</color>
+    <color name="catchlog_teal">#097A78</color>
+    <color name="catchlog_teal_pressed">#075F5E</color>
+    <color name="catchlog_teal_container">#D6ECE8</color>
+    <color name="catchlog_teal_container_soft">#E6F4F2</color>
+    <color name="catchlog_amber">#F2B544</color>
+    <color name="catchlog_amber_container">#FFF3D6</color>
+    <color name="catchlog_success">#176B4D</color>
+    <color name="catchlog_success_container">#DFF3EA</color>
+    <color name="catchlog_error">#B83A2A</color>
+    <color name="catchlog_error_container">#FFF1ED</color>
+
+    <color name="catchlog_background">#F4F8F6</color>
+    <color name="catchlog_surface">#FFFFFF</color>
+    <color name="catchlog_surface_variant">#E6F0EE</color>
+    <color name="catchlog_text_primary">#092536</color>
+    <color name="catchlog_text_secondary">#526873</color>
+    <color name="catchlog_outline">#7C949A</color>
+    <color name="catchlog_outline_variant">#D5E3E0</color>
+    <color name="catchlog_card_border">#D5E3E0</color>
+    <color name="catchlog_hero_pattern">#1C4A5E</color>
+
+    <!-- Legacy aliases kept for existing references -->
+    <color name="catchlog_primary">#092536</color>
+    <color name="catchlog_secondary">#097A78</color>
     <color name="catchlog_on_primary">#FFFFFF</color>
     <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
 </resources>

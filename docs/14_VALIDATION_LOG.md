@@ -7,7 +7,7 @@ Use this log for release-relevant evidence. Each entry links to an issue/PR and 
 | Field | Value |
 |---|---|
 | Validation date | 2026-12-20 |
-| Commit/PR | `CL-030` polish branch on top of `b1e1c81` (PR #60) |
+| Commit/PR | Harbor Ledger UI redesign branch on top of `be0a8dc` (PR #61) |
 | Android Studio / CLI | Gradle wrapper 8.13; AGP 8.13.2; Kotlin 2.2.21 |
 | JDK | 17 (`/usr/lib/jvm/java-17-openjdk`) |
 | compileSdk / minSdk | 36 / 26 |

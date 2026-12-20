@@ -9,11 +9,12 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.CatchLog.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationContentDescription="@string/navigate_up"
+        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="@string/trip_detail_title" />
 
     <ScrollView
@@ -26,7 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_large">
+            android:paddingBottom="@dimen/spacing_xlarge">
 
             <com.lebgaa.catchlog.ui.common.ScreenStateView
                 android:id="@+id/detailStateView"
@@ -40,110 +41,381 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <TextView
-                    android:id="@+id/tripReference"
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/catchlog_text_primary"
-                    android:textSize="@dimen/text_section"
-                    android:textStyle="bold" />
+                    android:background="@drawable/bg_hero_panel">
 
-                <TextView
-                    android:id="@+id/tripStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:background="@drawable/bg_foundation_status"
-                    android:paddingHorizontal="@dimen/spacing_medium"
-                    android:paddingVertical="@dimen/spacing_small"
-                    android:textColor="@color/catchlog_primary"
-                    android:textSize="@dimen/text_caption"
-                    android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="@dimen/spacing_large"
+                        android:paddingTop="@dimen/spacing_small"
+                        android:paddingBottom="@dimen/spacing_large">
 
-                <TextView
-                    android:id="@+id/tripSyncState"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:accessibilityLiveRegion="polite"
-                    android:textColor="@color/catchlog_text_secondary"
-                    android:textSize="@dimen/text_caption" />
+                        <TextView
+                            android:id="@+id/tripReference"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/space_grotesk"
+                            android:textColor="@color/white"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tripStatus"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_status_pill"
+                                android:backgroundTint="@color/catchlog_teal_container"
+                                android:fontFamily="@font/ibm_plex_sans"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="4dp"
+                                android:textColor="@color/catchlog_ink"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tripSyncState"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:accessibilityLiveRegion="polite"
+                            android:drawableStart="@drawable/ic_sync"
+                            android:drawablePadding="@dimen/spacing_small"
+                            android:drawableTint="@color/catchlog_teal_container"
+                            android:gravity="center_vertical"
+                            android:textColor="#B9D7D5"
+                            android:textSize="@dimen/text_caption" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="180dp"
+                        android:layout_height="90dp"
+                        android:layout_gravity="bottom|end"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tide_lines" />
+                </FrameLayout>
 
                 <LinearLayout
-                    android:id="@+id/conflictSection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:background="@drawable/bg_foundation_status"
                     android:orientation="vertical"
-                    android:padding="@dimen/spacing_medium"
-                    android:visibility="gone">
+                    android:paddingHorizontal="@dimen/spacing_medium"
+                    android:paddingTop="@dimen/spacing_medium">
 
-                    <TextView
-                        android:id="@+id/conflictTitle"
+                    <LinearLayout
+                        android:id="@+id/conflictSection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/trip_conflict_title"
-                        android:textColor="@color/catchlog_error"
-                        android:textSize="@dimen/text_section"
-                        android:textStyle="bold" />
+                        android:layout_marginBottom="@dimen/spacing_medium"
+                        android:background="@drawable/bg_error_card"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/conflictTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/space_grotesk"
+                            android:text="@string/trip_conflict_title"
+                            android:textColor="@color/catchlog_error"
+                            android:textSize="@dimen/text_section"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/conflictMessage"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:accessibilityLiveRegion="polite"
+                            android:textColor="@color/catchlog_text_primary"
+                            android:textSize="@dimen/text_body" />
+
+                        <TextView
+                            android:id="@+id/conflictOwnerNotice"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:text="@string/trip_conflict_owner_notice"
+                            android:textColor="@color/catchlog_text_secondary"
+                            android:textSize="@dimen/text_caption"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:id="@+id/conflictActions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_medium"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/keepLocalButton"
+                                style="@style/Widget.CatchLog.Button.Tonal"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/trip_conflict_keep_local" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/useServerButton"
+                                style="@style/Widget.CatchLog.Button.Outlined"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:text="@string/trip_conflict_use_server" />
+                        </LinearLayout>
+
+                        <ProgressBar
+                            android:id="@+id/conflictProgress"
+                            style="?android:attr/progressBarStyleSmall"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:contentDescription="@string/trip_conflict_resolving"
+                            android:indeterminate="true"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/conflictError"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:accessibilityLiveRegion="polite"
+                            android:textColor="@color/catchlog_error"
+                            android:textSize="@dimen/text_body"
+                            android:visibility="gone" />
+                    </LinearLayout>
 
                     <TextView
-                        android:id="@+id/conflictMessage"
+                        android:id="@+id/tripReadOnlyNotice"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_small"
-                        android:accessibilityLiveRegion="polite"
-                        android:textColor="@color/catchlog_text_primary"
-                        android:textSize="@dimen/text_body" />
-
-                    <TextView
-                        android:id="@+id/conflictOwnerNotice"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_small"
-                        android:text="@string/trip_conflict_owner_notice"
-                        android:textColor="@color/catchlog_text_secondary"
+                        android:layout_marginBottom="@dimen/spacing_medium"
+                        android:background="@drawable/bg_foundation_status"
+                        android:padding="@dimen/spacing_medium"
+                        android:textColor="@color/catchlog_ink"
                         android:textSize="@dimen/text_caption"
                         android:visibility="gone" />
 
                     <LinearLayout
-                        android:id="@+id/conflictActions"
+                        android:id="@+id/financeSection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_medium"
-                        android:orientation="vertical">
+                        android:background="@drawable/bg_hero_card"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_large"
+                        android:visibility="gone">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/keepLocalButton"
+                        <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:minHeight="@dimen/touch_target_min"
-                            android:text="@string/trip_conflict_keep_local" />
+                            android:text="@string/trip_detail_finance_label"
+                            android:textColor="#B9D7D5"
+                            android:textSize="@dimen/text_caption" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/useServerButton"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                        <TextView
+                            android:id="@+id/financeResult"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_small"
-                            android:minHeight="@dimen/touch_target_min"
-                            android:text="@string/trip_conflict_use_server" />
+                            android:fontFamily="@font/space_grotesk"
+                            android:textColor="@color/white"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_medium"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/financeRevenue"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/spacing_small"
+                                android:layout_weight="1"
+                                android:textColor="@color/catchlog_teal_container"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/financeCosts"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/spacing_small"
+                                android:layout_weight="1"
+                                android:textColor="@color/catchlog_teal_container"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/financeCounts"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_medium"
+                            android:textColor="#B9D7D5"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_medium"
+                        android:background="@drawable/bg_card"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/trip_detail_facts"
+                            android:textAppearance="@style/TextAppearance.CatchLog.Section" />
+
+                        <TextView
+                            android:id="@+id/tripCaptain"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_medium"
+                            android:textColor="@color/catchlog_text_primary"
+                            android:textSize="@dimen/text_body" />
+
+                        <TextView
+                            android:id="@+id/tripVessel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textColor="@color/catchlog_text_primary"
+                            android:textSize="@dimen/text_body" />
+
+                        <TextView
+                            android:id="@+id/tripDeparture"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textColor="@color/catchlog_text_primary"
+                            android:textSize="@dimen/text_body" />
+
+                        <TextView
+                            android:id="@+id/tripReturn"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textColor="@color/catchlog_text_primary"
+                            android:textSize="@dimen/text_body"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tripArea"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textColor="@color/catchlog_text_primary"
+                            android:textSize="@dimen/text_body"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tripNotes"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textColor="@color/catchlog_text_primary"
+                            android:textSize="@dimen/text_body"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tripSubmitted"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textColor="@color/catchlog_text_secondary"
+                            android:textSize="@dimen/text_caption"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/detailError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_medium"
+                        android:accessibilityLiveRegion="polite"
+                        android:background="@drawable/bg_error_card"
+                        android:padding="@dimen/spacing_medium"
+                        android:textColor="@color/catchlog_error"
+                        android:textSize="@dimen/text_body"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/submitButton"
+                        style="@style/Widget.CatchLog.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_medium"
+                        android:text="@string/trip_submit"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/startButton"
+                        style="@style/Widget.CatchLog.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_medium"
+                        android:text="@string/trip_start"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/editButton"
+                        style="@style/Widget.CatchLog.Button.Tonal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:text="@string/trip_edit"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/exportButton"
+                        style="@style/Widget.CatchLog.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:text="@string/trip_export_csv" />
+
                     <ProgressBar
-                        android:id="@+id/conflictProgress"
+                        android:id="@+id/actionProgress"
                         style="?android:attr/progressBarStyleSmall"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_horizontal"
                         android:layout_marginTop="@dimen/spacing_small"
-                        android:contentDescription="@string/trip_conflict_resolving"
+                        android:contentDescription="@string/state_loading"
+                        android:indeterminate="true"
+                        android:visibility="gone" />
+
+                    <ProgressBar
+                        android:id="@+id/exportProgress"
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:contentDescription="@string/trip_exporting"
                         android:indeterminate="true"
                         android:visibility="gone" />
 
                     <TextView
-                        android:id="@+id/conflictError"
+                        android:id="@+id/exportError"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_small"
@@ -151,252 +423,67 @@
                         android:textColor="@color/catchlog_error"
                         android:textSize="@dimen/text_body"
                         android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/deleteButton"
+                        style="@style/Widget.CatchLog.Button.DangerOutlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:text="@string/trip_delete"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_large"
+                        android:text="@string/trip_detail_ledger_title"
+                        android:textAppearance="@style/TextAppearance.CatchLog.Section" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/catchesButton"
+                            style="@style/Widget.CatchLog.Button.Tonal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/spacing_xsmall"
+                            android:layout_weight="1"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
+                            android:text="@string/entries_catches_title"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/expensesButton"
+                            style="@style/Widget.CatchLog.Button.Tonal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="@dimen/spacing_xsmall"
+                            android:layout_weight="1"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
+                            android:text="@string/entries_expenses_title"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/salesButton"
+                            style="@style/Widget.CatchLog.Button.Tonal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_xsmall"
+                            android:layout_weight="1"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
+                            android:text="@string/entries_sales_title"
+                            android:textSize="13sp" />
+                    </LinearLayout>
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tripReadOnlyNotice"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:textColor="@color/catchlog_text_secondary"
-                    android:textSize="@dimen/text_caption"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tripCaptain"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:textColor="@color/catchlog_text_primary"
-                    android:textSize="@dimen/text_body" />
-
-                <TextView
-                    android:id="@+id/tripVessel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:textColor="@color/catchlog_text_primary"
-                    android:textSize="@dimen/text_body" />
-
-                <TextView
-                    android:id="@+id/tripDeparture"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:textColor="@color/catchlog_text_primary"
-                    android:textSize="@dimen/text_body" />
-
-                <TextView
-                    android:id="@+id/tripReturn"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:textColor="@color/catchlog_text_primary"
-                    android:textSize="@dimen/text_body"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tripArea"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:textColor="@color/catchlog_text_primary"
-                    android:textSize="@dimen/text_body"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tripNotes"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:textColor="@color/catchlog_text_primary"
-                    android:textSize="@dimen/text_body"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tripSubmitted"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:textColor="@color/catchlog_text_secondary"
-                    android:textSize="@dimen/text_caption"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/detailError"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:accessibilityLiveRegion="polite"
-                    android:textColor="@color/catchlog_error"
-                    android:textSize="@dimen/text_body"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/editButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_large"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/trip_edit"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/startButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/trip_start"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/submitButton"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/trip_submit"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/deleteButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/trip_delete"
-                    android:visibility="gone" />
-
-                <ProgressBar
-                    android:id="@+id/actionProgress"
-                    style="?android:attr/progressBarStyleSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:contentDescription="@string/state_loading"
-                    android:indeterminate="true"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_large"
-                    android:text="@string/trip_entries_placeholder"
-                    android:textColor="@color/catchlog_text_secondary"
-                    android:textSize="@dimen/text_body" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/catchesButton"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/entries_catches_title" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/expensesButton"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/entries_expenses_title" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/salesButton"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/entries_sales_title" />
-
-                <LinearLayout
-                    android:id="@+id/financeSection"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_large"
-                    android:background="@drawable/bg_foundation_status"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_medium"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/trip_finance_title"
-                        android:textColor="@color/catchlog_text_primary"
-                        android:textSize="@dimen/text_section"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/financeRevenue"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_small"
-                        android:textColor="@color/catchlog_text_primary"
-                        android:textSize="@dimen/text_body" />
-
-                    <TextView
-                        android:id="@+id/financeCosts"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_small"
-                        android:textColor="@color/catchlog_text_primary"
-                        android:textSize="@dimen/text_body" />
-
-                    <TextView
-                        android:id="@+id/financeResult"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_small"
-                        android:textColor="@color/catchlog_primary"
-                        android:textSize="@dimen/text_section"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/financeCounts"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_small"
-                        android:textColor="@color/catchlog_text_secondary"
-                        android:textSize="@dimen/text_caption" />
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/exportButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_large"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:text="@string/trip_export_csv" />
-
-                <ProgressBar
-                    android:id="@+id/exportProgress"
-                    style="?android:attr/progressBarStyleSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:contentDescription="@string/trip_exporting"
-                    android:indeterminate="true"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/exportError"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    android:accessibilityLiveRegion="polite"
-                    android:textColor="@color/catchlog_error"
-                    android:textSize="@dimen/text_body"
-                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

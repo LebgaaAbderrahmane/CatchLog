@@ -11,7 +11,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:contentDescription="@string/state_loading"
-        android:indeterminate="true" />
+        android:indeterminate="true"
+        android:indeterminateTint="@color/catchlog_teal" />
 
     <TextView
         android:id="@+id/state_title"
@@ -19,8 +20,9 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_medium"
         android:accessibilityLiveRegion="polite"
+        android:fontFamily="@font/space_grotesk"
         android:gravity="center"
-        android:textColor="@color/catchlog_text_primary"
+        android:textColor="@color/catchlog_ink"
         android:textSize="@dimen/text_section"
         android:textStyle="bold" />
 
@@ -35,10 +37,9 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/state_action"
-        style="@style/Widget.Material3.Button.TonalButton"
+        style="@style/Widget.CatchLog.Button.Tonal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_medium"
-        android:minHeight="@dimen/touch_target_min"
         android:text="@string/state_retry" />
 </LinearLayout>

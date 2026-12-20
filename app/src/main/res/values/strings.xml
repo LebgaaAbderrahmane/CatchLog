@@ -38,10 +38,10 @@
     <string name="invite_error_unexpected">Something went wrong. Try again.</string>
     <string name="nav_continue_to_main">Continue to landing</string>
     <string name="nav_back">Back</string>
-    <string name="nav_owner_landing_title">Owner landing</string>
-    <string name="nav_owner_landing_message">Read-only business overview placeholder: review vessels, trips, and reports. Operational actions arrive in later issues.</string>
-    <string name="nav_captain_landing_title">Captain landing</string>
-    <string name="nav_captain_landing_message">Captain workspace placeholder: manage assigned trips, catches, expenses, and sales.</string>
+    <string name="nav_owner_landing_title">Owner workspace</string>
+    <string name="nav_owner_landing_message">Review your fleet, trips, and team from one quiet place.</string>
+    <string name="nav_captain_landing_title">Captain workspace</string>
+    <string name="nav_captain_landing_message">Your assigned trips, catches, costs, and sales.</string>
     <string name="nav_role_label_owner">Owner</string>
     <string name="nav_role_label_captain">Captain</string>
     <string name="nav_open_profile">Open profile</string>
@@ -95,7 +95,7 @@
     <string name="auth_password_label">Password</string>
     <string name="auth_full_name_label">Full name</string>
     <string name="auth_business_name_label">Business name</string>
-    <string name="auth_currency_label">Currency code (three uppercase letters)</string>
+    <string name="auth_currency_label">Currency code</string>
     <string name="auth_invite_code_label">Captain invite code</string>
     <string name="auth_login_title">Sign in</string>
     <string name="auth_login_submit">Sign in</string>
@@ -200,7 +200,7 @@
     <string name="trip_status_active">Active</string>
     <string name="trip_status_submitted">Submitted</string>
     <string name="trip_meta_line">%1$s · %2$s</string>
-    <string name="trip_reference_value">Reference: %1$s</string>
+    <string name="trip_reference_value">%1$s</string>
     <string name="trip_captain_value">Captain: %1$s</string>
     <string name="trip_vessel_value">Vessel: %1$s</string>
     <string name="trip_departure_value">Departure: %1$s UTC</string>
@@ -229,8 +229,8 @@
     <string name="trip_search_hint">Search trips, areas, notes, vessels</string>
     <string name="trip_filter_status_label">Status</string>
     <string name="trip_filter_all">All</string>
-    <string name="trip_filter_from_label">From UTC (YYYY-MM-DD)</string>
-    <string name="trip_filter_to_label">To UTC (YYYY-MM-DD)</string>
+    <string name="trip_filter_from_label">From date (UTC)</string>
+    <string name="trip_filter_to_label">To date (UTC)</string>
     <string name="trip_filter_sort_label">Sort</string>
     <string name="trip_sort_newest">Newest</string>
     <string name="trip_sort_oldest">Oldest</string>
@@ -396,4 +396,46 @@
     <string name="vessel_item_description_no_registration">Vessel %1$s, no registration number</string>
     <string name="entry_item_description">%1$s, %2$s, %3$s</string>
     <string name="entry_item_description_no_details">%1$s, %2$s</string>
+
+    <!-- Harbor Ledger dashboard and labels -->
+    <string name="landing_section_operations">Operations</string>
+    <string name="landing_tile_trips_subtitle">Trips &amp; ledger</string>
+    <string name="landing_tile_vessels_subtitle">Boat list</string>
+    <string name="landing_tile_invite_subtitle">Add a skipper</string>
+    <string name="landing_tile_profile_subtitle">Account &amp; sync</string>
+    <string name="landing_tile_sync_subtitle">Status &amp; conflicts</string>
+    <string name="landing_recent_trips">Recent trips</string>
+    <string name="landing_recent_trips_empty">No trips yet. Open Trips to see trip activity here.</string>
+    <string name="landing_profile_tile_title">Profile</string>
+    <string name="login_tagline">Offline trip logbook &amp; catch economics</string>
+    <string name="login_subtitle">Owner &amp; Captain workspaces</string>
+    <string name="login_helper">Your work stays on this device until you sync.</string>
+    <string name="trip_detail_finance_label">Estimated trip result</string>
+    <string name="trip_detail_facts">Trip information</string>
+    <string name="trip_detail_ledger_title">Trip ledger</string>
+    <string name="profile_section_account">Account</string>
+    <string name="profile_section_session">Session</string>
+    <string name="profile_danger_zone">Danger zone</string>
+    <string name="profile_delete_account_subtitle">Permanently remove your account and data</string>
+    <string name="sync_hero_synced_title">Everything is synced</string>
+    <string name="sync_hero_synced_body">All local changes are synchronized with the business account.</string>
+    <string name="sync_waiting_label">Waiting to sync</string>
+    <string name="form_section_trip_details">Trip details</string>
+    <string name="form_section_notes">Notes</string>
+    <string name="form_section_account">Account</string>
+    <string name="form_section_business">Business</string>
+    <string name="form_section_password">Change password</string>
+    <string name="form_section_profile">Profile</string>
+    <string name="vessel_details_section">Vessel information</string>
+
+    <string name="auth_signup_intro">Create your CatchLog workspace. You can update your details later.</string>
+    <string name="auth_signup_password_helper">At least 8 characters</string>
+    <string name="auth_currency_helper">Three-letter business currency code</string>
+    <string name="auth_invite_helper">Paste the code shared by your Owner</string>
+    <string name="auth_signup_legal_note">Your workspace stays private to your business.</string>
+
+    <string name="form_section_vessel">Vessel details</string>
+    <string name="form_section_catch">Catch details</string>
+    <string name="form_section_expense">Expense details</string>
+    <string name="form_section_sale">Sale details</string>
 </resources>
