@@ -34,7 +34,7 @@ class SampleFormTest {
 
     @Before
     fun setUp() {
-        installTestContainer(fakeAuth(FakeCatchLogStore()))
+        installTestContainer(FakeCatchLogStore())
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 

@@ -55,10 +55,18 @@
                 android:textSize="@dimen/text_body" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/profileButton"
+                android:id="@+id/inviteCaptainButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_large"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/nav_invite_captain" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profileButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
                 android:minHeight="@dimen/touch_target_min"
                 android:text="@string/nav_open_profile" />
 

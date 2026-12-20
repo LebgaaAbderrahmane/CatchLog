@@ -203,6 +203,25 @@ class SupabaseAuthRepository(
     ): AppResult<Unit> {
         registrationInProgress = true
         try {
+            val existingSession = _session.value as? SessionState.Authenticated
+            if (existingSession != null) {
+                if (_profile.value?.id == existingSession.userId) {
+                    return AppResult.Failure(AppError.PermissionDenied)
+                }
+                return when (val accountResult = rpc()) {
+                    is AppResult.Failure -> accountResult
+                    is AppResult.Success -> {
+                        val account = accountResult.value
+                        cacheAccount(account, overwriteDirty = true)
+                        _profile.value = loadCachedProfile(account.profile.id) ?: _profile.value
+                        _session.value = SessionState.Authenticated(
+                            userId = account.profile.id,
+                            email = existingSession.email.ifBlank { email },
+                        )
+                        AppResult.Success(Unit)
+                    }
+                }
+            }
             val signUpResult = gateway.signUpEmail(email, password)
             val outcome = when (signUpResult) {
                 is AppResult.Failure -> return signUpResult

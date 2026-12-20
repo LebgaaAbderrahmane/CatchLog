@@ -1,8 +1,9 @@
 package com.lebgaa.catchlog
 
-import com.lebgaa.catchlog.domain.repository.AuthRepository
 import com.lebgaa.catchlog.data.auth.PendingChangesRepository
-import android.content.Context
+import com.lebgaa.catchlog.domain.common.MembershipProvider
+import com.lebgaa.catchlog.domain.repository.AuthRepository
+import com.lebgaa.catchlog.domain.repository.BusinessRepository
 
 /**
  * Small manual dependency container. Feature screens receive repositories through it rather
@@ -11,5 +12,7 @@ import android.content.Context
 interface AppContainer {
     val backendConfigured: Boolean
     val authRepository: AuthRepository
+    val businessRepository: BusinessRepository
+    val membershipProvider: MembershipProvider
     val pendingChangesRepository: PendingChangesRepository
 }

@@ -26,7 +26,7 @@ class AppShellTest {
     @Before
     fun setUp() {
         val store = authenticatedStore()
-        installTestContainer(fakeAuth(store))
+        installTestContainer(store)
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 

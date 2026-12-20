@@ -55,8 +55,8 @@ class MainActivity : AppCompatActivity() {
             AppSessionRoute.OwnerHome -> routeToLanding(MainPlaceholderFragment.ROLE_OWNER)
             AppSessionRoute.CaptainHome -> routeToLanding(MainPlaceholderFragment.ROLE_CAPTAIN)
             AppSessionRoute.MembershipSetup -> {
-                if (currentId == R.id.businessSetupPlaceholderFragment) return
-                navigateAsRoot(R.id.businessSetupPlaceholderFragment)
+                if (currentId == R.id.businessSetupFragment) return
+                navigateAsRoot(R.id.businessSetupFragment)
             }
 
             AppSessionRoute.Unassigned -> {
@@ -77,6 +77,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             R.id.profileFragment,
+            R.id.ownerInviteFragment,
             R.id.syncPlaceholderFragment,
             -> return
 

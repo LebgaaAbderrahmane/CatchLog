@@ -2,7 +2,7 @@
 
 CatchLog is an offline-first Android application that helps small fishing businesses record trips, catches, expenses, and sales, then understand the estimated financial result of each trip.
 
-> **Repository status:** project foundation. The Gradle application opens on a placeholder screen; product features are implemented through the linked backlog. This README does not claim that the MVP is already complete.
+> **Repository status:** foundation plus identity/membership vertical slice implemented through `CL-007`, `CL-008`, `CL-009`, `CL-010`, `CL-011`, `CL-012`, `CL-015`, `CL-017`, and `CL-024`. Vessel/trip/entry CRUD screens, synchronization, CSV export, account deletion, and validation hardening remain in the linked backlog; this README does not claim that the MVP is complete.
 
 ## MVP in one paragraph
 

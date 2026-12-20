@@ -1,14 +1,20 @@
 package com.lebgaa.catchlog
 
 import android.content.Context
+import com.lebgaa.catchlog.data.auth.AuthMembershipProvider
 import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.data.auth.RoomPendingChangesRepository
 import com.lebgaa.catchlog.data.auth.SupabaseAuthGateway
 import com.lebgaa.catchlog.data.auth.SupabaseAuthRepository
 import com.lebgaa.catchlog.data.auth.SupabaseClientProvider
 import com.lebgaa.catchlog.data.auth.UnconfiguredAuthRepository
+import com.lebgaa.catchlog.data.business.SupabaseBusinessRepository
+import com.lebgaa.catchlog.data.business.SupabaseInviteGateway
+import com.lebgaa.catchlog.data.business.UnconfiguredInviteGateway
 import com.lebgaa.catchlog.data.local.CatchLogDatabase
+import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.repository.AuthRepository
+import com.lebgaa.catchlog.domain.repository.BusinessRepository
 
 class DefaultAppContainer(context: Context) : AppContainer {
     private val appContext = context.applicationContext
@@ -40,5 +46,22 @@ class DefaultAppContainer(context: Context) : AppContainer {
         } else {
             UnconfiguredAuthRepository()
         }
+    }
+
+    override val businessRepository: BusinessRepository by lazy {
+        val client = supabaseProvider.client
+        SupabaseBusinessRepository(
+            authRepository = authRepository,
+            businessDao = database.businessDao(),
+            inviteGateway = if (client != null) {
+                SupabaseInviteGateway(client)
+            } else {
+                UnconfiguredInviteGateway()
+            },
+        )
+    }
+
+    override val membershipProvider: MembershipProvider by lazy {
+        AuthMembershipProvider(authRepository)
     }
 }

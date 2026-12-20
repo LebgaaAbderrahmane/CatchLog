@@ -42,9 +42,14 @@
     </fragment>
 
     <fragment
-        android:id="@+id/businessSetupPlaceholderFragment"
-        android:name="com.lebgaa.catchlog.ui.business.BusinessSetupPlaceholderFragment"
+        android:id="@+id/businessSetupFragment"
+        android:name="com.lebgaa.catchlog.ui.business.BusinessSetupFragment"
         android:label="@string/nav_business_setup_title" />
+
+    <fragment
+        android:id="@+id/ownerInviteFragment"
+        android:name="com.lebgaa.catchlog.ui.business.OwnerInviteFragment"
+        android:label="@string/invite_title" />
 
     <fragment
         android:id="@+id/mainPlaceholderFragment"

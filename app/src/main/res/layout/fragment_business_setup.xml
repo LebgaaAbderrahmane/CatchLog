@@ -12,7 +12,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="@string/nav_business_setup_title" />
 
     <ScrollView
@@ -35,12 +34,30 @@
                 android:textSize="@dimen/text_body" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/continueButton"
+                android:id="@+id/ownerSetupButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_large"
                 android:minHeight="@dimen/touch_target_min"
-                android:text="@string/nav_continue_to_main" />
+                android:text="@string/business_setup_owner_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/captainSetupButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/business_setup_captain_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/signOutButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_large"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/profile_logout" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

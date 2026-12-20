@@ -33,7 +33,7 @@ class AuthFlowTest {
     private fun launch(store: FakeCatchLogStore, pendingCount: Int = 0) {
         this.store = store
         pending = TestPendingChangesRepository(pendingCount)
-        installTestContainer(fakeAuth(store), pending)
+        installTestContainer(store, pending)
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
@@ -93,6 +93,47 @@ class AuthFlowTest {
             assertEquals(null, navHost.navController.previousBackStackEntry)
         }
         assertEquals(SessionState.Unauthenticated, store.session.value)
+    }
+
+    @Test
+    fun captainSignupRejectsInvalidInviteAndJoinsWithValidCode() {
+        launch(FakeCatchLogStore())
+        onView(withId(R.id.joinCaptainButton)).perform(click())
+        onView(withText(R.string.auth_signup_captain_title)).check(matches(isDisplayed()))
+
+        onView(withId(R.id.fullNameEdit)).perform(replaceText("Captain One"))
+        onView(withId(R.id.emailEdit)).perform(replaceText("captain@example.test"))
+        onView(withId(R.id.passwordEdit)).perform(replaceText("password1"))
+        onView(withId(R.id.inviteCodeEdit)).perform(replaceText("BAD-CODE"))
+        onView(withId(R.id.submitButton)).perform(click())
+
+        onView(
+            allOf(
+                withText(R.string.validation_invalid_invite),
+                isDescendantOfA(withId(R.id.inviteCodeLayout)),
+            ),
+        ).check(matches(isDisplayed()))
+        assertEquals(SessionState.Unauthenticated, store.session.value)
+
+        onView(withId(R.id.inviteCodeEdit)).perform(replaceText("INV-DEMO1234"))
+        onView(withId(R.id.submitButton)).perform(click())
+        onView(withText(R.string.nav_captain_landing_title)).check(matches(isDisplayed()))
+        assertTrue(store.session.value is SessionState.Authenticated)
+        assertEquals("CAPTAIN", store.currentRole()?.name)
+    }
+
+    @Test
+    fun signupFormSurvivesRotationWithInviteCode() {
+        launch(FakeCatchLogStore())
+        onView(withId(R.id.joinCaptainButton)).perform(click())
+        onView(withId(R.id.fullNameEdit)).perform(replaceText("Captain One"))
+        onView(withId(R.id.inviteCodeEdit)).perform(replaceText("INV-DEMO1234"))
+
+        scenario?.recreate()
+
+        onView(withText(R.string.auth_signup_captain_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.fullNameEdit)).check(matches(withText("Captain One")))
+        onView(withId(R.id.inviteCodeEdit)).check(matches(withText("INV-DEMO1234")))
     }
 
     @Test

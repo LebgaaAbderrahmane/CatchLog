@@ -316,6 +316,35 @@ class SupabaseAuthRepositoryTest {
     }
 
     @Test
+    fun authenticatedUserWithoutProfileCanCompleteBusinessSetupWithoutSigningUpAgain() = runBlocking {
+        val gateway = FakeAuthGateway(AuthSessionSnapshot.SignedIn("user-1", "user@example.test"))
+        gateway.fetchResult = AppResult.Success(null)
+        gateway.ownerResult = AppResult.Success(remoteAccount())
+        val repository = newRepository(gateway)
+        assertEquals(
+            SessionState.Authenticated("user-1", "user@example.test"),
+            repository.observeSession().first(),
+        )
+        assertNull(repository.observeProfile().first())
+
+        val result = repository.registerOwner(
+            OwnerRegistrationInput(
+                fullName = "Owner One",
+                email = "user@example.test",
+                password = "password1",
+                businessName = "Business One",
+                currencyCode = "DZD",
+            ),
+        )
+
+        assertTrue(result is AppResult.Success)
+        assertEquals(0, gateway.signUpCalls)
+        assertEquals(1, gateway.ownerCalls)
+        assertEquals("User One", repository.observeProfile().first()?.fullName)
+        assertEquals(SessionState.Authenticated("user-1", "user@example.test"), repository.observeSession().first())
+    }
+
+    @Test
     fun logoutClearsSessionButPreservesCachedAndPendingLocalRows() = runBlocking {
         val gateway = FakeAuthGateway()
         gateway.fetchResult = AppResult.Success(remoteAccount())
