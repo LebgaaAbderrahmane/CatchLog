@@ -10,7 +10,10 @@ This directory contains the reproducible CatchLog database migrations, developme
 - `migrations/20261220100000_membership_rpc_business_owner.sql` — forward response field for the complete Business cache mapping (`CL-011`).
 - `functions/` — reserved for the secured `delete-account` Edge Function in `CL-014`.
 
-`CL-026` adds operational RLS policies/grants and the direct PostgREST cross-business authorization matrix.
+- `migrations/20261220110000_operational_rls_and_lifecycle.sql` — `CL-026` operational grants/RLS policies, lifecycle/immutability triggers, and tombstone/vessel guards.
+- `tests/cl026/` — reproducible local PostgreSQL 17 RLS matrix and PostgREST HTTP/JWT authorization matrix.
+
+`CL-026` operational policies are implemented; the committed tests under `tests/cl026/` document the two-business Owner/Captain/cross-business matrix.
 
 ## Migration workflow
 
@@ -33,4 +36,4 @@ Email confirmation may be disabled only in the development project to simplify t
 
 ## Verification
 
-Apply migrations from a clean database and verify unauthenticated denial plus Owner/Captain/cross-business behavior. `docs/22_CL-009_IMPLEMENTATION.md` records local PostgreSQL 17 verification for the baseline; `CL-026` and `CL-031` record the direct PostgREST RLS matrix evidence.
+Apply migrations from a clean database and verify unauthenticated denial plus Owner/Captain/cross-business behavior. `docs/22_CL-009_IMPLEMENTATION.md` records local PostgreSQL 17 verification for the baseline; `docs/27_CL-026_OPERATIONAL_RLS.md` and `tests/cl026/` record the local PostgreSQL and PostgREST RLS matrix evidence; `CL-031` will repeat it against the configured development project.
