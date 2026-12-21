@@ -20,6 +20,7 @@ import com.lebgaa.catchlog.ui.common.clearFieldError
 import com.lebgaa.catchlog.ui.common.onImeDone
 import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
+import com.lebgaa.catchlog.ui.common.showUtcDatePicker
 import kotlinx.coroutines.launch
 
 class SampleFormFragment : Fragment() {
@@ -52,7 +53,12 @@ class SampleFormFragment : Fragment() {
         binding.dateEdit.doAfterTextChanged { viewModel.onDateChanged(it?.toString().orEmpty()) }
         binding.nameEdit.onImeNext()
         binding.quantityEdit.onImeNext()
-        binding.dateEdit.onImeDone { viewModel.submit() }
+        binding.dateEdit.setOnClickListener {
+            binding.dateEdit.showUtcDatePicker { viewModel.onDateChanged(it) }
+        }
+        binding.dateLayout.setEndIconOnClickListener {
+            binding.dateEdit.showUtcDatePicker { viewModel.onDateChanged(it) }
+        }
         binding.submitButton.setOnClickListener { viewModel.submit() }
 
         viewLifecycleOwner.lifecycleScope.launch {

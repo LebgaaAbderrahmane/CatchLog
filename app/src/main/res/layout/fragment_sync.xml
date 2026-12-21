@@ -9,11 +9,12 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.CatchLog.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationContentDescription="@string/navigate_up"
+        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="@string/nav_sync_title" />
 
     <ScrollView
@@ -26,96 +27,140 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_large">
+            android:padding="@dimen/spacing_medium">
 
-            <TextView
-                android:id="@+id/syncHeadline"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
-                android:textColor="@color/catchlog_text_primary"
-                android:textSize="@dimen/text_title"
-                android:textStyle="bold" />
+                android:background="@drawable/bg_hero_card"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
 
-            <TextView
-                android:id="@+id/syncDetail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_small"
-                android:accessibilityLiveRegion="polite"
-                android:textColor="@color/catchlog_text_secondary"
-                android:textSize="@dimen/text_body" />
+                <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_avatar">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_sync"
+                        app:tint="@color/catchlog_ink" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/syncHeadline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:accessibilityLiveRegion="polite"
+                    android:fontFamily="@font/space_grotesk"
+                    android:gravity="center"
+                    android:textColor="@color/white"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/syncDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:accessibilityLiveRegion="polite"
+                    android:gravity="center"
+                    android:textColor="#B9D7D5"
+                    android:textSize="@dimen/text_caption" />
+
+                <ProgressBar
+                    android:id="@+id/syncProgress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:contentDescription="@string/sync_button_syncing"
+                    android:indeterminate="true"
+                    android:indeterminateTint="@color/catchlog_teal_container"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/syncOfflineNotice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
-                android:background="@drawable/bg_foundation_status"
+                android:background="@drawable/bg_notice_amber"
                 android:padding="@dimen/spacing_medium"
                 android:text="@string/sync_offline_message"
-                android:textColor="@color/catchlog_text_primary"
+                android:textColor="@color/catchlog_ink"
                 android:textSize="@dimen/text_caption"
-                android:visibility="gone" />
-
-            <ProgressBar
-                android:id="@+id/syncProgress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:contentDescription="@string/sync_button_syncing"
-                android:indeterminate="true"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/syncNowButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_large"
-                android:minHeight="@dimen/touch_target_min"
-                android:text="@string/sync_now_button" />
-
-            <TextView
-                android:id="@+id/syncPendingLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_large"
-                android:text="@string/sync_pending_label"
-                android:textColor="@color/catchlog_text_secondary"
-                android:textSize="@dimen/text_caption" />
-
-            <TextView
-                android:id="@+id/syncPendingValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_small"
-                android:textColor="@color/catchlog_text_primary"
-                android:textSize="@dimen/text_body" />
-
-            <TextView
-                android:id="@+id/syncLastSuccessLabel"
+                style="@style/Widget.CatchLog.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
-                android:text="@string/sync_last_success_label"
-                android:textColor="@color/catchlog_text_secondary"
-                android:textSize="@dimen/text_caption" />
+                android:text="@string/sync_now_button"
+                app:icon="@drawable/ic_sync" />
 
-            <TextView
-                android:id="@+id/syncLastSuccessValue"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_small"
-                android:textColor="@color/catchlog_text_primary"
-                android:textSize="@dimen/text_body" />
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
+
+                <TextView
+                    android:id="@+id/syncPendingLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sync_pending_label"
+                    android:textAppearance="@style/TextAppearance.CatchLog.Label" />
+
+                <TextView
+                    android:id="@+id/syncPendingValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xsmall"
+                    android:fontFamily="@font/space_grotesk"
+                    android:textColor="@color/catchlog_ink"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="@dimen/spacing_medium"
+                    android:background="@color/catchlog_outline_variant" />
+
+                <TextView
+                    android:id="@+id/syncLastSuccessLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sync_last_success_label"
+                    android:textAppearance="@style/TextAppearance.CatchLog.Label" />
+
+                <TextView
+                    android:id="@+id/syncLastSuccessValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xsmall"
+                    android:textColor="@color/catchlog_text_primary"
+                    android:textSize="@dimen/text_body" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/syncConflictContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_large"
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:background="@drawable/bg_error_card"
                 android:orientation="vertical"
+                android:padding="@dimen/spacing_medium"
                 android:visibility="gone">
 
                 <TextView
@@ -123,8 +168,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/sync_conflicts_label"
-                    android:textColor="@color/catchlog_text_secondary"
-                    android:textSize="@dimen/text_caption" />
+                    android:textAppearance="@style/TextAppearance.CatchLog.Label" />
 
                 <TextView
                     android:id="@+id/syncConflictsValue"
@@ -133,7 +177,8 @@
                     android:layout_marginTop="@dimen/spacing_small"
                     android:accessibilityLiveRegion="polite"
                     android:textColor="@color/catchlog_error"
-                    android:textSize="@dimen/text_body" />
+                    android:textSize="@dimen/text_body"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

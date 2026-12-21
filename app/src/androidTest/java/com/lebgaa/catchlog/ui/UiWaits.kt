@@ -7,6 +7,9 @@ import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.annotation.StringRes
+import org.hamcrest.Matchers.allOf
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import org.hamcrest.Matcher
 import android.view.View
@@ -55,3 +58,7 @@ fun selectPopupItem(text: String, timeoutMillis: Long = 5_000L) {
     }
     onView(withText(text)).inRoot(isPlatformPopup()).perform(click())
 }
+
+/** Matches only the page toolbar title, avoiding duplicates such as bottom-nav labels. */
+fun withToolbarTitle(@StringRes textRes: Int): Matcher<View> =
+    allOf(withText(textRes), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(com.lebgaa.catchlog.R.id.toolbar)))

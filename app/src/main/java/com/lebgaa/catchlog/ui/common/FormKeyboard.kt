@@ -5,10 +5,10 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import com.google.android.material.textfield.TextInputEditText
+import android.widget.EditText
 
 /** Consistent keyboard Next behavior that moves focus and scrolls the next field into view. */
-fun TextInputEditText.onImeNext() {
+fun EditText.onImeNext() {
     setOnEditorActionListener { view, actionId, event ->
         val isNext = actionId == EditorInfo.IME_ACTION_NEXT ||
             actionId == EditorInfo.IME_ACTION_UNSPECIFIED &&
@@ -28,7 +28,7 @@ fun TextInputEditText.onImeNext() {
 }
 
 /** Explicit keyboard Done action (single-line forms only; never used for destructive dialogs). */
-fun TextInputEditText.onImeDone(action: () -> Unit) {
+fun EditText.onImeDone(action: () -> Unit) {
     setOnEditorActionListener { _, actionId, event ->
         val isDone = actionId == EditorInfo.IME_ACTION_DONE ||
             actionId == EditorInfo.IME_ACTION_GO ||
@@ -41,7 +41,7 @@ fun TextInputEditText.onImeDone(action: () -> Unit) {
 }
 
 /** Search fields apply live; Search/Enter dismisses the keyboard and clears focus. */
-fun TextInputEditText.onImeSearch() {
+fun EditText.onImeSearch() {
     setOnEditorActionListener { view, actionId, event ->
         val isSearch = actionId == EditorInfo.IME_ACTION_SEARCH ||
             actionId == EditorInfo.IME_ACTION_UNSPECIFIED && isEnterKey(event)

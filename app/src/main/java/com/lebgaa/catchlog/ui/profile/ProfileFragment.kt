@@ -51,9 +51,15 @@ class ProfileFragment : Fragment() {
         binding.changePasswordButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.changePasswordFragment)
         }
+        binding.syncButton.setOnClickListener {
+            findNavController().navigateSingleTop(R.id.syncPlaceholderFragment)
+        }
         binding.logoutButton.setOnClickListener { viewModel.onLogoutRequested() }
         binding.deleteAccountButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.deleteAccountFragment)
+        }
+        binding.inviteCaptainButton.setOnClickListener {
+            findNavController().navigateSingleTop(R.id.ownerInviteFragment)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -73,6 +79,7 @@ class ProfileFragment : Fragment() {
     private fun render(state: ProfileUiState) {
         binding.profileName.text = state.fullName
         binding.profileEmail.text = state.email
+        binding.profileAvatar.text = initials(state.fullName)
         binding.profileRole.text = getString(
             R.string.profile_role_label,
             getString(
@@ -92,6 +99,7 @@ class ProfileFragment : Fragment() {
             )
         }
         binding.unassignedNotice.isVisible = state.role == null && state.businessId == null
+        binding.inviteCaptainButton.isVisible = state.role == UserRole.OWNER
 
         binding.profileError.isVisible = state.errorRes != null
         state.errorRes?.let { binding.profileError.setText(it) }
@@ -105,6 +113,14 @@ class ProfileFragment : Fragment() {
             if (state.isLoggingOut) R.string.profile_logging_out else R.string.profile_logout,
         )
     }
+
+    private fun initials(fullName: String): String = fullName
+        .trim()
+        .split(Regex("\\s+"))
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
+        .ifBlank { "?" }
 
     private fun showLogoutWarning(pendingCount: Int) {
         ConfirmationDialog.show(

@@ -9,12 +9,12 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.CatchLog.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationContentDescription="@string/navigate_up"
-        app:title="@string/trip_editor_new_title" />
+        app:navigationIcon="@drawable/ic_arrow_back" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_large">
+            android:padding="@dimen/spacing_medium">
 
             <ProgressBar
                 android:id="@+id/loadingProgress"
@@ -36,6 +36,7 @@
                 android:layout_gravity="center_horizontal"
                 android:contentDescription="@string/state_loading"
                 android:indeterminate="true"
+                android:indeterminateTint="@color/catchlog_teal"
                 android:visibility="gone" />
 
             <TextView
@@ -43,105 +44,153 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_medium"
-                android:textColor="@color/catchlog_text_secondary"
-                android:textSize="@dimen/text_caption"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/vesselEmptyNotice"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_medium"
                 android:background="@drawable/bg_foundation_status"
                 android:padding="@dimen/spacing_medium"
-                android:text="@string/trip_vessel_none"
                 android:textColor="@color/catchlog_text_primary"
                 android:textSize="@dimen/text_caption"
                 android:visibility="gone" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/vesselLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/trip_vessel_label">
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/vesselDropdown"
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="none"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:text="@string/form_section_trip_details"
+                    android:textAppearance="@style/TextAppearance.CatchLog.Section" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/departureLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/vesselLayout"
+                    style="@style/Widget.CatchLog.TextInputLayout.Dropdown"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:hint="@string/trip_vessel_label">
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/vesselDropdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:id="@+id/vesselEmptyNotice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:background="@drawable/bg_notice_amber"
+                    android:padding="@dimen/spacing_medium"
+                    android:text="@string/trip_vessel_none"
+                    android:textColor="@color/catchlog_ink"
+                    android:textSize="@dimen/text_caption"
+                    android:visibility="gone" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/departureLayout"
+                    style="@style/Widget.CatchLog.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:hint="@string/trip_departure_label"
+                            app:endIconMode="custom"
+                            app:endIconDrawable="@drawable/ic_calendar"
+                            app:endIconTint="@color/catchlog_teal">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/departureEdit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:maxLines="1" 
+                        android:clickable="true"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:longClickable="false"
+                        />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/returnLayout"
+                    style="@style/Widget.CatchLog.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:hint="@string/trip_return_label"
+                            app:endIconMode="custom"
+                            app:endIconDrawable="@drawable/ic_calendar"
+                            app:endIconTint="@color/catchlog_teal">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/returnEdit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:maxLines="1" 
+                        android:clickable="true"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:longClickable="false"
+                        />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
-                android:hint="@string/trip_departure_label">
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/departureEdit"
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:imeOptions="actionNext"
-                    android:inputType="datetime"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:text="@string/form_section_notes"
+                    android:textAppearance="@style/TextAppearance.CatchLog.Section" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/returnLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:hint="@string/trip_return_label">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/returnEdit"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/areaLayout"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:imeOptions="actionNext"
-                    android:inputType="datetime"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:hint="@string/trip_area_label">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/areaLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:hint="@string/trip_area_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/areaEdit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:inputType="textCapSentences"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/areaEdit"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/notesLayout"
+                    style="@style/Widget.CatchLog.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:imeOptions="actionNext"
-                    android:inputType="textCapSentences"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:hint="@string/trip_notes_label">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/notesLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:hint="@string/trip_notes_label">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/notesEdit"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:inputType="textCapSentences|textMultiLine"
-                    android:maxLines="5"
-                    android:minLines="3" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/notesEdit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:maxLines="5"
+                        android:minLines="2" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/editorError"
@@ -149,16 +198,18 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_medium"
                 android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_error_card"
+                android:padding="@dimen/spacing_medium"
                 android:textColor="@color/catchlog_error"
                 android:textSize="@dimen/text_body"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
+                style="@style/Widget.CatchLog.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_large"
-                android:minHeight="@dimen/touch_target_min"
                 android:text="@string/trip_save" />
 
             <ProgressBar
@@ -170,6 +221,7 @@
                 android:layout_marginTop="@dimen/spacing_small"
                 android:contentDescription="@string/trip_saving"
                 android:indeterminate="true"
+                android:indeterminateTint="@color/catchlog_teal"
                 android:visibility="gone" />
         </LinearLayout>
     </ScrollView>

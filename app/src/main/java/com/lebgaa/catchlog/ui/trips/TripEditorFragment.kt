@@ -17,6 +17,7 @@ import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentTripEditorBinding
 import com.lebgaa.catchlog.ui.common.FormErrorFocus
+import com.lebgaa.catchlog.ui.common.showUtcDateTimePicker
 import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
 import kotlinx.coroutines.launch
@@ -69,8 +70,16 @@ class TripEditorFragment : Fragment() {
         binding.returnEdit.doAfterTextChanged { viewModel.onReturnChanged(it?.toString().orEmpty()) }
         binding.areaEdit.doAfterTextChanged { viewModel.onGeneralAreaChanged(it?.toString().orEmpty()) }
         binding.notesEdit.doAfterTextChanged { viewModel.onNotesChanged(it?.toString().orEmpty()) }
-        binding.departureEdit.onImeNext()
-        binding.returnEdit.onImeNext()
+        val pickDeparture = {
+            binding.departureEdit.showUtcDateTimePicker { viewModel.onDepartureChanged(it) }
+        }
+        val pickReturn = {
+            binding.returnEdit.showUtcDateTimePicker { viewModel.onReturnChanged(it) }
+        }
+        binding.departureEdit.setOnClickListener { pickDeparture() }
+        binding.returnEdit.setOnClickListener { pickReturn() }
+        binding.departureLayout.setEndIconOnClickListener { pickDeparture() }
+        binding.returnLayout.setEndIconOnClickListener { pickReturn() }
         binding.areaEdit.onImeNext()
         binding.saveButton.setOnClickListener { viewModel.save() }
 

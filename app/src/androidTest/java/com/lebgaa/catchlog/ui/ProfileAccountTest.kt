@@ -40,7 +40,7 @@ class ProfileAccountTest {
 
     private fun openProfile() {
         onView(withId(R.id.profileButton)).perform(click())
-        onView(withText(R.string.nav_profile_title)).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.nav_profile_title)).check(matches(isDisplayed()))
     }
 
     @Test

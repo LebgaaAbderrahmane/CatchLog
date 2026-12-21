@@ -1,4 +1,5 @@
 package com.lebgaa.catchlog.ui
+import androidx.test.espresso.action.ViewActions.scrollTo
 
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
@@ -69,9 +70,9 @@ class CatchWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withId(R.id.catchesButton))
-        onView(withId(R.id.catchesButton)).perform(click())
-        waitForView(withText(R.string.entries_catches_title))
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
+        onView(withText(R.string.trip_tab_catches)).perform(scrollTo(), click())
+        waitForView(withId(R.id.tabEntriesContent))
     }
 
     private fun captainStore(status: TripStatus = TripStatus.DRAFT, catches: List<CatchEntry> = emptyList()): FakeCatchLogStore =
@@ -85,7 +86,7 @@ class CatchWorkflowTest {
     fun captainCreatesEditsAndDeletesCatchWithValidationAndRotation() {
         launch(captainStore())
         openCatches()
-        onView(withId(R.id.addEntryButton)).perform(click())
+        onView(withId(R.id.detailAddEntryButton)).perform(click())
         onView(withText(R.string.entry_catch_new_title)).check(matches(isDisplayed()))
 
         onView(withId(R.id.saveButton)).perform(click())
@@ -144,10 +145,11 @@ class CatchWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withId(R.id.catchesButton))
-        onView(withId(R.id.catchesButton)).perform(click())
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
+        onView(withText(R.string.trip_tab_catches)).perform(scrollTo(), click())
+        waitForView(withId(R.id.tabEntriesContent))
         onView(withText("Sardine")).check(matches(isDisplayed()))
-        onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
+        onView(withId(R.id.detailAddEntryButton)).check(matches(not(isDisplayed())))
         onView(withText("Sardine")).perform(click())
         onView(withText(R.string.entry_read_only)).check(matches(isDisplayed()))
         onView(withId(R.id.saveButton)).check(matches(not(isDisplayed())))
@@ -162,10 +164,11 @@ class CatchWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withId(R.id.catchesButton))
-        onView(withId(R.id.catchesButton)).perform(click())
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
+        onView(withText(R.string.trip_tab_catches)).perform(scrollTo(), click())
+        waitForView(withId(R.id.tabEntriesContent))
         onView(withText("Sardine")).check(matches(isDisplayed()))
-        onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
+        onView(withId(R.id.detailAddEntryButton)).check(matches(not(isDisplayed())))
         onView(withText("Sardine")).perform(click())
         onView(withText(R.string.entry_read_only)).check(matches(isDisplayed()))
         onView(withId(R.id.saveButton)).check(matches(not(isDisplayed())))

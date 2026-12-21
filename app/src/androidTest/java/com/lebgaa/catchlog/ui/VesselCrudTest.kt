@@ -41,7 +41,7 @@ class VesselCrudTest {
 
     private fun openVessels() {
         onView(withId(R.id.vesselsButton)).perform(click())
-        onView(withText(R.string.vessels_title)).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.vessels_title)).check(matches(isDisplayed()))
     }
 
     @Test

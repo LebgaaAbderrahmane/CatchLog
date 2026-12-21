@@ -100,6 +100,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.material)
+    implementation(libs.androidx.swiperefreshlayout)
 
     implementation(platform(libs.supabase.bom))
     implementation(libs.supabase.auth)

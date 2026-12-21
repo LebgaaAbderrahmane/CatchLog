@@ -92,10 +92,10 @@ class TripConflictUiTest {
 
     private fun openConflictedTrip() {
         onView(withId(R.id.tripsButton)).perform(click())
-        waitForText(context.getString(R.string.trips_title))
+        waitForView(withToolbarTitle(R.string.trips_title))
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForText(context.getString(R.string.trip_detail_title))
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
         waitForText(context.getString(R.string.trip_conflict_title))
     }
 

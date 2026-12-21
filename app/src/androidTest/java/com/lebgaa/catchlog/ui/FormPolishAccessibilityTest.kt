@@ -1,4 +1,5 @@
 package com.lebgaa.catchlog.ui
+import androidx.test.espresso.action.ViewActions.scrollTo
 
 import android.content.Context
 import android.widget.EditText
@@ -75,7 +76,7 @@ class FormPolishAccessibilityTest {
         launch(FakeCatchLogStore())
         onView(withId(R.id.createOwnerButton)).perform(click())
         waitForView(withText(R.string.auth_signup_owner_title))
-        onView(withId(R.id.submitButton)).perform(click())
+        onView(withId(R.id.submitButton)).perform(scrollTo(), click())
         waitForView(
             allOf(
                 withText(R.string.validation_required),

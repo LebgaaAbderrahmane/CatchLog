@@ -6,6 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.action.ViewActions.scrollTo
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -88,7 +91,7 @@ class TripCrudTest {
 
     private fun openTrips() {
         onView(withId(R.id.tripsButton)).perform(click())
-        onView(withText(R.string.trips_title)).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.trips_title)).check(matches(isDisplayed()))
     }
 
     @Test
@@ -133,19 +136,23 @@ class TripCrudTest {
             android.os.SystemClock.sleep(50L)
         }
         val createdReference = store.trips.value.single().tripReference
-        onView(withText(createdReference)).perform(click()) 
-        waitForView(withText(R.string.trip_detail_title))
-        onView(withId(R.id.editButton)).check(matches(isDisplayed()))
-
-        onView(withId(R.id.editButton)).perform(click())
+        onView(withText(createdReference)).perform(click())
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
+        onView(withContentDescription(R.string.trip_more_options)).perform(click())
+        onView(withText(R.string.trip_edit)).perform(click())
         onView(withText(R.string.trip_editor_edit_title)).check(matches(isDisplayed()))
         onView(withId(R.id.areaEdit)).perform(replaceText("South Ridge"))
         onView(withId(R.id.saveButton)).perform(click())
-        onView(withText(R.string.trip_detail_title)).check(matches(isDisplayed()))
-        onView(withText("General area: South Ridge")).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.trip_detail_title)).check(matches(isDisplayed()))
+        onView(withText("General area: South Ridge")).perform(scrollTo()).check(matches(isDisplayed()))
 
         onView(withId(R.id.startButton)).perform(click())
-        onView(withId(R.id.tripStatus)).check(matches(withText(R.string.trip_status_active)))
+        waitForView(
+            allOf(
+                withId(R.id.tripStatus),
+                withText(R.string.trip_status_active),
+            ),
+        )
         val tripId = store.trips.value.single().id
         store.catches.value = store.catches.value + CatchEntry(
             id = "c1", businessId = "business-1", tripId = tripId, species = "Sardine",
@@ -161,10 +168,32 @@ class TripCrudTest {
         )
         store.touch()
         onView(withId(R.id.submitButton)).perform(click())
-        onView(withId(R.id.tripStatus)).check(matches(withText(R.string.trip_status_submitted)))
-        onView(withText(R.string.trip_read_only_submitted)).check(matches(isDisplayed()))
-        onView(withId(R.id.editButton)).check(matches(not(isDisplayed())))
-        onView(withId(R.id.deleteButton)).check(matches(not(isDisplayed())))
+        waitForView(
+            allOf(
+                withId(R.id.tripStatus),
+                withText(R.string.trip_status_submitted),
+            ),
+        )
+        onView(withText(R.string.trip_read_only_submitted)).perform(scrollTo()).check(matches(isDisplayed()))
+        onView(withId(R.id.startButton)).check(matches(not(isDisplayed())))
+        onView(withId(R.id.submitButton)).check(matches(not(isDisplayed())))
+    }
+
+    @Test
+    fun tripEditorDateFieldsOpenDateThenTimePickers() {
+        val store = authenticatedStore(UserRole.CAPTAIN)
+        store.vessels.value = listOf(vessel())
+        launch(store)
+        openTrips()
+        onView(withId(R.id.addTripButton)).perform(click())
+        onView(withText(R.string.trip_editor_new_title)).check(matches(isDisplayed()))
+
+        onView(withId(R.id.departureEdit)).perform(click())
+        waitForView(withId(android.R.id.button1))
+        onView(withId(android.R.id.button1)).perform(click())
+        waitForView(withId(android.R.id.button1))
+        onView(withId(android.R.id.button1)).perform(click())
+        onView(withId(R.id.departureEdit)).check(matches(not(withText(""))))
     }
 
     @Test
@@ -176,11 +205,12 @@ class TripCrudTest {
         openTrips()
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withText(R.string.trip_detail_title))
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
         onView(withText(R.string.trip_read_only_owner)).check(matches(isDisplayed()))
-        onView(withId(R.id.editButton)).check(matches(not(isDisplayed())))
-        onView(withId(R.id.deleteButton)).check(matches(not(isDisplayed())))
+        onView(withText(R.string.trip_edit)).check(doesNotExist())
+        onView(withText(R.string.trip_delete)).check(doesNotExist())
         onView(withId(R.id.startButton)).check(matches(not(isDisplayed())))
+        onView(withContentDescription(R.string.trip_more_options)).check(doesNotExist())
     }
 
     @Test
@@ -210,8 +240,9 @@ class TripCrudTest {
         openTrips()
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withId(R.id.deleteButton))
-        onView(withId(R.id.deleteButton)).perform(click())
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
+        onView(withContentDescription(R.string.trip_more_options)).perform(click())
+        onView(withText(R.string.trip_delete)).perform(click())
         onView(withText(R.string.trip_delete_confirm)).perform(click())
         waitForText(context.getString(R.string.trip_empty_title))
         org.junit.Assert.assertNotNull(store.trips.value.single().deletedAt)

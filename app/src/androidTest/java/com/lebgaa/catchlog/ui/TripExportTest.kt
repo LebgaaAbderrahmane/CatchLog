@@ -3,10 +3,11 @@ package com.lebgaa.catchlog.ui
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.scrollTo
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -57,26 +58,27 @@ class TripExportTest {
         AppGraphProvider.reset()
     }
 
-    private fun openDetail(status: TripStatus) {
+    private fun openDetail() {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withText(R.string.trip_detail_title))
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
     }
 
     @Test
-    fun ownerAndSubmittedTripShowEnabledExportAction() {
+    fun ownerHasAppBarExportAndCaptainSubmittedHasOverflowExport() {
         launch(UserRole.OWNER, TripStatus.DRAFT)
-        openDetail(TripStatus.DRAFT)
-        onView(withId(R.id.exportButton)).check(matches(isDisplayed()))
-        onView(withId(R.id.exportButton)).check(matches(withText(R.string.trip_export_csv)))
-        onView(withId(R.id.exportButton)).check(matches(isEnabled()))
+        openDetail()
+        onView(withContentDescription(R.string.trip_export_csv)).check(matches(isDisplayed()))
+        onView(withContentDescription(R.string.trip_export_csv)).check(matches(isEnabled()))
+        onView(withContentDescription(R.string.trip_more_options)).check(doesNotExist())
 
         scenario?.close()
         AppGraphProvider.reset()
         launch(UserRole.CAPTAIN, TripStatus.SUBMITTED)
-        openDetail(TripStatus.SUBMITTED)
-        onView(withId(R.id.exportButton)).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withId(R.id.exportButton)).check(matches(isEnabled()))
+        openDetail()
+        onView(withContentDescription(R.string.trip_more_options)).perform(click())
+        waitForView(withText(R.string.trip_export_csv))
+        onView(withText(R.string.trip_export_csv)).check(matches(isEnabled()))
     }
 }

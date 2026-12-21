@@ -1,4 +1,5 @@
 package com.lebgaa.catchlog.ui
+import androidx.test.espresso.action.ViewActions.scrollTo
 
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
@@ -76,16 +77,16 @@ class SaleWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withId(R.id.salesButton))
-        onView(withId(R.id.salesButton)).perform(click())
-        waitForView(withText(R.string.entries_sales_title))
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
+        onView(withText(R.string.trip_tab_sales)).perform(scrollTo(), click())
+        waitForView(withId(R.id.tabEntriesContent))
     }
 
     @Test
     fun captainCreatesEditsAndDeletesSaleWithValidationAndRotation() {
         launch(captainStore())
         openSales()
-        onView(withId(R.id.addEntryButton)).perform(click())
+        onView(withId(R.id.detailAddEntryButton)).perform(click())
         onView(withText(R.string.entry_sale_new_title)).check(matches(isDisplayed()))
 
         onView(withId(R.id.saveButton)).perform(click())
@@ -140,7 +141,7 @@ class SaleWorkflowTest {
         launch(ownerStore)
         openSales()
         onView(withText("Mackerel · 150.50 DZD")).check(matches(isDisplayed()))
-        onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
+        onView(withId(R.id.detailAddEntryButton)).check(matches(not(isDisplayed())))
         onView(withText("Mackerel · 150.50 DZD")).perform(click())
         onView(withText(R.string.entry_read_only)).check(matches(isDisplayed()))
         onView(withId(R.id.saveButton)).check(matches(not(isDisplayed())))
@@ -154,9 +155,10 @@ class SaleWorkflowTest {
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
         onView(withText("TR-20261220-ABC123")).perform(click())
-        waitForView(withId(R.id.salesButton))
-        onView(withId(R.id.salesButton)).perform(click())
-        onView(withId(R.id.addEntryButton)).check(matches(not(isDisplayed())))
+        waitForView(withToolbarTitle(R.string.trip_detail_title))
+        onView(withText(R.string.trip_tab_sales)).perform(scrollTo(), click())
+        waitForView(withId(R.id.tabEntriesContent))
+        onView(withId(R.id.detailAddEntryButton)).check(matches(not(isDisplayed())))
         onView(withText("Mackerel · 150.50 DZD")).perform(click())
         onView(withText(R.string.entry_read_only)).check(matches(isDisplayed()))
     }
