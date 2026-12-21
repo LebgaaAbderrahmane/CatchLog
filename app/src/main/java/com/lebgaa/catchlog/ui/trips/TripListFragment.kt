@@ -64,6 +64,7 @@ class TripListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.tripList.layoutManager = LinearLayoutManager(requireContext())
+        binding.tripList.setHasFixedSize(true)
         binding.tripList.adapter = adapter
         binding.addTripButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.tripEditorFragment)

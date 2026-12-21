@@ -481,4 +481,13 @@
         <item quantity="one">Show %1$d trip</item>
         <item quantity="other">Show %1$d trips</item>
     </plurals>
+
+    <string name="home_money_title">Estimated result</string>
+    <string name="home_money_caption">Across all trips</string>
+
+    <string name="trip_tab_info">Info</string>
+    <string name="trip_tab_catches">Catches</string>
+    <string name="trip_tab_expenses">Expenses</string>
+    <string name="trip_tab_sales">Sales</string>
+    <string name="trip_more_options">More options</string>
 </resources>

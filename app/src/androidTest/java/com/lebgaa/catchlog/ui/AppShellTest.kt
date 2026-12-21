@@ -1,4 +1,5 @@
 package com.lebgaa.catchlog.ui
+import androidx.test.espresso.action.ViewActions.scrollTo
 
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ActivityScenario
@@ -46,10 +47,14 @@ class AppShellTest {
         androidx.test.espresso.Espresso.pressBack()
         onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
 
-        onView(withId(R.id.syncButton)).perform(click())
-        onView(withText(R.string.nav_sync_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.profileButton)).perform(click())
+        onView(withToolbarTitle(R.string.nav_profile_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.syncButton)).perform(scrollTo(), click())
+        onView(withToolbarTitle(R.string.nav_sync_title)).check(matches(isDisplayed()))
         onView(withId(R.id.syncNowButton)).check(matches(isDisplayed()))
         onView(withText(R.string.sync_state_not_synced)).check(matches(isDisplayed()))
+        androidx.test.espresso.Espresso.pressBack()
+        onView(withToolbarTitle(R.string.nav_profile_title)).check(matches(isDisplayed()))
         androidx.test.espresso.Espresso.pressBack()
         onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))
     }
@@ -69,12 +74,14 @@ class AppShellTest {
 
     @Test
     fun currentDestinationSurvivesRotation() {
-        onView(withId(R.id.syncButton)).perform(click())
-        onView(withText(R.string.nav_sync_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.profileButton)).perform(click())
+        onView(withToolbarTitle(R.string.nav_profile_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.syncButton)).perform(scrollTo(), click())
+        onView(withToolbarTitle(R.string.nav_sync_title)).check(matches(isDisplayed()))
 
         scenario?.recreate()
 
-        onView(withText(R.string.nav_sync_title)).check(matches(isDisplayed()))
+        onView(withToolbarTitle(R.string.nav_sync_title)).check(matches(isDisplayed()))
         onView(withId(R.id.syncNowButton)).check(matches(isDisplayed()))
     }
 }

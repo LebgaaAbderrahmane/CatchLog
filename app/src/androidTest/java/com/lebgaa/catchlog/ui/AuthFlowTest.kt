@@ -76,7 +76,8 @@ class AuthFlowTest {
         onView(withId(R.id.emailEdit)).perform(replaceText("owner@example.test"))
         onView(withId(R.id.passwordEdit)).perform(replaceText("password1"))
         onView(withId(R.id.businessNameEdit)).perform(replaceText("Business One"))
-        onView(withId(R.id.currencyEdit)).perform(replaceText("DZD"))
+        onView(withId(R.id.currencyEdit)).perform(scrollTo(), click())
+        selectPopupItem("DZD")
         onView(withId(R.id.submitButton)).perform(scrollTo(), click())
 
         onView(allOf(withId(R.id.landingTitle), withText(R.string.nav_owner_landing_title))).check(matches(isDisplayed()))

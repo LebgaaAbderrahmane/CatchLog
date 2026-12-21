@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -66,7 +67,14 @@ class SignupFragment : Fragment() {
         binding.emailEdit.setText(initialState.email)
         binding.passwordEdit.setText(initialState.password)
         binding.businessNameEdit.setText(initialState.businessName)
-        binding.currencyEdit.setText(initialState.currencyCode)
+        val currencies = resources.getStringArray(R.array.supported_currencies)
+        binding.currencyEdit.setAdapter(
+            ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, currencies),
+        )
+        binding.currencyEdit.setText(initialState.currencyCode, false)
+        binding.currencyEdit.setOnItemClickListener { _, _, position, _ ->
+            viewModel.onCurrencyChanged(currencies[position])
+        }
         binding.inviteCodeEdit.setText(initialState.inviteCode)
 
         binding.fullNameEdit.doAfterTextChanged { viewModel.onFullNameChanged(it?.toString().orEmpty()) }
@@ -111,7 +119,7 @@ class SignupFragment : Fragment() {
             binding.businessNameEdit.setText(state.businessName)
         }
         if (binding.currencyEdit.text?.toString() != state.currencyCode) {
-            binding.currencyEdit.setText(state.currencyCode)
+            binding.currencyEdit.setText(state.currencyCode, false)
         }
         if (binding.inviteCodeEdit.text?.toString() != state.inviteCode) {
             binding.inviteCodeEdit.setText(state.inviteCode)

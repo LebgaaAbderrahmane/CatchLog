@@ -23,7 +23,7 @@ Use this log for release-relevant evidence. Each entry links to an issue/PR and 
 | `:app:assembleDebug` / `:app:assembleDebugAndroidTest` | Pass | Gradle build output | Role A |
 | `:app:testDebugUnitTest` | **124 tests, 0 failures** (includes HomeViewModel + form restoration tests) | `app/build/test-results/testDebugUnitTest/` | Role A |
 | `:app:lintDebug` | Pass | `app/build/reports/lint-results-debug.html` | Role A |
-| `:app:connectedDebugAndroidTest` (API 37 AVD) | **95 tests, 0 failures, 0 skipped** (includes Harbor Ledger navigation/home/filter tests) | `app/build/reports/androidTests/connected/debug/index.html` | Role A |
+| `:app:connectedDebugAndroidTest` (API 37 AVD) | **96 tests, 0 failures, 0 skipped** (includes Harbor Ledger navigation/home/filter/picker tests) | `app/build/reports/androidTests/connected/debug/index.html` | Role A |
 | Supabase migration from clean PostgreSQL 17 | Pass | `docs/41_CL-031_MVP_REGRESSION.md` §1 | Role A |
 | RLS anonymous/cross-business SQL matrix | `CL026_OPERATIONAL_RLS_MATRIX_OK` | `supabase/tests/cl026/20_rls_matrix.sql` | Role A |
 | Account lifecycle SQL | `CL026_ACCOUNT_LIFECYCLE_OK` | `supabase/tests/cl026/30_account_lifecycle.sql` | Role A |

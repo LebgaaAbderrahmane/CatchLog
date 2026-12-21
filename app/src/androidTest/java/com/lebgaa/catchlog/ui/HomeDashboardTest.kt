@@ -64,6 +64,8 @@ class HomeDashboardTest {
     fun homeShowsStatsAttentionFeaturedTripAndBottomNavigation() {
         launch()
         waitForText("At a glance")
+        onView(withId(R.id.homeMoneyCard)).check(matches(isDisplayed()))
+        onView(withId(R.id.homeMoneyResult)).check(matches(withText("0.00 DZD")))
         onView(withId(R.id.statTripsCount)).check(matches(withText("2")))
         onView(withId(R.id.statActiveCount)).check(matches(withText("1")))
         onView(withId(R.id.statVesselsCount)).check(matches(withText("1")))

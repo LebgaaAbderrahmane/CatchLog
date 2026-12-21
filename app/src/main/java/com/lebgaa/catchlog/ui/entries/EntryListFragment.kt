@@ -54,6 +54,7 @@ class EntryListFragment : Fragment() {
         binding.toolbar.title = getString(titleRes(type))
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.entryList.layoutManager = LinearLayoutManager(requireContext())
+        binding.entryList.setHasFixedSize(true)
         binding.entryList.adapter = adapter
         binding.addEntryButton.setText(addRes(type))
         binding.addEntryButton.setOnClickListener { openEditor(null) }

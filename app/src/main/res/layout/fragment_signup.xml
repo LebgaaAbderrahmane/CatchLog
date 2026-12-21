@@ -154,20 +154,18 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/currencyLayout"
-                        style="@style/Widget.CatchLog.TextInputLayout"
+                        style="@style/Widget.CatchLog.TextInputLayout.Dropdown"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_medium"
                         android:hint="@string/auth_currency_label"
                         app:helperText="@string/auth_currency_helper">
 
-                        <com.google.android.material.textfield.TextInputEditText
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
                             android:id="@+id/currencyEdit"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:imeOptions="actionDone"
-                            android:inputType="textCapCharacters"
-                            android:maxLength="3"
+                            android:inputType="none"
                             android:maxLines="1" />
                     </com.google.android.material.textfield.TextInputLayout>
 

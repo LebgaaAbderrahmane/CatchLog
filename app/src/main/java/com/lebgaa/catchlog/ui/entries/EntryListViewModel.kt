@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.domain.common.MembershipProvider
+import com.lebgaa.catchlog.domain.model.TripEntries
 import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
@@ -24,6 +25,44 @@ data class EntryListItem(
     val subtitle: String,
     val details: String? = null,
 )
+
+fun mapEntryItems(
+    entries: TripEntries,
+    type: EntryType,
+    currencyCode: String,
+): List<EntryListItem> = when (type) {
+    EntryType.CATCH -> entries.catches.map { entry ->
+        val weight = DisplayFormat.formatWeightKilograms(entry.weightGrams)
+        val grade = entry.qualityGrade?.takeIf { it.isNotBlank() }
+        EntryListItem(
+            id = entry.id,
+            title = entry.species,
+            subtitle = if (grade != null) "$weight · $grade" else weight,
+            details = entry.notes,
+        )
+    }
+
+    EntryType.EXPENSE -> entries.expenses.map { entry ->
+        EntryListItem(
+            id = entry.id,
+            title = "${entry.category.name} · " +
+                DisplayFormat.formatMoneyMinor(entry.amountMinor, currencyCode),
+            subtitle = FormParsers.formatUtcDateTime(entry.incurredAt),
+            details = entry.note,
+        )
+    }
+
+    EntryType.SALE -> entries.sales.map { entry ->
+        EntryListItem(
+            id = entry.id,
+            title = "${entry.species} · " +
+                DisplayFormat.formatMoneyMinor(entry.totalAmountMinor, currencyCode),
+            subtitle = DisplayFormat.formatWeightKilograms(entry.weightGrams) +
+                " · " + FormParsers.formatUtcDateTime(entry.soldAt),
+            details = entry.buyerName,
+        )
+    }
+}
 
 data class EntryListUiState(
     val items: List<EntryListItem> = emptyList(),
@@ -62,44 +101,11 @@ class EntryListViewModel(
                     trip.deletedAt == null
                 val editable = isAssignedCaptain &&
                     (trip?.status == TripStatus.DRAFT || trip?.status == TripStatus.ACTIVE)
-                val items = when (type) {
-                    EntryType.CATCH -> entries.catches.map { entry ->
-                        val weight = DisplayFormat.formatWeightKilograms(entry.weightGrams)
-                        val grade = entry.qualityGrade?.takeIf { it.isNotBlank() }
-                        EntryListItem(
-                            id = entry.id,
-                            title = entry.species,
-                            subtitle = if (grade != null) "$weight · $grade" else weight,
-                            details = entry.notes,
-                        )
-                    }
-
-                    EntryType.EXPENSE -> entries.expenses.map { entry ->
-                        EntryListItem(
-                            id = entry.id,
-                            title = "${entry.category.name} · " +
-                                DisplayFormat.formatMoneyMinor(
-                                    entry.amountMinor,
-                                    business?.currencyCode.orEmpty(),
-                                ),
-                            subtitle = FormParsers.formatUtcDateTime(entry.incurredAt),
-                            details = entry.note,
-                        )
-                    }
-
-                    EntryType.SALE -> entries.sales.map { entry ->
-                        EntryListItem(
-                            id = entry.id,
-                            title = "${entry.species} · " + DisplayFormat.formatMoneyMinor(
-                                entry.totalAmountMinor,
-                                business?.currencyCode.orEmpty(),
-                            ),
-                            subtitle = DisplayFormat.formatWeightKilograms(entry.weightGrams) +
-                                " · " + FormParsers.formatUtcDateTime(entry.soldAt),
-                            details = entry.buyerName,
-                        )
-                    }
-                }
+                val items = mapEntryItems(
+                    entries,
+                    type,
+                    business?.currencyCode.orEmpty(),
+                )
                 EntryListUiState(
                     items = items,
                     canEdit = editable,

@@ -1,4 +1,5 @@
 package com.lebgaa.catchlog.ui
+import androidx.test.espresso.action.ViewActions.scrollTo
 
 import android.content.Context
 import android.os.SystemClock
@@ -48,8 +49,7 @@ class SyncScreenTest {
         )
         scenario = ActivityScenario.launch(MainActivity::class.java)
 
-        waitForText(context.getString(R.string.sync_landing_pending, 2))
-        onView(withId(R.id.syncButton)).perform(click())
+        openSync()
         waitForText(context.getString(R.string.sync_state_pending))
         waitForText(context.getString(R.string.sync_detail_pending, 2))
         waitForText(context.getString(R.string.sync_pending_value, 2))
@@ -111,8 +111,7 @@ class SyncScreenTest {
         )
         scenario = ActivityScenario.launch(MainActivity::class.java)
 
-        onView(withId(R.id.syncButton)).perform(click())
-        waitForText(context.getString(R.string.nav_sync_title))
+        openSync()
         onView(withId(R.id.syncNowButton)).perform(click())
 
         waitForText(context.getString(R.string.sync_summary_success, 2, 5))
@@ -131,12 +130,18 @@ class SyncScreenTest {
         )
         scenario = ActivityScenario.launch(MainActivity::class.java)
 
-        onView(withId(R.id.syncButton)).perform(click())
-        waitForText(context.getString(R.string.nav_sync_title))
+        openSync()
         onView(withId(R.id.syncNowButton)).perform(click())
 
         waitForText(context.getString(R.string.sync_offline_tap_message))
         assertEquals(0, repository.syncCalls)
+    }
+
+    private fun openSync() {
+        onView(withId(R.id.profileButton)).perform(click())
+        waitForView(withToolbarTitle(R.string.nav_profile_title))
+        onView(withId(R.id.syncButton)).perform(scrollTo(), click())
+        waitForView(withToolbarTitle(R.string.nav_sync_title))
     }
 
     private fun waitForText(text: String) {

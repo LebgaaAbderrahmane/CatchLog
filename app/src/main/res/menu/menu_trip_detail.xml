@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/exportButton"
+        android:icon="@drawable/ic_export"
+        android:title="@string/trip_export_csv"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/tripMenu"
+        android:icon="@drawable/ic_more_vert"
+        android:title="@string/trip_more_options"
+        app:showAsAction="always">
+        <menu>
+            <item
+                android:id="@+id/editButton"
+                android:title="@string/trip_edit"
+                app:showAsAction="never" />
+            <item
+                android:id="@+id/exportMenuButton"
+                android:title="@string/trip_export_csv"
+                app:showAsAction="never" />
+            <item
+                android:id="@+id/deleteButton"
+                android:title="@string/trip_delete"
+                app:showAsAction="never" />
+        </menu>
+    </item>
+</menu>

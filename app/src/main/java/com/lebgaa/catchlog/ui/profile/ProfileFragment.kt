@@ -51,6 +51,9 @@ class ProfileFragment : Fragment() {
         binding.changePasswordButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.changePasswordFragment)
         }
+        binding.syncButton.setOnClickListener {
+            findNavController().navigateSingleTop(R.id.syncPlaceholderFragment)
+        }
         binding.logoutButton.setOnClickListener { viewModel.onLogoutRequested() }
         binding.deleteAccountButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.deleteAccountFragment)

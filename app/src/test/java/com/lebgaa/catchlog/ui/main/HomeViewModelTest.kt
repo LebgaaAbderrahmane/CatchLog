@@ -4,6 +4,7 @@ import com.lebgaa.catchlog.data.auth.PendingChangesRepository
 import com.lebgaa.catchlog.data.fake.FakeAuthRepository
 import com.lebgaa.catchlog.data.fake.FakeBusinessRepository
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
+import com.lebgaa.catchlog.data.fake.FakeReportRepository
 import com.lebgaa.catchlog.data.fake.FakeTripRepository
 import com.lebgaa.catchlog.data.fake.FakeVesselRepository
 import com.lebgaa.catchlog.data.fake.StubSyncRepository
@@ -114,6 +115,7 @@ class HomeViewModelTest {
                 FakeTripRepository(s),
                 FakeVesselRepository(s),
                 FakeBusinessRepository(s),
+                FakeReportRepository(s),
                 FakeAuthRepository(s),
                 sync,
                 pending,
@@ -134,6 +136,9 @@ class HomeViewModelTest {
             assertEquals("t1", state.featuredTrip?.trip?.id)
             assertEquals("Amira", state.featuredTrip?.vesselName)
             assertEquals(3, state.recentTrips.size)
+            assertEquals(0L, state.totalRevenueMinor)
+            assertEquals(0L, state.totalOperatingCostMinor)
+            assertEquals(0L, state.totalEstimatedResultMinor)
 
             monitor.online.value = false
             val offline = withTimeout(2000) { vm.state.first { !it.isOnline } }

@@ -19,6 +19,7 @@ import com.lebgaa.catchlog.databinding.FragmentEntryEditorBinding
 import com.lebgaa.catchlog.domain.model.ExpenseCategory
 import com.lebgaa.catchlog.ui.common.ConfirmationDialog
 import com.lebgaa.catchlog.ui.common.FormErrorFocus
+import com.lebgaa.catchlog.ui.common.showUtcDateTimePicker
 import com.lebgaa.catchlog.ui.common.onImeDone
 import com.lebgaa.catchlog.ui.common.onImeNext
 import com.lebgaa.catchlog.ui.common.showFieldError
@@ -90,6 +91,16 @@ class EntryEditorFragment : Fragment() {
         binding.saleAmountEdit.doAfterTextChanged { viewModel.onAmountChanged(it?.toString().orEmpty()) }
         binding.saleDateEdit.doAfterTextChanged { viewModel.onDateTimeChanged(it?.toString().orEmpty()) }
         binding.saleBuyerEdit.doAfterTextChanged { viewModel.onBuyerChanged(it?.toString().orEmpty()) }
+        val pickExpenseDate = {
+            binding.expenseDateEdit.showUtcDateTimePicker { viewModel.onDateTimeChanged(it) }
+        }
+        val pickSaleDate = {
+            binding.saleDateEdit.showUtcDateTimePicker { viewModel.onDateTimeChanged(it) }
+        }
+        binding.expenseDateEdit.setOnClickListener { pickExpenseDate() }
+        binding.saleDateEdit.setOnClickListener { pickSaleDate() }
+        binding.expenseDateLayout.setEndIconOnClickListener { pickExpenseDate() }
+        binding.saleDateLayout.setEndIconOnClickListener { pickSaleDate() }
         binding.speciesEdit.onImeNext()
         binding.weightEdit.onImeNext()
         binding.qualityEdit.onImeNext()

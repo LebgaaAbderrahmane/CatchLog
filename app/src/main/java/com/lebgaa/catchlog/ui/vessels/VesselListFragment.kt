@@ -45,6 +45,7 @@ class VesselListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.vesselList.layoutManager = LinearLayoutManager(requireContext())
+        binding.vesselList.setHasFixedSize(true)
         binding.vesselList.adapter = adapter
         binding.addVesselButton.setOnClickListener {
             findNavController().navigateSingleTop(R.id.vesselEditorFragment)

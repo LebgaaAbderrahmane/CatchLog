@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -13,18 +12,21 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.snackbar.Snackbar
 import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentMainPlaceholderBinding
+import com.lebgaa.catchlog.databinding.ItemTripBinding
 import com.lebgaa.catchlog.domain.model.TripStatus
+import com.lebgaa.catchlog.domain.model.UserRole
+import com.lebgaa.catchlog.ui.common.DisplayFormat
 import com.lebgaa.catchlog.ui.common.FormParsers
 import com.lebgaa.catchlog.ui.navigation.navigateSingleTop
 import com.lebgaa.catchlog.ui.sync.SyncText
-import com.lebgaa.catchlog.ui.sync.SyncUiState
+import com.lebgaa.catchlog.ui.sync.SyncViewModel
 import com.lebgaa.catchlog.ui.trips.TripDetailFragment
 import com.lebgaa.catchlog.ui.trips.TripListItem
-import com.lebgaa.catchlog.ui.trips.TripAdapter
+import com.lebgaa.catchlog.ui.trips.bind
 import com.lebgaa.catchlog.ui.trips.tripStatusLabelRes
 import kotlinx.coroutines.launch
 
@@ -32,9 +34,7 @@ class MainPlaceholderFragment : Fragment() {
 
     private var _binding: FragmentMainPlaceholderBinding? = null
     private val binding get() = requireNotNull(_binding)
-    private val recentTripsAdapter = TripAdapter { item ->
-        openTrip(item.trip.id)
-    }
+    private var renderedRecentTrips: List<HomeTripItem>? = null
 
     private val viewModel: HomeViewModel by viewModels {
         val container = (requireContext().applicationContext as CatchLogApplication).container
@@ -42,9 +42,18 @@ class MainPlaceholderFragment : Fragment() {
             tripRepository = container.tripRepository,
             vesselRepository = container.vesselRepository,
             businessRepository = container.businessRepository,
+            reportRepository = container.reportRepository,
             authRepository = container.authRepository,
             syncRepository = container.syncRepository,
             pendingChangesRepository = container.pendingChangesRepository,
+            connectivityMonitor = container.connectivityMonitor,
+        )
+    }
+
+    private val syncViewModel: SyncViewModel by viewModels {
+        val container = (requireContext().applicationContext as CatchLogApplication).container
+        SyncViewModel.factory(
+            syncRepository = container.syncRepository,
             connectivityMonitor = container.connectivityMonitor,
         )
     }
@@ -67,19 +76,28 @@ class MainPlaceholderFragment : Fragment() {
         binding.landingTitle.setText(
             if (isCaptain) R.string.nav_captain_landing_title else R.string.nav_owner_landing_title,
         )
-        binding.toolbar.title = getString(R.string.app_name)
-        binding.recentTripsList.layoutManager = LinearLayoutManager(requireContext())
-        binding.recentTripsList.adapter = recentTripsAdapter
-
-        binding.syncButton.setOnClickListener { openSync() }
-        binding.homeAttentionCard.setOnClickListener { openSync() }
+        binding.swipeRefresh.setOnRefreshListener { syncViewModel.syncNow() }
         binding.homeFeaturedCard.setOnClickListener {
             viewModel.state.value.featuredTrip?.trip?.id?.let(::openTrip)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect(::render)
+                launch { viewModel.state.collect(::render) }
+                launch {
+                    syncViewModel.state.collect { state ->
+                        binding.swipeRefresh.isRefreshing = state.isSyncing
+                    }
+                }
+                launch {
+                    syncViewModel.events.collect { event ->
+                        Snackbar.make(
+                            binding.root,
+                            SyncText.eventMessage(requireContext(), event),
+                            Snackbar.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
             }
         }
     }
@@ -99,10 +117,22 @@ class MainPlaceholderFragment : Fragment() {
             )
         }
 
-        binding.syncSummary.text = SyncText.landingSummary(
-            requireContext(),
-            SyncUiState(status = state.syncStatus, isOnline = state.isOnline),
-        )
+        val isOwner = state.role == UserRole.OWNER
+        binding.homeMoneyCard.isVisible = isOwner
+        if (isOwner) {
+            binding.homeMoneyResult.text = DisplayFormat.formatMoneyMinor(
+                state.totalEstimatedResultMinor,
+                state.currencyCode,
+            )
+            binding.homeMoneyRevenue.text = getString(
+                R.string.trip_finance_revenue,
+                DisplayFormat.formatMoneyMinor(state.totalRevenueMinor, state.currencyCode),
+            )
+            binding.homeMoneyCosts.text = getString(
+                R.string.trip_finance_costs,
+                DisplayFormat.formatMoneyMinor(state.totalOperatingCostMinor, state.currencyCode),
+            )
+        }
 
         binding.statTripsCount.text = state.totalTrips.toString()
         binding.statTripsBreakdown.text = getString(
@@ -116,11 +146,25 @@ class MainPlaceholderFragment : Fragment() {
 
         renderAttention(state)
         renderFeaturedTrip(state)
-        recentTripsAdapter.submitList(
-            state.recentTrips.map { TripListItem(it.trip, it.vesselName) },
-        )
-        binding.recentTripsList.isVisible = state.recentTrips.isNotEmpty()
+        renderRecentTrips(state)
         binding.recentTripsEmpty.isVisible = state.totalTrips == 0
+    }
+
+    private fun renderRecentTrips(state: HomeUiState) {
+        if (state.recentTrips == renderedRecentTrips) return
+        renderedRecentTrips = state.recentTrips
+        binding.recentTripsList.removeAllViews()
+        state.recentTrips.forEach { item ->
+            val itemBinding = ItemTripBinding.inflate(
+                layoutInflater,
+                binding.recentTripsList,
+                false,
+            )
+            itemBinding.bind(TripListItem(item.trip, item.vesselName)) { selected ->
+                openTrip(selected.trip.id)
+            }
+            binding.recentTripsList.addView(itemBinding.root)
+        }
     }
 
     private fun renderAttention(state: HomeUiState) {
@@ -142,9 +186,7 @@ class MainPlaceholderFragment : Fragment() {
 
             state.syncStatus.lastError != null -> {
                 title = getString(R.string.home_attention_title_error)
-                body = getString(
-                    SyncText.errorMessageRes(state.syncStatus.lastError),
-                )
+                body = getString(SyncText.errorMessageRes(state.syncStatus.lastError))
                 isError = true
             }
 
@@ -191,10 +233,6 @@ class MainPlaceholderFragment : Fragment() {
         )
     }
 
-    private fun openSync() {
-        findNavController().navigateSingleTop(R.id.syncPlaceholderFragment)
-    }
-
     private fun openTrip(tripId: String) {
         findNavController().navigateSingleTop(
             R.id.tripDetailFragment,
@@ -203,7 +241,7 @@ class MainPlaceholderFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        binding.recentTripsList.adapter = null
+        renderedRecentTrips = null
         super.onDestroyView()
         _binding = null
     }

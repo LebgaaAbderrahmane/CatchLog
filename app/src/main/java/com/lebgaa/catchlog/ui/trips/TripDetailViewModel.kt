@@ -9,12 +9,14 @@ import com.lebgaa.catchlog.domain.common.ActiveMembership
 import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.ConflictResolution
 import com.lebgaa.catchlog.domain.model.Trip
+import com.lebgaa.catchlog.domain.model.TripEntries
 import com.lebgaa.catchlog.domain.model.TripFinancialSummary
 import com.lebgaa.catchlog.domain.model.SyncErrorCode
 import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
 import com.lebgaa.catchlog.domain.repository.ReportRepository
 import com.lebgaa.catchlog.domain.repository.SyncRepository
+import com.lebgaa.catchlog.domain.repository.TripEntryRepository
 import com.lebgaa.catchlog.domain.repository.TripRepository
 import com.lebgaa.catchlog.domain.repository.VesselRepository
 import com.lebgaa.catchlog.domain.result.AppError
@@ -37,6 +39,7 @@ data class TripDetailUiState(
     val vesselName: String? = null,
     val membership: ActiveMembership? = null,
     val summary: TripFinancialSummary? = null,
+    val entries: TripEntries = TripEntries(),
     val isLoading: Boolean = true,
     val isMutating: Boolean = false,
     val isExporting: Boolean = false,
@@ -55,6 +58,8 @@ data class TripDetailUiState(
     val canDelete: Boolean get() = isAssignedCaptain && trip?.status == TripStatus.DRAFT
     val canStart: Boolean get() = isAssignedCaptain && trip?.status == TripStatus.DRAFT
     val canSubmit: Boolean get() = isAssignedCaptain && trip?.status == TripStatus.ACTIVE
+    val canEditEntries: Boolean
+        get() = isAssignedCaptain && trip?.status in setOf(TripStatus.DRAFT, TripStatus.ACTIVE)
     val canKeepLocalConflict: Boolean
         get() = hasConflict && isAssignedCaptain && trip?.status != TripStatus.SUBMITTED
     val canUseServerConflict: Boolean get() = hasConflict && isAssignedCaptain
@@ -74,6 +79,7 @@ class TripDetailViewModel(
     private val tripId: String,
     private val workScope: CoroutineScope? = null,
     private val syncRepository: SyncRepository? = null,
+    private val tripEntryRepository: TripEntryRepository? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TripDetailUiState())
@@ -89,22 +95,27 @@ class TripDetailViewModel(
         val conflictFlow = syncRepository?.observeSyncStatus()
             ?.map { status -> tripId in status.conflictTripIds }
             ?: flowOf(false)
+        val entriesFlow = tripEntryRepository?.observeEntries(tripId) ?: flowOf(TripEntries())
+        val snapshotFlow = combine(
+            tripRepository.observeTrip(tripId),
+            vesselRepository.observeVessels(),
+            reportRepository.observeTripSummary(tripId),
+            membershipProvider.observeMembership(),
+            conflictFlow,
+        ) { trip, vessels, summary, membership, hasConflict ->
+            TripDetailSnapshot(trip, vessels, summary, membership, hasConflict)
+        }
         scope.launch {
-            combine(
-                tripRepository.observeTrip(tripId),
-                vesselRepository.observeVessels(),
-                reportRepository.observeTripSummary(tripId),
-                membershipProvider.observeMembership(),
-                conflictFlow,
-            ) { trip, vessels, summary, membership, hasConflict ->
-                TripDetailSnapshot(trip, vessels, summary, membership, hasConflict)
-            }.collect { snapshot ->
+            snapshotFlow.combine(entriesFlow) { snapshot, entries ->
+                snapshot to entries
+            }.collect { (snapshot, entries) ->
                 _state.value = _state.value.copy(
                     trip = snapshot.trip,
                     vesselName = snapshot.vessels.firstOrNull {
                         it.id == snapshot.trip?.vesselId
                     }?.name,
                     summary = snapshot.summary,
+                    entries = entries,
                     membership = snapshot.membership,
                     hasConflict = snapshot.hasConflict,
                     isLoading = false,
@@ -300,6 +311,7 @@ class TripDetailViewModel(
             membershipProvider: MembershipProvider,
             tripId: String,
             syncRepository: SyncRepository? = null,
+            tripEntryRepository: TripEntryRepository? = null,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -311,6 +323,7 @@ class TripDetailViewModel(
                     membershipProvider,
                     tripId,
                     syncRepository = syncRepository,
+                    tripEntryRepository = tripEntryRepository,
                 ) as T
             }
         }
