@@ -68,3 +68,20 @@ Use this log for release-relevant evidence. Each entry links to an issue/PR and 
 - Date and demonstration commit: 2026-12-20 build on top of `d101756`; update commit/PR link when merged.
 
 Sign only when the evidence exists. An unchecked item is not implicitly passed.
+
+## PR #64 fish species dropdown follow-up verification (2026-12-22)
+
+| Field | Value |
+|---|---|
+| Branch | `feat/fish-species-dropdown`, based on `65014f0` (PR #64 + follow-up fixes local) |
+| Environment | JDK 17; compileSdk 36 / minSdk 26; Pixel_6_Pro AVD API 37 (1440×3120, `-gpu swangle`, animations off, Gboard disabled for the API 37 dialog-focus quirk) |
+| APK | `app/build/outputs/apk/debug/app-debug.apk`, 17 MiB, SHA-256 `129c7be55f15368674fd7f6617e98b3c2065fe59a84bb10b1c7b38250df8d592` |
+| Physical device | Redmi `21121119SC` (`selene`), Android 11 / API 30, serial `f5cc454f0512`; `adb install -r` success and MainActivity cold launch `Status: ok` |
+
+| Check | Result |
+|---|---|
+| `:app:testDebugUnitTest` | **131 tests, 0 failures** (adds catalog, icon mapping, and sale-availability/draft restoration tests) |
+| `:app:connectedDebugAndroidTest` (API 37 AVD) | **98 tests, 0 failures, 0 skipped** (adds dropdown workflow and helper-state coverage) |
+| `:app:lintDebug` | 0 errors; 149 remaining warnings; 0 `IconLocation` after moving icons to `drawable-nodpi` |
+| `:app:assembleDebug`, `:app:assembleDebugAndroidTest` | Pass |
+| Asset provenance | 28 WebP icons resized to 192 px max and documented as missing source/license in `docs/licenses/FishSpeciesIcons-NOTICE.md`; dev/demo only until confirmed |

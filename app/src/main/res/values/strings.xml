@@ -251,6 +251,8 @@
     <string name="entry_catch_new_title">New catch</string>
     <string name="entry_catch_edit_title">Edit catch</string>
     <string name="entry_species_label">Species</string>
+    <string name="entry_sale_species_requires_catch">Log a catch first to select a species</string>
+    <string name="entry_sale_species_no_matching_catch">No caught species are available in the sale list</string>
     <string name="entry_weight_grams_label">Weight (grams)</string>
     <string name="entry_quality_label">Quality grade (optional)</string>
     <string name="entry_notes_label">Notes (optional)</string>

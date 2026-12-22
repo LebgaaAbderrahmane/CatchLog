@@ -12,6 +12,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.android.material.textfield.TextInputLayout
 import com.lebgaa.catchlog.AppGraphProvider
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
@@ -25,6 +26,7 @@ import com.lebgaa.catchlog.ui.main.MainActivity
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.junit.After
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -103,7 +105,13 @@ class CatchWorkflowTest {
             ),
         ).check(matches(isDisplayed()))
 
-        onView(withId(R.id.speciesEdit)).perform(replaceText("Sardine"))
+        onView(withId(R.id.speciesDropdown)).perform(click())
+        selectPopupItem("Anchovy")
+        onView(withId(R.id.speciesDropdown)).check(matches(withText("Anchovy")))
+        scenario?.onActivity { activity ->
+            val layout = activity.findViewById<TextInputLayout>(R.id.speciesLayout)
+            assertNotNull(layout.startIconDrawable)
+        }
         onView(withId(R.id.weightEdit)).perform(replaceText("12.5"))
         onView(withId(R.id.saveButton)).perform(click())
         onView(
@@ -117,18 +125,19 @@ class CatchWorkflowTest {
         onView(withId(R.id.qualityEdit)).perform(replaceText("A"))
         scenario?.recreate()
         onView(withText(R.string.entry_catch_new_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.speciesDropdown)).check(matches(withText("Anchovy")))
         onView(withId(R.id.weightEdit)).check(matches(withText("1500")))
 
         onView(withId(R.id.saveButton)).perform(click())
-        onView(withText("Sardine")).check(matches(isDisplayed()))
+        onView(withText("Anchovy")).check(matches(isDisplayed()))
         onView(withText("1.5 kg · A")).check(matches(isDisplayed()))
-        onView(withText("Sardine")).perform(click())
+        onView(withText("Anchovy")).perform(click())
         onView(withText(R.string.entry_catch_edit_title)).check(matches(isDisplayed()))
         onView(withId(R.id.weightEdit)).perform(replaceText("2500"))
         onView(withId(R.id.saveButton)).perform(click())
         onView(withText("2.5 kg · A")).check(matches(isDisplayed()))
 
-        onView(withText("Sardine")).perform(click())
+        onView(withText("Anchovy")).perform(click())
         onView(withId(R.id.deleteButton)).perform(click())
         onView(withText(R.string.entry_delete_confirm)).perform(click())
         onView(withText(R.string.entries_catches_empty_title)).check(matches(isDisplayed()))
@@ -154,7 +163,8 @@ class CatchWorkflowTest {
         onView(withText(R.string.entry_read_only)).check(matches(isDisplayed()))
         onView(withId(R.id.saveButton)).check(matches(not(isDisplayed())))
         onView(withId(R.id.deleteButton)).check(matches(not(isDisplayed())))
-        onView(withId(R.id.speciesEdit)).check(matches(not(isEnabled())))
+        onView(withId(R.id.speciesLayout)).check(matches(not(isEnabled())))
+        onView(withId(R.id.speciesDropdown)).check(matches(not(isEnabled())))
     }
 
     @Test

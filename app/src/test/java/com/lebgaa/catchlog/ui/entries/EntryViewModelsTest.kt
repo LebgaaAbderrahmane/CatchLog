@@ -6,8 +6,10 @@ import com.lebgaa.catchlog.data.fake.FakeBusinessRepository
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
 import com.lebgaa.catchlog.data.fake.FakeTripEntryRepository
 import com.lebgaa.catchlog.data.fake.FakeTripRepository
+import androidx.lifecycle.SavedStateHandle
 import com.lebgaa.catchlog.domain.model.Business
 import com.lebgaa.catchlog.domain.model.CatchEntry
+import com.lebgaa.catchlog.domain.model.Sale
 import com.lebgaa.catchlog.domain.model.SessionState
 import com.lebgaa.catchlog.domain.model.SyncState
 import com.lebgaa.catchlog.domain.model.Trip
@@ -44,11 +46,26 @@ class EntryViewModelsTest {
         lastSyncError = null, deletedAt = null,
     )
 
-    private fun catchEntry(id: String = "c1", tripId: String = "t1") = CatchEntry(
-        id = id, businessId = "biz-1", tripId = tripId, species = "Sardine",
+    private fun catchEntry(
+        id: String = "c1",
+        tripId: String = "t1",
+        species: String = "Sardine",
+    ) = CatchEntry(
+        id = id, businessId = "biz-1", tripId = tripId, species = species,
         weightGrams = 1500L, qualityGrade = "A", notes = "Fresh", createdAt = 1L,
         localUpdatedAt = 1L, remoteUpdatedAt = null, syncState = SyncState.PENDING,
         lastSyncError = null, deletedAt = null,
+    )
+
+    private fun saleEntry(
+        id: String = "s1",
+        species: String = "Mackerel",
+    ) = Sale(
+        id = id, businessId = "biz-1", tripId = "t1", species = species,
+        weightGrams = 2000L, buyerName = "Fresh Fish Co.", totalAmountMinor = 15050L,
+        soldAt = 1_765_000_000_000L, createdAt = 1L, localUpdatedAt = 1L,
+        remoteUpdatedAt = null, syncState = SyncState.CLEAN, lastSyncError = null,
+        deletedAt = null,
     )
 
     private fun store(
@@ -56,6 +73,7 @@ class EntryViewModelsTest {
         tripStatus: TripStatus = TripStatus.DRAFT,
         captainId: String = "captain-1",
         catches: List<CatchEntry> = emptyList(),
+        sales: List<Sale> = emptyList(),
     ): FakeCatchLogStore {
         val userId = if (role == UserRole.OWNER) "owner-1" else "captain-1"
         return FakeCatchLogStore(
@@ -81,6 +99,7 @@ class EntryViewModelsTest {
             initialVessels = listOf(vessel()),
             initialTrips = listOf(trip(tripStatus, captainId)),
             initialCatches = catches,
+            initialSales = sales,
         )
     }
 
@@ -268,6 +287,7 @@ class EntryViewModelsTest {
     private fun saleEditor(
         s: FakeCatchLogStore,
         entryId: String? = null,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ) = EntryEditorViewModel(
         FakeTripEntryRepository(s),
         FakeTripRepository(s),
@@ -277,6 +297,7 @@ class EntryViewModelsTest {
         EntryType.SALE,
         entryId,
         CoroutineScope(Dispatchers.Unconfined),
+        savedStateHandle,
     )
 
     private fun saleList(s: FakeCatchLogStore) = EntryListViewModel(
@@ -291,7 +312,7 @@ class EntryViewModelsTest {
 
     @Test
     fun saleValidationIntegerGramsExactAmountCreateUpdateDeleteAndListFlow() = runBlocking {
-        val s = store()
+        val s = store(catches = listOf(catchEntry(species = "Mackerel")))
         val vm = saleEditor(s)
         assertFalse(vm.state.value.isReadOnly)
         vm.save()
@@ -333,6 +354,73 @@ class EntryViewModelsTest {
         assertEquals(EntryEditorEvent.Deleted, editVm.events.first())
         assertNotNull(s.sales.value.single().deletedAt)
         assertTrue(saleList(s).state.first { !it.isLoading }.items.isEmpty())
+    }
+
+    @Test
+    fun saleAvailableSpeciesFollowsTripCatchesAndRestoresDraft() = runBlocking {
+        val s = store(
+            catches = listOf(
+                catchEntry(id = "c1", species = "Sardine"),
+                catchEntry(id = "c2", species = "maquereau"),
+                catchEntry(id = "c3", species = "Saumon"),
+                catchEntry(id = "c4", species = "Unknown Fish"),
+            ),
+        )
+        val newSale = saleEditor(s)
+        assertFalse(newSale.state.value.isLoading)
+        assertTrue(newSale.state.value.tripHasCatches)
+        assertEquals(
+            listOf("Mackerel", "Salmon", "Sardine"),
+            newSale.state.value.availableSaleSpecies.map { it.name },
+        )
+
+        val restoredNewSale = saleEditor(
+            s,
+            savedStateHandle = SavedStateHandle(mapOf("entryEditor.species" to "Mackerel")),
+        )
+        assertEquals("Mackerel", restoredNewSale.state.value.species)
+        assertEquals(
+            listOf("Mackerel", "Salmon", "Sardine"),
+            restoredNewSale.state.value.availableSaleSpecies.map { it.name },
+        )
+
+        val noCatchSale = saleEditor(store())
+        assertFalse(noCatchSale.state.value.tripHasCatches)
+        assertTrue(noCatchSale.state.value.availableSaleSpecies.isEmpty())
+
+        val unmatchedSale = saleEditor(store(catches = listOf(catchEntry(species = "Unknown Fish"))))
+        assertTrue(unmatchedSale.state.value.tripHasCatches)
+        assertTrue(unmatchedSale.state.value.availableSaleSpecies.isEmpty())
+
+        val existingStore = store(
+            catches = listOf(catchEntry(species = "Mackerel")),
+            sales = listOf(saleEntry()),
+        )
+        val loadedSale = saleEditor(existingStore, "s1")
+        assertEquals("Mackerel", loadedSale.state.value.species)
+        assertTrue(loadedSale.state.value.tripHasCatches)
+        assertEquals(
+            listOf("Mackerel"),
+            loadedSale.state.value.availableSaleSpecies.map { it.name },
+        )
+
+        val restoredExistingSale = saleEditor(
+            existingStore,
+            "s1",
+            SavedStateHandle(
+                mapOf(
+                    "entryEditor.species" to "Sardine",
+                    "entryEditor.amountText" to "99",
+                ),
+            ),
+        )
+        assertEquals("Sardine", restoredExistingSale.state.value.species)
+        assertEquals("99", restoredExistingSale.state.value.amountText)
+        assertTrue(restoredExistingSale.state.value.tripHasCatches)
+        assertEquals(
+            listOf("Mackerel"),
+            restoredExistingSale.state.value.availableSaleSpecies.map { it.name },
+        )
     }
 
     @Test
