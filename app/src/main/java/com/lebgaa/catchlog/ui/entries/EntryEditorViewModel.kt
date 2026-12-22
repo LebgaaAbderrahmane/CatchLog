@@ -15,6 +15,8 @@ import com.lebgaa.catchlog.domain.model.ExpenseInput
 import com.lebgaa.catchlog.domain.model.SaleInput
 import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
+import com.lebgaa.catchlog.domain.model.FishSpecies
+import com.lebgaa.catchlog.domain.model.FishSpeciesCatalog
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
 import com.lebgaa.catchlog.domain.repository.TripEntryRepository
 import com.lebgaa.catchlog.domain.repository.TripRepository
@@ -38,6 +40,7 @@ import kotlinx.coroutines.launch
 
 data class EntryEditorUiState(
     val species: String = "",
+    val availableSaleSpecies: List<FishSpecies> = emptyList(),
     val weightText: String = "",
     val qualityGrade: String = "",
     val notes: String = "",
@@ -126,8 +129,21 @@ class EntryEditorViewModel(
                 return@launch
             }
             val currencyCode = business?.currencyCode.orEmpty()
+            val entries = if (type == EntryType.SALE || !entryId.isNullOrBlank()) {
+                tripEntryRepository.observeEntries(tripId).first()
+            } else {
+                null
+            }
+            val availableSaleSpecies = if (type == EntryType.SALE) {
+                FishSpeciesCatalog.filterByNames(
+                    entries?.catches.orEmpty().map { it.species },
+                )
+            } else {
+                emptyList()
+            }
             if (entryId.isNullOrBlank()) {
                 _state.value = _state.value.copy(
+                    availableSaleSpecies = availableSaleSpecies,
                     isLoading = false,
                     isReadOnly = !canMutate,
                     currencyCode = currencyCode,
@@ -135,10 +151,10 @@ class EntryEditorViewModel(
                 )
                 return@launch
             }
-            val entries = tripEntryRepository.observeEntries(tripId).first()
+            val loadedEntries = requireNotNull(entries)
             when (type) {
                 EntryType.CATCH -> {
-                    val existing = entries.catches.firstOrNull { it.id == entryId }
+                    val existing = loadedEntries.catches.firstOrNull { it.id == entryId }
                     if (existing == null) {
                         _state.value = _state.value.copy(
                             isLoading = false,
@@ -164,7 +180,7 @@ class EntryEditorViewModel(
                 }
 
                 EntryType.EXPENSE -> {
-                    val existing = entries.expenses.firstOrNull { it.id == entryId }
+                    val existing = loadedEntries.expenses.firstOrNull { it.id == entryId }
                     if (existing == null) {
                         _state.value = _state.value.copy(
                             isLoading = false,
@@ -190,7 +206,7 @@ class EntryEditorViewModel(
                 }
 
                 EntryType.SALE -> {
-                    val existing = entries.sales.firstOrNull { it.id == entryId }
+                    val existing = loadedEntries.sales.firstOrNull { it.id == entryId }
                     if (existing == null) {
                         _state.value = _state.value.copy(
                             isLoading = false,
@@ -198,6 +214,7 @@ class EntryEditorViewModel(
                         )
                     } else if (hasSavedDraft) {
                         _state.value = _state.value.copy(
+                            availableSaleSpecies = availableSaleSpecies, // <-- added here
                             currencyCode = currencyCode,
                             isLoading = false,
                             isReadOnly = !canMutate,
@@ -205,6 +222,7 @@ class EntryEditorViewModel(
                     } else {
                         _state.value = _state.value.copy(
                             species = existing.species,
+                            availableSaleSpecies = availableSaleSpecies, // <-- and here
                             weightText = existing.weightGrams.toString(),
                             buyerName = existing.buyerName.orEmpty(),
                             amountText = FormParsers.formatMinorForInput(existing.totalAmountMinor),

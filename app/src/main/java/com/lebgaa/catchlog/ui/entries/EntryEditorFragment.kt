@@ -1,10 +1,15 @@
 package com.lebgaa.catchlog.ui.entries
 
+
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.graphics.drawable.toDrawable
+import kotlin.math.roundToInt
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.ImageView
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -17,6 +22,10 @@ import com.lebgaa.catchlog.CatchLogApplication
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.databinding.FragmentEntryEditorBinding
 import com.lebgaa.catchlog.domain.model.ExpenseCategory
+import androidx.core.content.ContextCompat
+import com.google.android.material.textfield.TextInputLayout
+import com.lebgaa.catchlog.domain.model.FishSpecies
+import com.lebgaa.catchlog.domain.model.FishSpeciesCatalog
 import com.lebgaa.catchlog.ui.common.ConfirmationDialog
 import com.lebgaa.catchlog.ui.common.FormErrorFocus
 import com.lebgaa.catchlog.ui.common.showUtcDateTimePicker
@@ -33,6 +42,8 @@ class EntryEditorFragment : Fragment() {
     private val type: EntryType get() = parseEntryType(requireArguments().getString(ARG_ENTRY_TYPE))
     private val entryId: String? get() = requireArguments().getString(ARG_ENTRY_ID)?.takeIf { it.isNotBlank() }
     private val errorFocus = FormErrorFocus()
+
+    private var renderedSaleSpecies: List<FishSpecies>? = null
 
     private val viewModel: EntryEditorViewModel by viewModels {
         val container = (requireContext().applicationContext as CatchLogApplication).container
@@ -66,27 +77,23 @@ class EntryEditorFragment : Fragment() {
         binding.saleFields.isVisible = type == EntryType.SALE
 
         val initial = viewModel.state.value
-        binding.speciesEdit.setText(initial.species)
         binding.weightEdit.setText(initial.weightText)
         binding.qualityEdit.setText(initial.qualityGrade)
         binding.notesEdit.setText(initial.notes)
         binding.amountEdit.setText(initial.amountText)
         binding.expenseDateEdit.setText(initial.dateTimeText)
         binding.expenseNoteEdit.setText(initial.notes)
-        binding.saleSpeciesEdit.setText(initial.species)
         binding.saleWeightEdit.setText(initial.weightText)
         binding.saleAmountEdit.setText(initial.amountText)
         binding.saleDateEdit.setText(initial.dateTimeText)
         binding.saleBuyerEdit.setText(initial.buyerName)
 
-        binding.speciesEdit.doAfterTextChanged { viewModel.onSpeciesChanged(it?.toString().orEmpty()) }
         binding.weightEdit.doAfterTextChanged { viewModel.onWeightChanged(it?.toString().orEmpty()) }
         binding.qualityEdit.doAfterTextChanged { viewModel.onQualityChanged(it?.toString().orEmpty()) }
         binding.notesEdit.doAfterTextChanged { viewModel.onNotesChanged(it?.toString().orEmpty()) }
         binding.amountEdit.doAfterTextChanged { viewModel.onAmountChanged(it?.toString().orEmpty()) }
         binding.expenseDateEdit.doAfterTextChanged { viewModel.onDateTimeChanged(it?.toString().orEmpty()) }
         binding.expenseNoteEdit.doAfterTextChanged { viewModel.onNotesChanged(it?.toString().orEmpty()) }
-        binding.saleSpeciesEdit.doAfterTextChanged { viewModel.onSpeciesChanged(it?.toString().orEmpty()) }
         binding.saleWeightEdit.doAfterTextChanged { viewModel.onWeightChanged(it?.toString().orEmpty()) }
         binding.saleAmountEdit.doAfterTextChanged { viewModel.onAmountChanged(it?.toString().orEmpty()) }
         binding.saleDateEdit.doAfterTextChanged { viewModel.onDateTimeChanged(it?.toString().orEmpty()) }
@@ -101,12 +108,10 @@ class EntryEditorFragment : Fragment() {
         binding.saleDateEdit.setOnClickListener { pickSaleDate() }
         binding.expenseDateLayout.setEndIconOnClickListener { pickExpenseDate() }
         binding.saleDateLayout.setEndIconOnClickListener { pickSaleDate() }
-        binding.speciesEdit.onImeNext()
         binding.weightEdit.onImeNext()
         binding.qualityEdit.onImeNext()
         binding.amountEdit.onImeNext()
         binding.expenseDateEdit.onImeNext()
-        binding.saleSpeciesEdit.onImeNext()
         binding.saleWeightEdit.onImeNext()
         binding.saleAmountEdit.onImeNext()
         binding.saleDateEdit.onImeNext()
@@ -116,6 +121,19 @@ class EntryEditorFragment : Fragment() {
         }
         binding.saveButton.setOnClickListener { viewModel.save() }
         binding.deleteButton.setOnClickListener { confirmDelete() }
+
+        binding.speciesDropdown.setAdapter(
+            FishSpeciesDropdownAdapter(requireContext(), FishSpeciesCatalog.all),
+        )
+        binding.speciesDropdown.setOnItemClickListener { _, _, position, _ ->
+            FishSpeciesCatalog.all.getOrNull(position)?.let { viewModel.onSpeciesChanged(it.name) }
+        }
+        binding.saleSpeciesDropdown.setOnItemClickListener { _, _, position, _ ->
+            viewModel.state.value.availableSaleSpecies.getOrNull(position)?.let {
+                viewModel.onSpeciesChanged(it.name)
+            }
+        }
+
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -132,7 +150,23 @@ class EntryEditorFragment : Fragment() {
     }
 
     private fun render(state: EntryEditorUiState) {
-        if (binding.speciesEdit.text?.toString() != state.species) binding.speciesEdit.setText(state.species)
+
+        if (binding.speciesDropdown.text?.toString() != state.species) {
+            binding.speciesDropdown.setText(state.species, false)
+        }
+        if (binding.saleSpeciesDropdown.text?.toString() != state.species) {
+            binding.saleSpeciesDropdown.setText(state.species, false)
+        }
+        updateSpeciesStartIcon(binding.speciesLayout, state.species)
+        updateSpeciesStartIcon(binding.saleSpeciesLayout, state.species)
+
+        if (type == EntryType.SALE && renderedSaleSpecies != state.availableSaleSpecies) {
+            renderedSaleSpecies = state.availableSaleSpecies
+            binding.saleSpeciesDropdown.setAdapter(
+                FishSpeciesDropdownAdapter(requireContext(), state.availableSaleSpecies),
+            )
+        }
+
         if (binding.weightEdit.text?.toString() != state.weightText) binding.weightEdit.setText(state.weightText)
         if (binding.qualityEdit.text?.toString() != state.qualityGrade) binding.qualityEdit.setText(state.qualityGrade)
         if (binding.notesEdit.text?.toString() != state.notes) binding.notesEdit.setText(state.notes)
@@ -142,9 +176,6 @@ class EntryEditorFragment : Fragment() {
         }
         if (binding.expenseNoteEdit.text?.toString() != state.notes) {
             binding.expenseNoteEdit.setText(state.notes)
-        }
-        if (binding.saleSpeciesEdit.text?.toString() != state.species) {
-            binding.saleSpeciesEdit.setText(state.species)
         }
         if (binding.saleWeightEdit.text?.toString() != state.weightText) {
             binding.saleWeightEdit.setText(state.weightText)
@@ -221,7 +252,13 @@ class EntryEditorFragment : Fragment() {
         binding.amountLayout.isEnabled = enabled
         binding.expenseDateLayout.isEnabled = enabled
         binding.expenseNoteLayout.isEnabled = enabled
-        binding.saleSpeciesLayout.isEnabled = enabled
+        val hasSaleSpecies = state.availableSaleSpecies.isNotEmpty()
+        binding.saleSpeciesLayout.isEnabled = enabled && hasSaleSpecies
+        binding.saleSpeciesLayout.helperText = if (type == EntryType.SALE && !state.isLoading && !hasSaleSpecies) {
+            "Log a catch first to select a species"
+        } else {
+            null
+        }
         binding.saleWeightLayout.isEnabled = enabled
         binding.saleAmountLayout.isEnabled = enabled
         binding.saleDateLayout.isEnabled = enabled
@@ -248,6 +285,21 @@ class EntryEditorFragment : Fragment() {
             confirmRes = R.string.entry_delete_confirm,
             onConfirm = { viewModel.deleteEntry() },
         )
+    }
+
+    private fun updateSpeciesStartIcon(layout: TextInputLayout, speciesName: String) {
+        val matched = FishSpeciesCatalog.findByName(speciesName)
+        layout.setStartIconScaleType(ImageView.ScaleType.CENTER)
+        layout.startIconDrawable = matched?.let { species ->
+            val raw = ContextCompat.getDrawable(requireContext(), species.imageRes) ?: return@let null
+            val maxPx = (21 * resources.displayMetrics.density).roundToInt()
+            val width = raw.intrinsicWidth.takeIf { it > 0 } ?: maxPx
+            val height = raw.intrinsicHeight.takeIf { it > 0 } ?: maxPx
+            val scale = minOf(maxPx.toFloat() / width, maxPx.toFloat() / height)
+            val targetW = (width * scale).roundToInt().coerceAtLeast(1)
+            val targetH = (height * scale).roundToInt().coerceAtLeast(1)
+            raw.toBitmap(targetW, targetH).toDrawable(resources)
+        }
     }
 
     override fun onDestroyView() {

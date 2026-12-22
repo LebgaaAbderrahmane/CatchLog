@@ -69,18 +69,18 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/saleSpeciesLayout"
-                    style="@style/Widget.CatchLog.TextInputLayout"
+                    style="@style/Widget.CatchLog.TextInputLayout.Dropdown"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
-                    android:hint="@string/entry_species_label">
+                    android:hint="@string/entry_species_label"
+                    app:startIconTint="@null">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/saleSpeciesEdit"
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/saleSpeciesDropdown"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:imeOptions="actionNext"
-                        android:inputType="textCapWords"
+                        android:inputType="none"
                         android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -134,7 +134,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:imeOptions="actionNext"
-                        android:maxLines="1" 
+                        android:maxLines="1"
                         android:clickable="true"
                         android:cursorVisible="false"
                         android:focusable="false"
@@ -225,7 +225,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:imeOptions="actionNext"
-                        android:maxLines="1" 
+                        android:maxLines="1"
                         android:clickable="true"
                         android:cursorVisible="false"
                         android:focusable="false"
@@ -269,18 +269,18 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/speciesLayout"
-                    style="@style/Widget.CatchLog.TextInputLayout"
+                    style="@style/Widget.CatchLog.TextInputLayout.Dropdown"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
-                    android:hint="@string/entry_species_label">
+                    android:hint="@string/entry_species_label"
+                    app:startIconTint="@null">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/speciesEdit"
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/speciesDropdown"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:imeOptions="actionNext"
-                        android:inputType="textCapWords"
+                        android:inputType="none"
                         android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
