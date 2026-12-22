@@ -28,3 +28,9 @@
 ## Out of scope
 
 Photos, species master data, quota/regulatory checks, inventory reconciliation, owner edits, and entries after submission.
+
+## Update — Fish species dropdown (PR #64)
+
+- Catch species is now selected from a locked Material dropdown backed by the 28-species `FishSpeciesCatalog` with bundled icons, replacing free-text entry.
+- Domain validation/storage remains species-name based and unchanged for existing/legacy records; the dropdown is a UI restriction, not a schema change.
+- See [Fish Species Dropdown](47_FISH_SPECIES_DROPDOWN.md) for catalog/icon architecture, sale filtering, and verification.

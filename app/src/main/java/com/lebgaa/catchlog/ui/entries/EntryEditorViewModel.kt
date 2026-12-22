@@ -12,11 +12,11 @@ import com.lebgaa.catchlog.domain.common.MembershipProvider
 import com.lebgaa.catchlog.domain.model.CatchInput
 import com.lebgaa.catchlog.domain.model.ExpenseCategory
 import com.lebgaa.catchlog.domain.model.ExpenseInput
+import com.lebgaa.catchlog.domain.model.FishSpecies
+import com.lebgaa.catchlog.domain.model.FishSpeciesCatalog
 import com.lebgaa.catchlog.domain.model.SaleInput
 import com.lebgaa.catchlog.domain.model.TripStatus
 import com.lebgaa.catchlog.domain.model.UserRole
-import com.lebgaa.catchlog.domain.model.FishSpecies
-import com.lebgaa.catchlog.domain.model.FishSpeciesCatalog
 import com.lebgaa.catchlog.domain.repository.BusinessRepository
 import com.lebgaa.catchlog.domain.repository.TripEntryRepository
 import com.lebgaa.catchlog.domain.repository.TripRepository
@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 data class EntryEditorUiState(
     val species: String = "",
     val availableSaleSpecies: List<FishSpecies> = emptyList(),
+    val tripHasCatches: Boolean = false,
     val weightText: String = "",
     val qualityGrade: String = "",
     val notes: String = "",
@@ -134,16 +135,17 @@ class EntryEditorViewModel(
             } else {
                 null
             }
+            val tripCatches = entries?.catches.orEmpty()
             val availableSaleSpecies = if (type == EntryType.SALE) {
-                FishSpeciesCatalog.filterByNames(
-                    entries?.catches.orEmpty().map { it.species },
-                )
+                FishSpeciesCatalog.filterByNames(tripCatches.map { it.species })
             } else {
                 emptyList()
             }
+            val tripHasCatches = type == EntryType.SALE && tripCatches.isNotEmpty()
             if (entryId.isNullOrBlank()) {
                 _state.value = _state.value.copy(
                     availableSaleSpecies = availableSaleSpecies,
+                    tripHasCatches = tripHasCatches,
                     isLoading = false,
                     isReadOnly = !canMutate,
                     currencyCode = currencyCode,
@@ -214,7 +216,8 @@ class EntryEditorViewModel(
                         )
                     } else if (hasSavedDraft) {
                         _state.value = _state.value.copy(
-                            availableSaleSpecies = availableSaleSpecies, // <-- added here
+                            availableSaleSpecies = availableSaleSpecies,
+                            tripHasCatches = tripHasCatches,
                             currencyCode = currencyCode,
                             isLoading = false,
                             isReadOnly = !canMutate,
@@ -222,7 +225,8 @@ class EntryEditorViewModel(
                     } else {
                         _state.value = _state.value.copy(
                             species = existing.species,
-                            availableSaleSpecies = availableSaleSpecies, // <-- and here
+                            availableSaleSpecies = availableSaleSpecies,
+                            tripHasCatches = tripHasCatches,
                             weightText = existing.weightGrams.toString(),
                             buyerName = existing.buyerName.orEmpty(),
                             amountText = FormParsers.formatMinorForInput(existing.totalAmountMinor),

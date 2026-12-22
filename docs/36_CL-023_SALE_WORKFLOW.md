@@ -25,3 +25,10 @@
 ## Out of scope
 
 Marketplace, payment collection/status, invoices, customer accounts, automatic catch-stock reconciliation, multi-currency pricing, per-unit analytics, and post-submission edits.
+
+## Update — Fish species dropdown (PR #64)
+
+- Sale species is now a locked dropdown filtered to species already logged as catches on the trip (English/French catch names canonicalized and deduplicated).
+- With no catches, the field is disabled with “Log a catch first to select a species”; if catches exist but none match the catalog, a separate unavailable helper is shown.
+- Existing sales with stored species outside the catalog are still displayed; their contract/validation is unchanged so other fields can be edited without silently rewriting the stored species.
+- See [Fish Species Dropdown](47_FISH_SPECIES_DROPDOWN.md) for behavior and verification.

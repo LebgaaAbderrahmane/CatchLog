@@ -47,7 +47,15 @@ class FishSpeciesDropdownAdapter(
         val view = convertView ?: LayoutInflater.from(context)
             .inflate(R.layout.item_fish_species_dropdown, parent, false)
         val species = items[position]
-        view.findViewById<ImageView>(R.id.speciesImage).setImageResource(species.imageRes)
+        val image = view.findViewById<ImageView>(R.id.speciesImage)
+        val iconRes = FishSpeciesIcons.drawableRes(species)
+        if (iconRes != null) {
+            image.setImageResource(iconRes)
+            image.visibility = View.VISIBLE
+        } else {
+            image.setImageDrawable(null)
+            image.visibility = View.INVISIBLE
+        }
         view.findViewById<TextView>(R.id.speciesName).text = species.name
         return view
     }

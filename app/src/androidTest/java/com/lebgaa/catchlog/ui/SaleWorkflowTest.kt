@@ -1,20 +1,26 @@
 package com.lebgaa.catchlog.ui
+import android.content.Context
 import androidx.test.espresso.action.ViewActions.scrollTo
 
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.android.material.textfield.TextInputLayout
 import com.lebgaa.catchlog.AppGraphProvider
 import com.lebgaa.catchlog.R
 import com.lebgaa.catchlog.data.fake.FakeCatchLogStore
+import com.lebgaa.catchlog.domain.model.CatchEntry
 import com.lebgaa.catchlog.domain.model.Sale
 import com.lebgaa.catchlog.domain.model.SyncState
 import com.lebgaa.catchlog.domain.model.Trip
@@ -25,12 +31,14 @@ import com.lebgaa.catchlog.ui.main.MainActivity
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.junit.After
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SaleWorkflowTest {
 
+    private val context: Context = ApplicationProvider.getApplicationContext()
     private var scenario: ActivityScenario<MainActivity>? = null
 
     private fun vessel() = Vessel(
@@ -55,12 +63,23 @@ class SaleWorkflowTest {
         syncState = SyncState.CLEAN, lastSyncError = null, deletedAt = null,
     )
 
-    private fun captainStore(status: TripStatus = TripStatus.DRAFT, sales: List<Sale> = emptyList()) =
-        authenticatedStore(UserRole.CAPTAIN).apply {
-            vessels.value = listOf(vessel())
-            trips.value = listOf(trip(status))
-            this.sales.value = sales
-        }
+    private fun catchEntry(species: String) = CatchEntry(
+        id = "c-${species.lowercase().replace(' ', '-')}", businessId = "business-1", tripId = "t1",
+        species = species, weightGrams = 1000L, qualityGrade = null, notes = null, createdAt = 1L,
+        localUpdatedAt = 1L, remoteUpdatedAt = null, syncState = SyncState.CLEAN,
+        lastSyncError = null, deletedAt = null,
+    )
+
+    private fun captainStore(
+        status: TripStatus = TripStatus.DRAFT,
+        sales: List<Sale> = emptyList(),
+        catches: List<CatchEntry> = emptyList(),
+    ) = authenticatedStore(UserRole.CAPTAIN).apply {
+        vessels.value = listOf(vessel())
+        trips.value = listOf(trip(status))
+        this.catches.value = catches
+        this.sales.value = sales
+    }
 
     private fun launch(store: FakeCatchLogStore) {
         installTestContainer(store)
@@ -84,7 +103,11 @@ class SaleWorkflowTest {
 
     @Test
     fun captainCreatesEditsAndDeletesSaleWithValidationAndRotation() {
-        launch(captainStore())
+        launch(
+            captainStore(
+                catches = listOf(catchEntry("Mackerel"), catchEntry("Sardine")),
+            ),
+        )
         openSales()
         onView(withId(R.id.detailAddEntryButton)).perform(click())
         onView(withText(R.string.entry_sale_new_title)).check(matches(isDisplayed()))
@@ -97,7 +120,15 @@ class SaleWorkflowTest {
             ),
         ).check(matches(isDisplayed()))
 
-        onView(withId(R.id.saleSpeciesEdit)).perform(replaceText("Mackerel"))
+        onView(withId(R.id.saleSpeciesDropdown)).perform(click())
+        onView(withText("Tuna")).inRoot(isPlatformPopup()).check(doesNotExist())
+        onView(withText("Mackerel")).inRoot(isPlatformPopup()).check(matches(isDisplayed()))
+        selectPopupItem("Mackerel")
+        onView(withId(R.id.saleSpeciesDropdown)).check(matches(withText("Mackerel")))
+        scenario?.onActivity { activity ->
+            val layout = activity.findViewById<TextInputLayout>(R.id.saleSpeciesLayout)
+            assertNotNull(layout.startIconDrawable)
+        }
         onView(withId(R.id.saleWeightEdit)).perform(replaceText("2000"))
         onView(withId(R.id.saleAmountEdit)).perform(replaceText("150.555"))
         onView(withId(R.id.saleDateEdit)).perform(replaceText("2026-12-20 11:30"))
@@ -121,6 +152,7 @@ class SaleWorkflowTest {
 
         onView(withText("Mackerel · 150.50 DZD")).perform(click())
         onView(withText(R.string.entry_sale_edit_title)).check(matches(isDisplayed()))
+        onView(withId(R.id.saleSpeciesDropdown)).check(matches(withText("Mackerel")))
         onView(withId(R.id.saleAmountEdit)).perform(replaceText("160"))
         onView(withId(R.id.saveButton)).perform(click())
         onView(withText("Mackerel · 160.00 DZD")).check(matches(isDisplayed()))
@@ -132,10 +164,31 @@ class SaleWorkflowTest {
     }
 
     @Test
+    fun saleSpeciesRequiresCatchAndShowsAccurateHelper() {
+        launch(captainStore())
+        openSales()
+        onView(withId(R.id.detailAddEntryButton)).perform(click())
+        waitForText(context.getString(R.string.entry_sale_species_requires_catch))
+        onView(withId(R.id.saleSpeciesLayout)).check(matches(not(isEnabled())))
+        onView(withId(R.id.saleSpeciesDropdown)).check(matches(not(isEnabled())))
+    }
+
+    @Test
+    fun saleSpeciesWithoutMatchingCaughtSpeciesShowsUnavailableHelper() {
+        launch(captainStore(catches = listOf(catchEntry("Unknown Fish"))))
+        openSales()
+        onView(withId(R.id.detailAddEntryButton)).perform(click())
+        waitForText(context.getString(R.string.entry_sale_species_no_matching_catch))
+        onView(withId(R.id.saleSpeciesLayout)).check(matches(not(isEnabled())))
+        onView(withId(R.id.saleSpeciesDropdown)).check(matches(not(isEnabled())))
+    }
+
+    @Test
     fun ownerAndSubmittedSalesAreReadOnly() {
         val ownerStore = authenticatedStore(UserRole.OWNER).apply {
             vessels.value = listOf(vessel())
             trips.value = listOf(trip())
+            catches.value = listOf(catchEntry("Mackerel"))
             sales.value = listOf(sale())
         }
         launch(ownerStore)
@@ -147,10 +200,15 @@ class SaleWorkflowTest {
         onView(withId(R.id.saveButton)).check(matches(not(isDisplayed())))
         onView(withId(R.id.deleteButton)).check(matches(not(isDisplayed())))
         onView(withId(R.id.saleAmountEdit)).check(matches(not(isEnabled())))
+        onView(withId(R.id.saleSpeciesDropdown)).check(matches(not(isEnabled())))
 
         scenario?.close()
         AppGraphProvider.reset()
-        val submittedStore = captainStore(TripStatus.SUBMITTED, listOf(sale()))
+        val submittedStore = captainStore(
+            TripStatus.SUBMITTED,
+            listOf(sale()),
+            catches = listOf(catchEntry("Mackerel")),
+        )
         launch(submittedStore)
         onView(withId(R.id.tripsButton)).perform(click())
         waitForText("TR-20261220-ABC123")
