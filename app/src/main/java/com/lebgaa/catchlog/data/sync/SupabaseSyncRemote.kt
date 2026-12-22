@@ -439,7 +439,8 @@ class SupabaseSyncRemote(
                     filter {
                         eq("id", id)
                         if (expectedRemoteUpdatedAt != null) {
-                            eq("updated_at", formatTimestamp(expectedRemoteUpdatedAt))
+                            gte("updated_at", formatTimestamp(expectedRemoteUpdatedAt))
+                            lt("updated_at", formatTimestamp(expectedRemoteUpdatedAt + 1L))
                         }
                     }
                 }
